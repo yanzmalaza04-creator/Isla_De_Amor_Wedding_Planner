@@ -1740,12 +1740,12 @@ function bookingPackageFeatures(mixed $value): array
 
             <h2 id="successTitle">Congratulations!</h2>
 
-            <p><strong>Your Wedding Booking is Confirmed!</strong></p>
+            <p><strong>Your booking request has been received.</strong></p>
             <p>
                 Thank you for choosing <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> Wedding Planner.
                 Your love story deserves a beautiful celebration!
             </p>
-            <p class="booking-success-label"><strong>Booking Successful</strong></p>
+            <p class="booking-success-label"><strong>Pending admin approval</strong></p>
 
             <p>
                 Our wedding planning team will review

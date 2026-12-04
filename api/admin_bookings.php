@@ -21,6 +21,7 @@ if (empty($_SESSION['csrf_token'])) {
 
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/booking_availability.php';
+require_once __DIR__ . '/booking_email.php';
 
 function abJson(int $status, array $payload): void
 {
@@ -61,6 +62,9 @@ try {
     $pdo = islaDatabase();
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $emailStatusSql = bookingEmailSchemaAvailable($pdo)
+            ? "(SELECT j.status FROM booking_email_jobs j WHERE j.booking_id=b.id AND j.kind='confirmation' ORDER BY j.id DESC LIMIT 1)"
+            : 'NULL';
         $stmt = $pdo->query(
             "SELECT b.id, b.booking_code, b.client_name, b.client_email, b.client_phone,
                     b.wedding_date, b.wedding_type, b.event_time, b.venue_name,
@@ -69,7 +73,8 @@ try {
                     b.created_at, COALESCE(p.name, b.package_name) AS package_name,
                     (SELECT pay.payment_method FROM payments pay WHERE pay.booking_id = b.id ORDER BY pay.id DESC LIMIT 1) AS payment_method,
                     (SELECT pay.status FROM payments pay WHERE pay.booking_id = b.id ORDER BY pay.id DESC LIMIT 1) AS payment_status,
-                    (SELECT pay.reference_code FROM payments pay WHERE pay.booking_id = b.id ORDER BY pay.id DESC LIMIT 1) AS payment_reference
+                    (SELECT pay.reference_code FROM payments pay WHERE pay.booking_id = b.id ORDER BY pay.id DESC LIMIT 1) AS payment_reference,
+                    $emailStatusSql AS confirmation_email_status
              FROM bookings b
              LEFT JOIN packages p ON p.id = b.package_id
              ORDER BY b.created_at DESC, b.id DESC"
@@ -146,6 +151,7 @@ try {
                 'paymentMethod' => (string)($row['payment_method'] ?? 'Not selected'),
                 'paymentStatus' => (string)($row['payment_status'] ?? 'not recorded'),
                 'paymentReference' => (string)($row['payment_reference'] ?? ''),
+                'confirmationEmailStatus' => (string)($row['confirmation_email_status'] ?? 'not queued'),
                 'createdAt'   => (string)$row['created_at'],
                 'items'       => $items,
             ];
@@ -358,6 +364,7 @@ try {
             $stmt->execute([$status, (int)$bookingId]);
             $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'admin',?,?,?,'status_changed',?)")
                 ->execute([(int)$bookingId, $bookingRow['booking_code'], $bookingRow['user_id'], (int)$admin['id'], $oldStatus, $status, 'Admin changed status from ' . $oldStatus . ' to ' . $status]);
+            $emailJobId = $status === 'confirmed' ? queueBookingConfirmation($pdo, (int)$bookingId, (int)$pdo->lastInsertId()) : null;
             if (!empty($bookingRow['user_id'])) {
                 $labels = ['confirmed' => 'Your wedding booking has been confirmed by Isla De Amor Wedding Planner.', 'rejected' => 'Your wedding booking request has been rejected by the administrator.', 'cancelled' => 'Your wedding booking has been cancelled by the administrator.', 'completed' => 'Your wedding booking is marked completed.', 'pending' => 'Your booking is awaiting confirmation.'];
                 $pdo->prepare('INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,?,0)')
@@ -385,9 +392,15 @@ try {
             throw $txError;
         }
 
+        $emailStatus = null;
+        if ($emailJobId !== null) {
+            try { $emailStatus = deliverBookingEmail($pdo, $emailJobId); }
+            catch (Throwable $error) { error_log('Confirmation email remains queued.'); $emailStatus = 'queued'; }
+        }
         abJson(200, [
             'success' => true,
             'message' => 'Booking status updated to ' . ucfirst($status) . '.',
+            'emailStatus' => $emailStatus,
             'data'    => ['id' => (int)$bookingId, 'status' => ucfirst($status)],
         ]);
     }
@@ -470,6 +483,7 @@ try {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
     if (isset($pdo) && $pdo instanceof PDO) bookingReleaseDateLock($pdo, $dateLock);
     if ($error instanceof DomainException) abJson(409, ['success' => false, 'message' => $error->getMessage()]);
+    if ($error instanceof BookingEmailSetupException) abJson(503, ['success' => false, 'message' => $error->getMessage()]);
     error_log('Isla De Amor admin bookings error: ' . $error->getMessage());
     abJson(503, [
         'success' => false,

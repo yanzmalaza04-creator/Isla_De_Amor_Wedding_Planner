@@ -9,8 +9,11 @@ for base in urls:
     parts = urllib.parse.urlparse(base)
     if parts.scheme != 'http' or parts.hostname not in ('127.0.0.1', 'localhost') or parts.path not in ('', '/'):
         raise SystemExit('Both test URLs must be local HTTP server roots')
-    if json.load(urllib.request.urlopen(base + '/__reset_test_database'))['database'] != db:
+    info=json.load(urllib.request.urlopen(base + '/__reset_test_database'))
+    if info['database'] != db:
         raise SystemExit('Both test servers must use the specified disposable database')
+    if info.get('smtp_host') != '127.0.0.1' or info.get('smtp_port') != int(os.environ.get('ISLA_DATE_TEST_SMTP_PORT','8026')) or info.get('smtp_auth_set') or info.get('private_mail_config') or info.get('app_env') != 'development':
+        raise SystemExit('Use local test SMTP without personal credentials or config/mail.php')
 if urls[0] == urls[1]: raise SystemExit('Use two PHP servers to test concurrent requests')
 
 def sql(query):

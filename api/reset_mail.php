@@ -43,7 +43,8 @@ function resetMailConfig(): array
     return $cfg;
 }
 
-function sendResetMail(array $cfg, string $email, string $token): void
+/** Create one SMTP message using the same private configuration as password reset. */
+function configuredMailer(array $cfg): PHPMailer
 {
     $mail = new PHPMailer(true);
     $mail->isSMTP();
@@ -58,6 +59,12 @@ function sendResetMail(array $cfg, string $email, string $token): void
     elseif ($cfg['encryption'] === 'smtps') $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
     else $mail->SMTPAutoTLS = false; // Only permitted for a local development SMTP server.
     $mail->setFrom($cfg['from'], $cfg['from_name']);
+    return $mail;
+}
+
+function sendResetMail(array $cfg, string $email, string $token): void
+{
+    $mail = configuredMailer($cfg);
     $mail->addAddress($email);
     $mail->Subject = 'Reset your Isla De Amor password';
     $link = $cfg['url'] . '/frontend/pages/Reset_Password.php#token=' . $token;

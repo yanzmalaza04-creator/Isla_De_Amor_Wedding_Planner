@@ -13,3 +13,6 @@ ISLA_DATE_TEST_DB_USER to the local MariaDB user. Run:
 The test checks both servers use the named disposable database, creates and
 removes synthetic customers and bookings, and races booking and calendar paths.
 Never point this test at a database containing real data.
+
+Use an isolated checkout with no config/mail.php and no SMTP credentials in
+the environment. The test router reports only whether those settings exist.

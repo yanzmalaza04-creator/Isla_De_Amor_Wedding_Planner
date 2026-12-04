@@ -16,3 +16,6 @@ ISLA_RESET_TEST_MAILBOX set to the inbox file. The test refuses non-local URLs
 or a database name without the ida_reset_test_ prefix and checks the test router's
 actual database before creating synthetic users and clearing rate limits.
 Never point this test at a database containing real data.
+
+Use an isolated checkout with no config/mail.php and no SMTP credentials in
+the environment. The test router reports only whether those settings exist.

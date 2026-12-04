@@ -215,6 +215,7 @@ $(function () {
           Total: money(b.total),
           "Latest payment record status": b.paymentStatus || "not recorded",
           "Payment reference": b.paymentReference || "—",
+          "Confirmation email": b.confirmationEmailStatus || "not queued",
         };
         const reservedBookingCategories = new Set([
           "venues",
@@ -351,6 +352,9 @@ $(function () {
           throw new Error(
             (d && d.message) || "The booking could not be updated.",
           );
+        }
+        if (d.emailStatus === "queued") {
+          alert("Booking confirmed. The confirmation email is queued; check the email setup and scheduled email worker.");
         }
         window.IslaAdminNotifications?.refresh();
         return loadBookings();

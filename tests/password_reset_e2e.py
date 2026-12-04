@@ -13,6 +13,8 @@ if parts.scheme != 'http' or parts.hostname not in ('127.0.0.1', 'localhost') or
 health=json.loads(urllib.request.urlopen(base+'/__reset_test_database').read())
 if health.get('database') != db:
     raise SystemExit('Test server is not using the specified disposable database')
+if health.get('smtp_host') != '127.0.0.1' or health.get('smtp_port') != int(os.environ.get('ISLA_RESET_TEST_SMTP_PORT','8026')) or health.get('smtp_auth_set') or health.get('private_mail_config') or health.get('app_env') != 'development':
+    raise SystemExit('Use a local test SMTP without personal credentials or config/mail.php')
 def sql(q): return subprocess.check_output(['mariadb','-u',os.environ.get('ISLA_RESET_TEST_DB_USER','root'),'-N','-B',db,'-e',q],text=True).strip()
 def session(): return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def html(c,path): return c.open(base+path).read().decode()
