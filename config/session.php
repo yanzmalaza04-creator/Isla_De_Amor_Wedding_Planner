@@ -32,6 +32,26 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Reset versions revoke existing customer sessions after a successful reset.
+// Pre-existing sessions have implicit version zero, preserving them until a reset.
+$sessionUser = $_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? null;
+if (empty($_SESSION['user']['is_admin']) && $sessionUser !== null && filter_var($sessionUser, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false) {
+    try {
+        require_once __DIR__ . '/database.php';
+        $versionQuery = app_db()->prepare('SELECT version FROM password_reset_versions WHERE user_id=?');
+        $versionQuery->execute([(int)$sessionUser]);
+        $currentVersion = (int)($versionQuery->fetchColumn() ?: 0);
+        if ($currentVersion !== (int)($_SESSION['password_reset_version'] ?? 0)) {
+            unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['id'], $_SESSION['password_reset_version']);
+        }
+    } catch (Throwable $error) {
+        error_log('Customer session verification unavailable: ' . $error->getMessage());
+        http_response_code(503);
+        header('Cache-Control: no-store');
+        exit('Session verification is temporarily unavailable. Please try again later.');
+    }
+}
+
 /**
  * Destroy the current session completely (logout).
  */

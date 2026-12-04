@@ -782,10 +782,20 @@
                 return;
             }
 
-            notify(
-                "Password recovery is not connected yet. A secure email reset service must be configured first.",
-                "info"
-            );
+            const $button = $(this);
+            setButtonLoading($button, true, "Sending...");
+            $.ajax({
+                url: ISLA_ROOT + "api/password_reset.php",
+                method: "POST",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                headers: { "X-CSRF-Token": getCsrfToken() },
+                data: JSON.stringify({ action: "request", email: email })
+            }).done(function (response) {
+                notify(response.message || "If an active account exists for that email, a reset link will be sent.", "success");
+            }).fail(function (xhr) {
+                notify(authError(xhr), "error");
+            }).always(function () { setButtonLoading($button, false); });
         });
 
 

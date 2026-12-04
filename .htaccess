@@ -8,7 +8,7 @@ RewriteEngine On
 
 # Keep implementation, schema/install files, and command-line scripts out of
 # the public web surface. PHP includes continue to work through the filesystem.
-RewriteRule ^(?:config|database|scripts)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:config|database|scripts|includes)(?:/|$) - [F,L,NC]
 
 # Never serve project-local environment, database, log, or backup files.
 <FilesMatch "(?i)\.(?:sql|sqlite|db|env|log|ini|bak|backup)$">

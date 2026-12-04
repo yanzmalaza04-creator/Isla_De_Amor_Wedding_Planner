@@ -217,7 +217,8 @@ try {
                 full_name,
                 email,
                 password_hash,
-                status
+                status,
+                COALESCE((SELECT version FROM password_reset_versions WHERE user_id=users.id),0) AS reset_version
              FROM users
              WHERE email = ?
              LIMIT 1'
@@ -258,13 +259,17 @@ try {
             $updatePassword = $pdo->prepare(
                 'UPDATE users
                  SET password_hash = ?
-                 WHERE id = ?'
+                 WHERE id = ? AND BINARY password_hash = BINARY ?'
             );
 
             $updatePassword->execute([
                 password_hash($password, PASSWORD_DEFAULT),
                 $user['id'],
+                $user['password_hash'],
             ]);
+            if ($updatePassword->rowCount() !== 1) {
+                authResponse(401, ['success' => false, 'ok' => false, 'message' => 'Please sign in again.']);
+            }
         }
 
         session_regenerate_id(true);
@@ -272,6 +277,7 @@ try {
         unset($_SESSION['admin']);
 
         $_SESSION['user_id'] = (int) $user['id'];
+        $_SESSION['password_reset_version'] = (int)$user['reset_version'];
 
         $_SESSION['user'] = [
             'id' => (int) $user['id'],
@@ -410,6 +416,7 @@ try {
         unset($_SESSION['admin']);
 
         $_SESSION['user_id'] = $userId;
+        $_SESSION['password_reset_version'] = 0;
 
         $_SESSION['user'] = [
             'id' => $userId,
