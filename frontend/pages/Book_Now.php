@@ -1696,6 +1696,12 @@ function bookingPackageFeatures(mixed $value): array
 
                 </div>
 
+                <p class="booking-disclaimer">
+                    Before booking, please review our
+                    <a href="Booking_Information.php" target="_blank" rel="noopener">booking, cancellation and privacy information</a> (opens in a new tab).
+                    Any refund is handled separately from cancellation.
+                </p>
+
 
                 <!-- SUBMIT BOOKING -->
                 <button
@@ -1955,7 +1961,7 @@ function bookingPackageFeatures(mixed $value): array
 
             <div class="footer-bottom-links">
 
-                <a href="Contact_Us.php">Privacy &amp; Inquiries</a>
+                <a href="Booking_Information.php">Booking &amp; Privacy Information</a>
 
                 <span>|</span>
 

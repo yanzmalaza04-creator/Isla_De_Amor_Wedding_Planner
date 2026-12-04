@@ -1512,7 +1512,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const status=getStatus(booking);
         if(status!=="pending"&&status!=="confirmed"){showNotification("Only pending or confirmed bookings can be cancelled.");return;}
         pendingCancellationId=String(id);
-        try { await window.IslaDeleteConfirm.run({title:"Cancel Booking?",description:"Your booking will be marked Cancelled in MySQL and remain available for historical records. Type CANCEL to confirm.",confirmLabel:"Cancel Booking",word:"CANCEL"},()=>cancelBooking(pendingCancellationId)); }
+        try { await window.IslaDeleteConfirm.run({title:"Cancel Booking?",description:"Your booking will be cancelled and the date may become available to others. Cancellation does not automatically return any payment; contact our team about refunds. Type CANCEL to confirm.",confirmLabel:"Cancel Booking",word:"CANCEL"},()=>cancelBooking(pendingCancellationId)); }
         finally { pendingCancellationId=null; }
     }
 

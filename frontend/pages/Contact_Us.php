@@ -873,7 +873,7 @@ if (empty($_SESSION['csrf_token'])) {
 
             <div class="footer-bottom-links">
 
-                <a href="Contact_Us.php">Privacy &amp; Inquiries</a>
+                <a href="Booking_Information.php">Booking &amp; Privacy Information</a>
 
                 <span>|</span>
 

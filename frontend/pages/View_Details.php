@@ -1596,9 +1596,9 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
 
             <div class="footer-bottom-links">
 
-                <a href="Contact_Us.php">
+                <a href="Booking_Information.php">
 
-                    Privacy & Inquiries
+                    Booking &amp; Privacy Information
 
                 </a>
 
