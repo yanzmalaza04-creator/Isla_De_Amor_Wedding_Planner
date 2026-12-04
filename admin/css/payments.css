@@ -1,0 +1,757 @@
+body.admin-page .pay-page {
+  padding: 32px;
+  min-width: 0;
+}
+.pay-page h1 {
+  font-family: "Playfair Display", serif;
+  color: var(--adm-ink, #403333);
+}
+.pay-page .admin-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.pay-page .admin-page-header p {
+  color: var(--adm-muted, #897b78);
+  margin: 4px 0;
+}
+.pay-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.pay-stats article,
+.pay-panel {
+  background: var(--adm-paper, #fffdfb);
+  border: 1px solid var(--adm-line, #eee3df);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #4d28300b;
+}
+.pay-stats article {
+  padding: 18px;
+}
+.pay-stats small {
+  display: block;
+  color: var(--adm-muted, #897b78);
+  margin-bottom: 8px;
+}
+.pay-stats strong {
+  font-size: clamp(18px, 2vw, 25px);
+  color: var(--adm-ink, #403333);
+}
+.pay-panel {
+  padding: 18px;
+  overflow: hidden;
+}
+.pay-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(130px, 1fr)) auto;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.pay-panel .table {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pay-panel thead th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8b747b;
+  background: #fcf8f8;
+}
+.pay-status {
+  border: 0;
+  border-radius: 30px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.pay-status.paid {
+  background: #e5f4eb;
+  color: #27734a;
+}
+.pay-status.pending {
+  background: #fff3d9;
+  color: #94620d;
+}
+.pay-status.failed,
+.pay-status.refunded {
+  background: #fae6e6;
+  color: #a23d45;
+}
+.ida-primary,
+.ida-outline {
+  border-radius: 10px;
+  padding: 10px 15px;
+  font-weight: 700;
+  border: 1px solid #b77b83;
+}
+.ida-primary {
+  background: #b77b83;
+  color: white;
+}
+.ida-outline {
+  background: transparent;
+  color: #8e5965;
+}
+.pay-action {
+  border: 1px solid #eadde1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 9px;
+  color: #77505a;
+}
+.pay-page .modal-content {
+  border: 0;
+  border-radius: 18px;
+}
+.pay-page .modal-header {
+  background: #fcf7f6;
+}
+.admin-page:has(.pay-page) .sidebar a.active {
+  background: rgba(183, 123, 131, 0.14);
+}
+
+body.dark-mode.admin-page .pay-stats article,
+body.dark-mode.admin-page .pay-panel,
+body.dark-mode.admin-page .backup-options article,
+body.dark-mode.admin-page .backup-history,
+body.dark-mode.admin-page .backup-note {
+  background: var(--adm-paper, #102d40);
+  border-color: var(--adm-line, rgba(101, 184, 203, 0.2));
+  color: var(--adm-ink, #d0e0e8);
+}
+body.dark-mode.admin-page .pay-page :is(h1, h2, h3, strong),
+body.dark-mode.admin-page .backup-page :is(h1, h2, h3, strong) {
+  color: var(--adm-ink, #d0e0e8);
+}
+body.dark-mode.admin-page .pay-panel thead th {
+  background: #0b2536;
+  color: #a0bac8;
+}
+body.dark-mode.admin-page .pay-panel .table {
+  color: #d0e0e8;
+}
+body.dark-mode.admin-page .pay-panel .form-control,
+body.dark-mode.admin-page .pay-panel .form-select {
+  background: #0b2536;
+  border-color: #315165;
+  color: #e6f0f4;
+}
+body.dark-mode.admin-page .pay-action,
+body.dark-mode.admin-page .backup-action {
+  background: #12374a;
+  border-color: #315165;
+  color: #d0e0e8;
+}
+
+.pay-status.cancelled {
+  background: #ece8e8;
+  color: #62585a;
+}
+.pay-status.partially_paid {
+  background: #e5eff8;
+  color: #315f88;
+}
+
+/* ===== Isla De Amor Admin: consistent dark surfaces and readable controls ===== */
+:root {
+  --ida-admin-bg: #fffaf5;
+  --ida-admin-surface: #fff;
+  --ida-admin-surface-2: #fff5f0;
+  --ida-admin-text: #45343c;
+  --ida-admin-heading: #382631;
+  --ida-admin-muted: #786b73;
+  --ida-admin-border: rgba(201, 79, 125, 0.16);
+  --ida-admin-accent: #e66998;
+  --ida-admin-gold: #c9a45c;
+}
+body.dark-mode {
+  color-scheme: dark;
+  --ida-admin-bg: #071c2b;
+  --ida-admin-surface: #102d40;
+  --ida-admin-surface-2: #12374a;
+  --ida-admin-text: #d0e0e8;
+  --ida-admin-heading: #f2e9d8;
+  --ida-admin-muted: #a0bac8;
+  --ida-admin-border: rgba(101, 184, 203, 0.2);
+  --ida-admin-accent: #65b8cb;
+  --ida-admin-gold: #e1bd79;
+  background-color: var(--ida-admin-bg) !important;
+  color: var(--ida-admin-text) !important;
+}
+body.dark-mode main,
+body.dark-mode .container,
+body.dark-mode .container-fluid,
+body.dark-mode .content,
+body.dark-mode .content-wrapper,
+body.dark-mode .page-content,
+body.dark-mode .dashboard-content {
+  background-color: var(--ida-admin-bg);
+  color: var(--ida-admin-text);
+}
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6,
+body.dark-mode .card-title,
+body.dark-mode .section-title {
+  color: var(--ida-admin-heading);
+}
+body.dark-mode p,
+body.dark-mode label,
+body.dark-mode li,
+body.dark-mode small,
+body.dark-mode .text-muted,
+body.dark-mode .form-text {
+  color: var(--ida-admin-text);
+}
+body.dark-mode .text-muted,
+body.dark-mode small,
+body.dark-mode .muted,
+body.dark-mode .description {
+  color: var(--ida-admin-muted) !important;
+}
+body.dark-mode .card,
+body.dark-mode .panel,
+body.dark-mode .widget,
+body.dark-mode .stat-card,
+body.dark-mode .dashboard-card,
+body.dark-mode .table-card,
+body.dark-mode .modal-content,
+body.dark-mode .dropdown-menu,
+body.dark-mode .list-group-item,
+body.dark-mode .settings-card,
+body.dark-mode .form-section,
+body.dark-mode .content-box,
+body.dark-mode .booking-details,
+body.dark-mode .customer-card,
+body.dark-mode .service-card,
+body.dark-mode .gallery-item,
+body.dark-mode .message-card {
+  background: var(--ida-admin-surface) !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+body.dark-mode .card-header,
+body.dark-mode .card-footer,
+body.dark-mode .modal-header,
+body.dark-mode .modal-body,
+body.dark-mode .modal-footer,
+body.dark-mode .panel-heading,
+body.dark-mode .panel-body {
+  background-color: transparent !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+}
+body.dark-mode
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.dark-mode textarea,
+body.dark-mode select,
+body.dark-mode .form-control,
+body.dark-mode .form-select,
+body.dark-mode .input-group-text {
+  background-color: var(--ida-admin-surface-2) !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+}
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: var(--ida-admin-muted) !important;
+  opacity: 1;
+}
+body.dark-mode table,
+body.dark-mode .table,
+body.dark-mode .table-responsive,
+body.dark-mode thead,
+body.dark-mode tbody,
+body.dark-mode tr,
+body.dark-mode th,
+body.dark-mode td {
+  background-color: var(--ida-admin-surface) !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+}
+body.dark-mode .table-striped > tbody > tr:nth-of-type(odd) > *,
+body.dark-mode .table-hover > tbody > tr:hover > * {
+  background-color: var(--ida-admin-surface-2) !important;
+  color: var(--ida-admin-text) !important;
+}
+body.dark-mode nav,
+body.dark-mode .navbar,
+body.dark-mode .topbar,
+body.dark-mode .sidebar,
+body.dark-mode .side-nav,
+body.dark-mode .dropdown-menu {
+  background-color: var(--ida-admin-surface) !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+}
+body.dark-mode a:not(.btn) {
+  color: #94d4dc;
+}
+body.dark-mode a:not(.btn):hover {
+  color: var(--ida-admin-gold);
+}
+body.dark-mode .btn-secondary,
+body.dark-mode .btn-light,
+body.dark-mode .btn-outline-secondary {
+  background: var(--ida-admin-surface-2) !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+}
+body.dark-mode .btn-primary {
+  color: #fff !important;
+}
+body.dark-mode hr,
+body.dark-mode .divider,
+body.dark-mode [class*="border-"] {
+  border-color: var(--ida-admin-border) !important;
+}
+body.dark-mode .alert-info {
+  background: #193647 !important;
+  color: #cfe8f5 !important;
+  border-color: #345b70 !important;
+}
+body.dark-mode .alert-warning {
+  background: #44351d !important;
+  color: #f5dfad !important;
+  border-color: #78602e !important;
+}
+body.dark-mode .alert-success {
+  background: #19392e !important;
+  color: #c8eadb !important;
+  border-color: #34614e !important;
+}
+body.dark-mode .alert-danger {
+  background: #43232c !important;
+  color: #f3c6d0 !important;
+  border-color: #784050 !important;
+}
+body.dark-mode .pagination .page-link {
+  background: var(--ida-admin-surface) !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+}
+body.dark-mode .pagination .active .page-link {
+  background: var(--ida-admin-accent) !important;
+  color: #fff !important;
+}
+body.dark-mode .empty-state,
+body.dark-mode .loading-state,
+body.dark-mode .error-state {
+  background: var(--ida-admin-surface) !important;
+  color: var(--ida-admin-text) !important;
+  border-color: var(--ida-admin-border) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+/* ===== End admin theme adaptation ===== */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+body.theme-transitioning,
+body.theme-transitioning *,
+body.theme-transitioning *::before,
+body.theme-transitioning *::after {
+  transition-property:
+    color, background-color, border-color, outline-color, box-shadow,
+    text-shadow, fill, stroke, opacity, filter !important;
+  transition-duration: 680ms !important;
+  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+}
+body.theme-transitioning .theme-toggle,
+body.theme-transitioning #themeToggle,
+body.theme-transitioning #pageThemeToggle,
+body.theme-transitioning #guestThemeToggle {
+  transform: rotate(12deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-transitioning,
+  body.theme-transitioning *,
+  body.theme-transitioning *::before,
+  body.theme-transitioning *::after {
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (max-width: 1050px) {
+  .pay-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .pay-toolbar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  body.admin-page .pay-page {
+    padding: 20px 14px;
+  }
+  .pay-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pay-page .admin-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .pay-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-transitioning,
+  body.theme-transitioning *,
+  body.theme-transitioning *::before,
+  body.theme-transitioning *::after {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Shared dark-mode contrast and animated-backdrop visibility */
+body.dark-mode main {
+  background-color: transparent !important;
+}
+body.dark-mode
+  :is(h1, h2, h3, h4, h5, h6, .page-title, .section-title, .card-title) {
+  color: #f2e9d8 !important;
+}
+body.dark-mode
+  :is(
+    p,
+    label,
+    li,
+    dt,
+    dd,
+    td,
+    th,
+    small,
+    span:not(.badge):not([class*="status"]),
+    strong,
+    em,
+    .description,
+    .form-text
+  ) {
+  color: #d0e0e8 !important;
+}
+body.dark-mode :is(.text-muted, .muted, .subtitle, .form-help, .helper-text) {
+  color: #a0bac8 !important;
+}
+body.dark-mode
+  :is(
+    .card,
+    .panel,
+    .box,
+    .info-box,
+    .stat-card,
+    .feature-card,
+    .service-card,
+    .package-card,
+    .booking-card,
+    .favorite-card,
+    .gallery-card,
+    .modal-content,
+    .dropdown-menu,
+    .popover,
+    .accordion-item,
+    .list-group-item,
+    .settings-card,
+    .profile-card,
+    .message-card,
+    .rsvp-card,
+    .invitation-card,
+    .booking-modal-content,
+    .cancel-modal-content,
+    .form-card,
+    .table-container,
+    .table-wrapper,
+    .contacts-panel,
+    .chat-panel,
+    .dashboard-card,
+    .admin-card,
+    .content-box
+  ) {
+  background-color: #102d40 !important;
+  color: #d0e0e8 !important;
+  border-color: rgba(101, 184, 203, 0.2) !important;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22) !important;
+}
+body.dark-mode
+  :is(
+    .card-header,
+    .card-footer,
+    .panel-body,
+    .panel-heading,
+    .box-content,
+    .modal-header,
+    .modal-body,
+    .modal-footer
+  ) {
+  background-color: transparent !important;
+  color: #d0e0e8 !important;
+  border-color: rgba(101, 184, 203, 0.2) !important;
+}
+body.dark-mode
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select,
+    .form-control,
+    .form-select
+  ) {
+  background-color: #12374a !important;
+  color: #d0e0e8 !important;
+  border-color: #587181 !important;
+}
+body.dark-mode :is(input, textarea, .form-control)::placeholder {
+  color: #a0bac8 !important;
+  opacity: 1;
+}
+body.dark-mode
+  :is(i, svg, .icon, [class*="icon"]):not(.fa-brands):not([class*="status"]) {
+  color: #65b8cb !important;
+}
+body.dark-mode
+  :is(
+    .sidebar,
+    .admin-sidebar,
+    .topbar,
+    .admin-header,
+    .admin-page-header,
+    .navbar
+  ) {
+  color: #d0e0e8 !important;
+  border-color: rgba(145, 178, 195, 0.32) !important;
+}
+body.dark-mode :is(.sidebar a, .admin-sidebar a, .nav-link) {
+  color: #d0e0e8 !important;
+}
+body.dark-mode.admin-page
+  .admin-page-content
+  :is(h1, h2, h3, h4, h5, h6, .page-title, .section-title, .card-title) {
+  color: #f2e9d8 !important;
+}
+body.dark-mode.admin-page
+  .admin-page-content
+  :is(
+    p,
+    label,
+    li,
+    dt,
+    dd,
+    td,
+    th,
+    small,
+    span:not(.badge):not([class*="status"]),
+    strong,
+    em,
+    .description,
+    .form-text
+  ) {
+  color: #d0e0e8 !important;
+}
+body.dark-mode.admin-page
+  .admin-page-content
+  :is(.text-muted, .muted, .subtitle, .form-help, .helper-text) {
+  color: #a0bac8 !important;
+}
+body.dark-mode.admin-page
+  .admin-page-content
+  :is(
+    .card,
+    .panel,
+    .box,
+    .info-box,
+    .stat-card,
+    .summary-card,
+    .dashboard-card,
+    .dashboard-panel,
+    .table-card,
+    .table-wrapper,
+    .table-responsive,
+    .settings-card,
+    .profile-card,
+    .customer-card,
+    .booking-card,
+    .message-card,
+    .service-card,
+    .gallery-card,
+    .contacts-panel,
+    .chat-panel,
+    .pay-panel,
+    .backup-history,
+    .content-box,
+    .empty-state,
+    .loading-state,
+    .error-state
+  ) {
+  background-color: #102d40 !important;
+  color: #d0e0e8 !important;
+  border-color: rgba(101, 184, 203, 0.2) !important;
+}
+body.dark-mode.admin-page
+  :is(.sidebar, .admin-sidebar, .admin-page-header, .section-header, .topbar)
+  :is(i, svg, .icon, [class*="icon"]):not([class*="status"]),
+body.dark-mode.admin-page
+  .admin-page-content
+  :is(i, svg, .icon, [class*="icon"]):not([class*="status"]) {
+  color: #65b8cb !important;
+}
+body.dark-mode.admin-page
+  .admin-page-content
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select,
+    .form-control,
+    .form-select
+  ) {
+  background-color: #12374a !important;
+  color: #d0e0e8 !important;
+  border-color: #587181 !important;
+}
+body.dark-mode.admin-page
+  .admin-page-content
+  :is(input, textarea, .form-control)::placeholder {
+  color: #a0bac8 !important;
+  opacity: 1;
+}
+body.dark-mode :is(img, video, picture) {
+  filter: none !important;
+  opacity: 1 !important;
+}
+/* Let animated dark backdrops show through page wrappers; component surfaces stay opaque. */
+body.dark-mode main,
+body.dark-mode .page-container,
+body.dark-mode .container,
+body.dark-mode .container-fluid,
+body.dark-mode .content-wrapper,
+body.dark-mode .page-content,
+body.dark-mode .dashboard-content,
+body.dark-mode .admin-page-content,
+body.dark-mode .main-content,
+body.dark-mode .admin-container,
+body.dark-mode section:not([class*="hero"]),
+body.dark-mode .section,
+body.dark-mode .content-section {
+  background-color: transparent !important;
+}
+
+/* Unified ocean-blue, teal and gold dark palette */
+body.dark-mode {
+  color-scheme: dark;
+  --primary: #65b8cb;
+  --primary-dark: #32889f;
+  --primary-light: #173f50;
+  --rose: #77c6d4;
+  --rose-dark: #32889f;
+  --rose-light: #94d4dc;
+  --soft-rose: #94d4dc;
+  --blush: #b2dfe5;
+  --gold: #e1bd79;
+  --gold-light: #f1d9a6;
+  --background: #071c2b;
+  --surface: #102d40;
+  --surface-soft: #12374a;
+  --surface-glass: rgba(7, 28, 43, 0.92);
+  --heading: #f2e9d8;
+  --text: #d0e0e8;
+  --muted: #a0bac8;
+  --border: rgba(101, 184, 203, 0.2);
+  --shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  --shadow-hover: 0 20px 45px rgba(0, 0, 0, 0.35);
+  --footer-bg: #041521;
+  --footer-text: #d0e0e8;
+  --ink: #d0e0e8;
+  --white: #d0e0e8;
+  --line: rgba(101, 184, 203, 0.2);
+  --neon-rose: #65b8cb;
+  --neon-glow:
+    0 0 10px rgba(101, 184, 203, 0.35), 0 0 25px rgba(101, 184, 203, 0.2),
+    0 0 40px rgba(101, 184, 203, 0.1);
+  --neon-glow-hover:
+    0 0 15px rgba(101, 184, 203, 0.55), 0 0 35px rgba(101, 184, 203, 0.3),
+    0 0 60px rgba(101, 184, 203, 0.18);
+  --ida-bg: #071c2b;
+  --ida-surface: #102d40;
+  --ida-surface-2: #12374a;
+  --ida-text: #d0e0e8;
+  --ida-heading: #f2e9d8;
+  --ida-muted: #a0bac8;
+  --ida-border: rgba(101, 184, 203, 0.2);
+  --ida-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  --ida-accent: #65b8cb;
+  --ida-accent-strong: #32889f;
+  --ida-gold: #e1bd79;
+  --ida-admin-bg: #071c2b;
+  --ida-admin-surface: #102d40;
+  --ida-admin-surface-2: #12374a;
+  --ida-admin-text: #d0e0e8;
+  --ida-admin-heading: #f2e9d8;
+  --ida-admin-muted: #a0bac8;
+  --ida-admin-border: rgba(101, 184, 203, 0.2);
+  --ida-admin-accent: #65b8cb;
+  --ida-admin-gold: #e1bd79;
+  --adm-ink: #d0e0e8;
+  --adm-muted: #a0bac8;
+  --adm-rose: #77c6d4;
+  --adm-rose-dark: #32889f;
+  --adm-blush: #173f50;
+  --adm-cream: #071c2b;
+  --adm-paper: #102d40;
+  --adm-line: rgba(101, 184, 203, 0.2);
+  --adm-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  color: var(--text);
+}
+body.dark-mode
+  :is(
+    .form-icon,
+    .welcome-icon,
+    .icon-badge,
+    .stat-icon,
+    .feature-icon,
+    .service-icon,
+    .icon-wrapper
+  ) {
+  background-color: #173f50 !important;
+  color: #65b8cb !important;
+  border-color: rgba(101, 184, 203, 0.35) !important;
+}
+body.dark-mode
+  :is(.btn-primary, .btn-rose, .primary-btn, .auth-btn, .login-button) {
+  color: #071c2b !important;
+}
+body.dark-mode.admin-page .admin-page-content,
+body.dark-mode.admin-page .main-content,
+body.dark-mode.admin-page .admin-container {
+  background-color: transparent !important;
+}
+body.dark-mode
+  :is(.btn-primary, .btn-rose, .primary-btn, .auth-btn, .login-button)
+  :is(span, i, svg) {
+  color: inherit !important;
+}

@@ -1,0 +1,270 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/config/app.php';
+require_once dirname(__DIR__) . '/config/database.php';
+
+header('Content-Type: text/css; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+// Wedding-friendly Google Fonts are loaded only when a selected theme uses
+// them; browsers do not download unused font files.
+echo '@import url("https://fonts.googleapis.com/css2?family=Allura&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Cinzel:wght@400..700&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Great+Vibes&family=Lora:ital,wght@0,400..700;1,400..700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Marcellus&family=Parisienne&family=Pinyon+Script&family=Prata&family=Sacramento&family=Tangerine:wght@400;700&display=swap");' . "\n";
+
+$settings = app_theme_defaults();
+try {
+    $keys = array_keys($settings);
+    $placeholders = implode(',', array_fill(0, count($keys), '?'));
+    $query = app_db()->prepare(
+        'SELECT content_key, content_value FROM homepage_content WHERE content_key IN (' . $placeholders . ')'
+    );
+    $query->execute($keys);
+    foreach ($query->fetchAll() as $row) {
+        $settings[$row['content_key']] = $row['content_value'];
+    }
+} catch (Throwable $error) {
+    error_log('[theme.css] Unable to load theme settings: ' . $error->getMessage());
+}
+
+$fontStacks = [
+    'DM Sans' => '"DM Sans", Arial, sans-serif',
+    'Playfair Display' => '"Playfair Display", Georgia, serif',
+    'Arial' => 'Arial, sans-serif',
+    'Georgia' => 'Georgia, serif',
+    'Verdana' => 'Verdana, sans-serif',
+    'Trebuchet MS' => '"Trebuchet MS", sans-serif',
+    'Allura' => '"Allura", cursive',
+    'Bodoni Moda' => '"Bodoni Moda", "Didot", serif',
+    'Cinzel' => '"Cinzel", "Times New Roman", serif',
+    'Cormorant Garamond' => '"Cormorant Garamond", Georgia, serif',
+    'Crimson Text' => '"Crimson Text", Georgia, serif',
+    'EB Garamond' => '"EB Garamond", Georgia, serif',
+    'Great Vibes' => '"Great Vibes", cursive',
+    'Lora' => '"Lora", Georgia, serif',
+    'Libre Baskerville' => '"Libre Baskerville", Georgia, serif',
+    'Marcellus' => '"Marcellus", Georgia, serif',
+    'Parisienne' => '"Parisienne", cursive',
+    'Pinyon Script' => '"Pinyon Script", cursive',
+    'Prata' => '"Prata", "Times New Roman", serif',
+    'Sacramento' => '"Sacramento", cursive',
+    'Tangerine' => '"Tangerine", cursive',
+];
+$getColor = static function (string $key) use (&$settings): string {
+    $value = (string)($settings[$key] ?? '');
+    return preg_match('/\A#[0-9a-f]{6}\z/i', $value) ? strtolower($value) : app_theme_defaults()[$key];
+};
+$getFont = static function (string $key) use (&$settings, $fontStacks): string {
+    $value = (string)($settings[$key] ?? '');
+    return $fontStacks[$value] ?? $fontStacks[app_theme_defaults()[$key]];
+};
+$contrastColor = static function (string $hex): string {
+    $channel = static function (string $part): float {
+        $value = hexdec($part) / 255;
+        return $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+    };
+    $luminance = 0.2126 * $channel(substr($hex, 1, 2))
+        + 0.7152 * $channel(substr($hex, 3, 2))
+        + 0.0722 * $channel(substr($hex, 5, 2));
+    return $luminance > 0.179 ? '#30242a' : '#ffffff';
+};
+$palette = static function (string $scope, string $mode) use ($getColor, $getFont, $contrastColor): array {
+    $prefix = 'theme_' . $scope . '_' . $mode;
+    $background = $getColor($prefix . '_bg');
+    $surface = $getColor($prefix . '_surface');
+    $text = $getColor($prefix . '_text');
+    $heading = $getColor($prefix . '_heading');
+    $primary = $getColor($prefix . '_primary');
+    $accent = $getColor($prefix . '_accent');
+    $border = $getColor($prefix . '_border');
+    $fontPrefix = 'theme_' . $scope . '_font_';
+
+    return [
+        '--primary' => $primary,
+        '--primary-dark' => $primary,
+        '--primary-light' => $surface,
+        '--rose' => $primary,
+        '--soft-rose' => $accent,
+        '--blush' => $accent,
+        '--gold' => $accent,
+        '--gold-light' => $accent,
+        '--background' => $background,
+        '--surface' => $surface,
+        '--surface-soft' => $surface,
+        '--surface-glass' => $surface,
+        '--heading' => $heading,
+        '--text' => $text,
+        '--muted' => $text,
+        '--border' => $border,
+        '--footer-bg' => $background,
+        '--footer-text' => $text,
+        '--rose-dark' => $primary,
+        '--rose-light' => $accent,
+        '--ink' => $text,
+        '--white' => $surface,
+        '--line' => $border,
+        '--ida-bg' => $background,
+        '--ida-surface' => $surface,
+        '--ida-surface-2' => $surface,
+        '--ida-text' => $text,
+        '--ida-heading' => $heading,
+        '--ida-muted' => $text,
+        '--ida-border' => $border,
+        '--ida-accent' => $primary,
+        '--ida-accent-strong' => $primary,
+        '--ida-gold' => $accent,
+        '--ida-admin-bg' => $background,
+        '--ida-admin-surface' => $surface,
+        '--ida-admin-surface-2' => $surface,
+        '--ida-admin-text' => $text,
+        '--ida-admin-heading' => $heading,
+        '--ida-admin-muted' => $text,
+        '--ida-admin-border' => $border,
+        '--ida-admin-accent' => $primary,
+        '--ida-admin-gold' => $accent,
+        '--adm-ink' => $text,
+        '--adm-muted' => $text,
+        '--adm-rose' => $primary,
+        '--adm-rose-dark' => $primary,
+        '--adm-gold' => $accent,
+        '--adm-blush' => $surface,
+        '--adm-cream' => $background,
+        '--adm-paper' => $surface,
+        '--adm-line' => $border,
+        '--theme-background' => $background,
+        '--theme-surface' => $surface,
+        '--theme-text' => $text,
+        '--theme-heading' => $heading,
+        '--theme-primary' => $primary,
+        '--theme-primary-contrast' => $contrastColor($primary),
+        '--theme-accent' => $accent,
+        '--theme-border' => $border,
+        '--theme-font-body' => $getFont($fontPrefix . 'body'),
+        '--theme-font-heading' => $getFont($fontPrefix . 'heading'),
+        '--font-body' => 'var(--theme-font-body)',
+        '--font-display' => 'var(--theme-font-heading)',
+    ];
+};
+$declarations = static function (array $variables): string {
+    $rules = [];
+    foreach ($variables as $name => $value) {
+        $rules[] = $name . ':' . $value;
+    }
+    return implode(';', $rules);
+};
+
+echo ':root{' . $declarations($palette('frontend', 'light')) . '}';
+echo 'body.light-mode:not(.admin-page){' . $declarations($palette('frontend', 'light')) . '}';
+echo 'body.dark-mode:not(.admin-page){' . $declarations($palette('frontend', 'dark')) . '}';
+echo 'body.admin-page{' . $declarations($palette('admin', 'light')) . '}';
+echo 'body.admin-page.dark-mode{' . $declarations($palette('admin', 'dark')) . '}';
+?>
+
+html,body{font-family:var(--theme-font-body)!important}
+body:not(.admin-page){background-color:var(--theme-background)!important;color:var(--theme-text)!important}
+body.admin-page{background-color:var(--theme-background)!important;color:var(--theme-text)!important}
+body :is(h1,h2,h3,h4,h5,h6){font-family:var(--theme-font-heading)!important}
+body:not(.admin-page) :is(h1,h2,h3,h4,h5,h6){color:var(--theme-heading)!important}
+body.admin-page :is(h1,h2,h3,h4,h5,h6){color:var(--theme-heading)!important}
+body.dark-mode:not(.admin-page) :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text){color:var(--theme-text)!important}
+body.dark-mode:not(.admin-page) :is(.text-muted,.muted,.subtitle,.form-help,.helper-text){color:var(--theme-text)!important;opacity:.78}
+body :is(.btn-primary,.save-btn,.primary-btn,.primary-link,.service-btn,.submit-btn,.contact-submit-btn,.booking-submit-btn,.add-btn,.add-booking-btn,.btn-rose,.auth-btn,.login-button){background:var(--theme-primary)!important;border-color:var(--theme-primary)!important;color:var(--theme-primary-contrast)!important}
+body :is(.btn-primary,.save-btn,.primary-btn,.primary-link,.service-btn,.submit-btn,.contact-submit-btn,.booking-submit-btn,.add-btn,.add-booking-btn,.btn-rose,.auth-btn,.login-button):hover{filter:brightness(.94)}
+body:not(.admin-page) :is(.card,.service-card,.contact-card,.contact-form,.booking-card,.testimonial-card,.package-card,.feature-card){background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important;color:var(--theme-text)}
+body.dark-mode:not(.admin-page) :is(.card,.panel,.box,.info-box,.stat-card,.feature-card,.service-card,.package-card,.booking-card,.favorite-card,.gallery-card,.modal-content,.dropdown-menu,.popover,.accordion-item,.list-group-item,.settings-card,.profile-card,.message-card,.rsvp-card,.invitation-card,.booking-modal-content,.cancel-modal-content,.form-card,.table-container,.table-wrapper,.contacts-panel,.chat-panel,.dashboard-card,.admin-card,.content-box){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
+body.dark-mode:not(.admin-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
+body.admin-page :is(.card,.settings-card,.dashboard-card,.stat-card,.overview-card,.dashboard-panel,.chart-card,.recent-bookings,.dashboard-table,.contacts-panel,.chat-panel,.service-card,.gallery-card,.table-wrapper){background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important;color:var(--theme-text)!important}
+body.admin-page.dark-mode .admin-page-content :is(.card,.panel,.box,.info-box,.stat-card,.summary-card,.dashboard-card,.dashboard-panel,.table-card,.table-wrapper,.table-responsive,.settings-card,.profile-card,.customer-card,.booking-card,.message-card,.service-card,.gallery-card,.contacts-panel,.chat-panel,.pay-panel,.backup-history,.content-box,.empty-state,.loading-state,.error-state){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
+body.admin-page.dark-mode .admin-page-content :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text){color:var(--theme-text)!important}
+body.admin-page.dark-mode .admin-page-content :is(.text-muted,.muted,.subtitle,.form-help,.helper-text){color:var(--theme-text)!important;opacity:.78}
+body.admin-page.dark-mode .admin-page-content :is(h1,h2,h3,h4,h5,h6,.page-title,.section-title,.card-title){color:var(--theme-heading)!important}
+body.admin-page.dark-mode .admin-page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
+body.admin-page.dark-mode{background-color:var(--theme-background)!important;color:var(--theme-text)!important}
+body.admin-page .sidebar{background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important}
+body.admin-page .sidebar-menu a{color:var(--theme-text)!important}
+body.admin-page .sidebar-menu a.active{background-color:var(--theme-background)!important;color:var(--theme-primary)!important}
+body.admin-page :is(input,select,textarea,.form-control,.form-select){background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important;color:var(--theme-text)!important}
+body:not(.admin-page) .main-footer{color:var(--theme-text)!important}
+body:not(.admin-page) .main-footer :is(p,small,li,.footer-bottom-links,.footer-bottom span,.footer-column a,.footer-contact a){color:var(--theme-text)!important}
+body:not(.admin-page) .main-footer :is(.footer-column a,.footer-contact a,.footer-bottom-links a):hover{color:var(--theme-primary)!important}
+
+/* Preserve the fixed script wordmark and contrast on dark/photo-based hero panels. */
+body:not(.admin-page) .logo-text{font-family:"Great Vibes","Brush Script MT",cursive!important}
+body:not(.admin-page) .hero-section .hero-content h1{font-family:"Great Vibes","Brush Script MT",cursive!important;color:#b86f78!important}
+body:not(.admin-page) .landing-hero .hero-title{color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.42)}
+body:not(.admin-page) .landing-hero .hero-script{font-family:"Great Vibes","Brush Script MT",cursive!important;color:#f1d9a6!important}
+body:not(.admin-page) .landing-hero .hero-description{color:rgba(255,255,255,.9)!important}
+body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content h1{color:#fff!important;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content h1 span{color:#f1d9a6!important}
+body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content .eyebrow{color:#f1d9a6!important}
+body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content :is(.hero-copy,p){color:#fff!important;text-shadow:0 1px 10px rgba(0,0,0,.48)}
+body:not(.admin-page) .auth-page .hero-side h1{color:#fff!important}
+body:not(.admin-page) .auth-page .hero-side h1 span{color:#f1d9a6!important}
+body:not(.admin-page) .auth-page .hero-side :is(p,.hero-copy){color:rgba(255,255,255,.88)!important}
+
+/* The admin login has a dark brand panel and a light/dark form panel. */
+body.admin-login-page .brand-panel .brand-main h1{color:#fff!important}
+body.admin-login-page .brand-panel .brand-main h1 span,
+body.admin-login-page .brand-panel :is(.eyebrow,.brand-light,.brand-quote,.brand-quote i,.brand-footer i){color:#f1d9a6!important}
+body.admin-login-page .brand-panel :is(.brand-logo,.brand-main>p,.brand-quote p,.brand-footer){color:rgba(255,255,255,.88)!important}
+body.admin-login-page:not(.dark-mode) .form-panel{color:#49363f}
+body.admin-login-page:not(.dark-mode) .form-panel .form-content h2{color:#49363f!important}
+body.admin-login-page:not(.dark-mode) .form-panel .form-content h2 span{color:#8d3045!important}
+body.admin-login-page:not(.dark-mode) .form-panel :is(.form-eyebrow,.form-description,.form-group label,.secure-indicator,.form-panel-footer){color:#66545b!important}
+body.admin-login-page:not(.dark-mode) .form-panel .input-wrapper input{color:#49363f!important}
+body.admin-login-page:not(.dark-mode) .form-panel .input-wrapper input::placeholder{color:#887b80!important;opacity:1}
+body.admin-login-page.dark-mode .form-panel .form-content h2{color:#f2e9d8!important}
+body.admin-login-page.dark-mode .form-panel .form-content h2 span{color:#65b8cb!important}
+body.admin-login-page.dark-mode .form-panel :is(.form-eyebrow,.form-description,.form-group label,.secure-indicator,.form-panel-footer){color:#d0e0e8!important}
+body.admin-login-page.dark-mode .form-panel .input-wrapper input{color:#f2e9d8!important}
+body.admin-login-page.dark-mode .form-panel .input-wrapper input::placeholder{color:#a0bac8!important;opacity:1}
+
+/* Keep admin-only light surfaces and controls readable in the ocean dark theme. */
+body.dark-mode.admin-page .settings-section .profile-editor{background:#12374a!important;border-color:rgba(101,184,203,.24)!important;color:#d0e0e8!important}
+body.dark-mode.admin-page .settings-section .profile-editor strong{color:#f2e9d8!important}
+body.dark-mode.admin-page .settings-section .profile-editor small{color:#a0bac8!important}
+body.dark-mode.admin-page .status-panel .status-list>div{background:#12374a!important;color:#d0e0e8!important}
+body.dark-mode.admin-page .status-panel .status-list>div strong{color:#f2e9d8!important}
+body.dark-mode.admin-page .status-panel .status-total span{color:#a0bac8!important}
+
+body.dark-mode.admin-page .admin-page-content :is(.booking-navbar,.customers-navbar,.gallery-navbar){background:#0a2435!important;border-color:rgba(101,184,203,.22)!important}
+body.dark-mode.admin-page .admin-page-content :is(.nav-btn,.booking-nav-btn,.filter-btn,.tab-btn,.message-folder-tab){background:#12374a!important;border-color:rgba(101,184,203,.24)!important;color:#d0e0e8!important}
+body.dark-mode.admin-page .admin-page-content :is(.nav-btn,.booking-nav-btn,.filter-btn,.tab-btn,.message-folder-tab).active,
+body.dark-mode.admin-page .admin-page-content :is(.nav-btn,.booking-nav-btn,.filter-btn,.tab-btn,.message-folder-tab)[aria-pressed="true"]{background:#32889f!important;border-color:#65b8cb!important;color:#071c2b!important}
+
+body.dark-mode.admin-page .admin-page-content :is(.status,.badge,.status-badge,.status-pill,.pill){background:#173f50!important;border-color:rgba(101,184,203,.3)!important;color:#d0e0e8!important}
+body.dark-mode.admin-page .admin-page-content :is(.status.confirmed,.status.active,.status.paid,.pill.published){background:#173f35!important;color:#a6e8c1!important}
+body.dark-mode.admin-page .admin-page-content :is(.status.pending,.status.draft,.pill.draft){background:#46371d!important;color:#ffe0a3!important}
+body.dark-mode.admin-page .admin-page-content :is(.status.cancelled,.status.inactive,.status.failed,.pill.unpublished){background:#492933!important;color:#ffc5cb!important}
+body.dark-mode.admin-page .admin-page-content .gallery-category-badge{background:#173f50!important;color:#d0e0e8!important}
+
+body.dark-mode.admin-page .admin-page-content :is(.details-btn,.approve-btn,.cancel-btn,.delete-btn,.edit-btn,.delete-image-btn,.contact-actions button,.message-actions button,.emoji-toggle,.emoji-choice,.btn-light,.btn-outline-light,.btn-outline-secondary){background:#12374a!important;border-color:rgba(101,184,203,.28)!important;color:#d0e0e8!important}
+body.dark-mode.admin-page .admin-page-content :is(.details-btn,.search-bar button,.booking-search button) :is(i,svg){color:#65b8cb!important}
+body.dark-mode.admin-page .admin-page-content :is(.approve-btn,.edit-btn) :is(i,svg){color:#a6e8c1!important}
+body.dark-mode.admin-page .admin-page-content :is(.cancel-btn,.delete-btn,.delete-image-btn) :is(i,svg){color:#ffc5cb!important}
+body.dark-mode.admin-page .admin-page-content :is(.emoji-picker){background:#102d40!important;border-color:rgba(101,184,203,.28)!important}
+body.dark-mode.admin-page .admin-page-content .emoji-choice:hover{background:#173f50!important}
+
+body.dark-mode.admin-page :is(.ida-notif-panel,.ida-notif-toast){background:#102d40!important;border-color:rgba(101,184,203,.28)!important;color:#d0e0e8!important}
+body.dark-mode.admin-page .ida-notif-panel :is(.ida-notif-heading h2,.ida-notif-content strong,.ida-notif-toast strong){color:#f2e9d8!important}
+body.dark-mode.admin-page .ida-notif-panel :is(.ida-notif-heading p,.ida-notif-content span,.ida-notif-toast span,.ida-notif-empty,.ida-notif-status){color:#b8cbd4!important}
+body.dark-mode.admin-page .ida-notif-panel :is(.ida-notif-content time,.ida-notif-empty i){color:#a0bac8!important}
+body.dark-mode.admin-page .ida-notif-card{background:#12374a!important;border-color:rgba(101,184,203,.22)!important}
+body.dark-mode.admin-page .ida-notif-card.is-unread{background:#173f50!important;border-color:rgba(101,184,203,.4)!important}
+body.dark-mode.admin-page .ida-notif-panel :is(.ida-notif-close,.ida-notif-action){background:#12374a!important;border-color:rgba(101,184,203,.28)!important;color:#d0e0e8!important}
+body.dark-mode.admin-page .ida-notif-panel .ida-notif-tab{color:#b8cbd4!important}
+body.dark-mode.admin-page .ida-notif-panel .ida-notif-tab[aria-pressed="true"]{background:#173f50!important;color:#f1d9a6!important}
+body.dark-mode.admin-page .ida-notif-panel .ida-notif-read-all{color:#f1aab2!important}
+
+/* The invitation opening cover stays ivory in either site theme, so pin its
+   typography to readable rose/green/ink colors instead of global theme colors. */
+body:not(.admin-page) #recipientInvitationCover{z-index:200000!important;isolation:isolate;background-color:#fffaf5!important;color:#49363f!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-card{position:relative;z-index:1;background:#fffdf9!important;color:#49363f!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-eyebrow{color:#46614f!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-seal{color:#fffaf5!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-card h1{color:#8f3655!important;text-shadow:none!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-subtitle{color:#805065!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-names{color:#49363f!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-card small{color:#6b5960!important}
+body:not(.admin-page) #recipientInvitationCover .recipient-cover-open{color:#fff!important}
+body.dark-mode:not(.admin-page) .back-to-top{background:linear-gradient(135deg,#e1bd79,#c49a52)!important;color:#172b35!important}
+body.dark-mode:not(.admin-page) .back-to-top :is(i,svg){color:#172b35!important}

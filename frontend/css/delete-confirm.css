@@ -1,0 +1,386 @@
+.ida-delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(25, 18, 26, 0.52);
+  backdrop-filter: blur(0);
+  opacity: 0;
+  transition:
+    opacity 0.18s ease,
+    backdrop-filter 0.18s ease;
+}
+.ida-delete-overlay[hidden] {
+  display: none;
+}
+.ida-delete-overlay.is-open {
+  opacity: 1;
+  backdrop-filter: blur(8px);
+}
+.ida-delete-modal {
+  width: min(100%, 440px);
+  padding: clamp(1.4rem, 4vw, 2rem);
+  border: 1px solid rgba(201, 164, 92, 0.38);
+  border-radius: 25px;
+  background: #fffaf5;
+  color: #382b32;
+  box-shadow: 0 25px 90px rgba(22, 12, 20, 0.24);
+  text-align: center;
+  transform: translateY(12px) scale(0.96);
+  opacity: 0;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.22s ease;
+}
+.is-open .ida-delete-modal {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+.ida-delete-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 1rem;
+  border: 1px solid #e9bfd0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe3eb, #fff4e1);
+  color: #c94f7d;
+  font-size: 2rem;
+}
+.ida-delete-modal h2 {
+  margin: 0 0 0.6rem;
+  font:
+    600 1.45rem/1.25 "Playfair Display",
+    Georgia,
+    serif;
+}
+.ida-delete-description {
+  max-width: 36ch;
+  margin: 0 auto 1.15rem;
+  color: #786b73;
+  line-height: 1.55;
+}
+.ida-delete-typed-wrap {
+  margin: 1rem 0;
+  text-align: left;
+}
+.ida-delete-typed-wrap label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+}
+.ida-delete-typed-wrap input {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #d7c8ce;
+  border-radius: 12px;
+}
+.ida-delete-validation {
+  display: block;
+  margin-top: 0.35rem;
+  color: #786b73;
+  font-size: 0.78rem;
+}
+.ida-delete-actions {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+.ida-delete-actions button {
+  flex: 1;
+  min-height: 46px;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.ida-delete-cancel {
+  border: 1px solid #d8cbd1;
+  background: transparent;
+  color: inherit;
+}
+.ida-delete-confirm {
+  border: 0;
+  background: linear-gradient(135deg, #c94f7d, #e66998);
+  color: #fff;
+}
+.ida-delete-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ida-delete-spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ida-delete-spin 0.7s linear infinite;
+}
+.ida-delete-spinner[hidden] {
+  display: none;
+}
+.dark-mode .ida-delete-modal,
+[data-theme="dark"] .ida-delete-modal {
+  border-color: #63505d;
+  background: #28232b;
+  color: #f5eaf0;
+}
+.dark-mode .ida-delete-description,
+[data-theme="dark"] .ida-delete-description {
+  color: #c6b7c2;
+}
+.dark-mode .ida-delete-typed-wrap input,
+[data-theme="dark"] .ida-delete-typed-wrap input {
+  border-color: #615260;
+  background: #1e1a21;
+  color: #fff;
+}
+.dark-mode .ida-delete-cancel,
+[data-theme="dark"] .ida-delete-cancel {
+  border-color: #63505d;
+}
+.ida-delete-modal-open {
+  overflow: hidden;
+}
+.ida-global-toast {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 30010;
+  max-width: min(90vw, 420px);
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background: #332832;
+  color: #fff;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: 0.2s;
+}
+.ida-global-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ida-global-toast[data-type="success"] {
+  background: #2f7658;
+}
+.ida-global-toast[data-type="error"] {
+  background: #9b3f55;
+}
+@keyframes ida-delete-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ida-delete-overlay,
+  .ida-delete-modal,
+  .ida-delete-actions button {
+    transition: none;
+  }
+  .ida-delete-spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .ida-delete-overlay {
+    padding: 0.75rem;
+  }
+  .ida-delete-modal {
+    padding: 1.2rem 1rem;
+    border-radius: 20px;
+  }
+  .ida-delete-icon {
+    width: 64px;
+    height: 64px;
+    font-size: 1.7rem;
+  }
+  .ida-delete-actions {
+    flex-direction: column-reverse;
+  }
+  .ida-delete-actions button {
+    width: 100%;
+  }
+}
+
+/* Let animated dark backdrops show through page wrappers; component surfaces stay opaque. */
+body.dark-mode main,
+body.dark-mode .page-container,
+body.dark-mode .container,
+body.dark-mode .container-fluid,
+body.dark-mode .content-wrapper,
+body.dark-mode .page-content,
+body.dark-mode .dashboard-content,
+body.dark-mode .admin-page-content,
+body.dark-mode .main-content,
+body.dark-mode .admin-container,
+body.dark-mode section:not([class*="hero"]),
+body.dark-mode .section,
+body.dark-mode .content-section {
+  background-color: transparent !important;
+}
+
+/* Unified ocean-blue, teal and gold dark palette */
+body.dark-mode {
+  color-scheme: dark;
+  --primary: #65b8cb;
+  --primary-dark: #32889f;
+  --primary-light: #173f50;
+  --rose: #77c6d4;
+  --rose-dark: #32889f;
+  --rose-light: #94d4dc;
+  --soft-rose: #94d4dc;
+  --blush: #b2dfe5;
+  --gold: #e1bd79;
+  --gold-light: #f1d9a6;
+  --background: #071c2b;
+  --surface: #102d40;
+  --surface-soft: #12374a;
+  --surface-glass: rgba(7, 28, 43, 0.92);
+  --heading: #f2e9d8;
+  --text: #d0e0e8;
+  --muted: #a0bac8;
+  --border: rgba(101, 184, 203, 0.2);
+  --shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  --shadow-hover: 0 20px 45px rgba(0, 0, 0, 0.35);
+  --footer-bg: #041521;
+  --footer-text: #d0e0e8;
+  --ink: #d0e0e8;
+  --white: #d0e0e8;
+  --line: rgba(101, 184, 203, 0.2);
+  --neon-rose: #65b8cb;
+  --neon-glow:
+    0 0 10px rgba(101, 184, 203, 0.35), 0 0 25px rgba(101, 184, 203, 0.2),
+    0 0 40px rgba(101, 184, 203, 0.1);
+  --neon-glow-hover:
+    0 0 15px rgba(101, 184, 203, 0.55), 0 0 35px rgba(101, 184, 203, 0.3),
+    0 0 60px rgba(101, 184, 203, 0.18);
+  --ida-bg: #071c2b;
+  --ida-surface: #102d40;
+  --ida-surface-2: #12374a;
+  --ida-text: #d0e0e8;
+  --ida-heading: #f2e9d8;
+  --ida-muted: #a0bac8;
+  --ida-border: rgba(101, 184, 203, 0.2);
+  --ida-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  --ida-accent: #65b8cb;
+  --ida-accent-strong: #32889f;
+  --ida-gold: #e1bd79;
+  --ida-admin-bg: #071c2b;
+  --ida-admin-surface: #102d40;
+  --ida-admin-surface-2: #12374a;
+  --ida-admin-text: #d0e0e8;
+  --ida-admin-heading: #f2e9d8;
+  --ida-admin-muted: #a0bac8;
+  --ida-admin-border: rgba(101, 184, 203, 0.2);
+  --ida-admin-accent: #65b8cb;
+  --ida-admin-gold: #e1bd79;
+  --adm-ink: #d0e0e8;
+  --adm-muted: #a0bac8;
+  --adm-rose: #77c6d4;
+  --adm-rose-dark: #32889f;
+  --adm-blush: #173f50;
+  --adm-cream: #071c2b;
+  --adm-paper: #102d40;
+  --adm-line: rgba(101, 184, 203, 0.2);
+  --adm-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  color: var(--text);
+}
+body.dark-mode
+  :is(
+    .form-icon,
+    .welcome-icon,
+    .icon-badge,
+    .stat-icon,
+    .feature-icon,
+    .service-icon,
+    .icon-wrapper
+  ) {
+  background-color: #173f50 !important;
+  color: #65b8cb !important;
+  border-color: rgba(101, 184, 203, 0.35) !important;
+}
+body.dark-mode
+  :is(.btn-primary, .btn-rose, .primary-btn, .auth-btn, .login-button) {
+  color: #071c2b !important;
+}
+body.dark-mode.admin-page .admin-page-content,
+body.dark-mode.admin-page .main-content,
+body.dark-mode.admin-page .admin-container {
+  background-color: transparent !important;
+}
+body.dark-mode
+  :is(.btn-primary, .btn-rose, .primary-btn, .auth-btn, .login-button)
+  :is(span, i, svg) {
+  color: inherit !important;
+}
+
+body.dark-mode .ida-notif-panel,
+body.dark-mode .ida-notif-toast {
+  border-color: rgba(101, 184, 203, 0.35) !important;
+  background: #102d40 !important;
+  color: #d0e0e8 !important;
+}
+body.dark-mode .ida-notif-head strong,
+body.dark-mode .ida-notif-card strong,
+body.dark-mode .ida-notif-toast strong {
+  color: #f2e9d8 !important;
+}
+body.dark-mode .ida-notif-head button,
+body.dark-mode .ida-notif-tabs button,
+body.dark-mode .ida-notif-actions button {
+  border: 1px solid rgba(101, 184, 203, 0.35) !important;
+  background: #173f50 !important;
+  color: #d0e0e8 !important;
+}
+body.dark-mode .ida-notif-tabs button[aria-selected="true"] {
+  border-color: #65b8cb !important;
+  background: #65b8cb !important;
+  color: #071c2b !important;
+}
+body.dark-mode .ida-notif-card {
+  border-color: rgba(101, 184, 203, 0.25) !important;
+  background: #12374a !important;
+  color: #d0e0e8 !important;
+}
+body.dark-mode .ida-notif-card.unread {
+  border-color: rgba(101, 184, 203, 0.6) !important;
+  background: #173f50 !important;
+}
+body.dark-mode .ida-notif-card[data-tone="danger"],
+body.dark-mode .ida-notif-toast[data-tone="danger"] {
+  border-color: #c85c70 !important;
+  background: #43232c !important;
+  color: #f3c6d0 !important;
+}
+body.dark-mode .ida-notif-card[data-tone="success"],
+body.dark-mode .ida-notif-toast[data-tone="success"] {
+  border-color: #4a9b78 !important;
+  background: #19392e !important;
+  color: #c8eadb !important;
+}
+body.dark-mode .ida-notif-card[data-tone="message"],
+body.dark-mode .ida-notif-toast[data-tone="message"] {
+  border-color: #4d86a8 !important;
+  background: #193647 !important;
+  color: #cfe8f5 !important;
+}
+body.dark-mode .ida-notif-actions .delete {
+  border-color: #8c4a58 !important;
+  background: #43232c !important;
+  color: #f3c6d0 !important;
+}
+body.dark-mode .ida-notif-empty,
+body.dark-mode .ida-notif-panel .ida-notif-status {
+  color: #a0bac8 !important;
+}
+body.dark-mode .ida-notif-panel :is(button, .ida-notif-open):focus-visible {
+  outline: 2px solid #e1bd79 !important;
+  outline-offset: 2px;
+}

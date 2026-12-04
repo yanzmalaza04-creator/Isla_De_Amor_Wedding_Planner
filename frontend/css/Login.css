@@ -1,0 +1,2903 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Great+Vibes&display=swap');
+
+
+/* ============================================================
+   ISLA DE AMOR — LOGIN & SIGNUP
+   LUXURY ROMANTIC ROSE + CHAMPAGNE THEME
+   Premium UI | Smooth Animation | Responsive Design
+============================================================ */
+
+
+/* ============================================================
+   1. GLOBAL VARIABLES
+============================================================ */
+
+:root {
+    --ink: #251f23;
+    --muted: #746971;
+
+    --rose: #c84d72;
+    --rose-dark: #943b58;
+    --rose-light: #e98ba6;
+
+    --blush: #fff1f5;
+    --champagne: #f7ead8;
+    --gold: #b88a44;
+    --gold-light: #e8cc96;
+
+    --white: #ffffff;
+    --background: #fffaf7;
+
+    --neon-rose: #ff4071;
+
+    --neon-glow:
+        0 0 10px rgba(255, 64, 113, 0.35),
+        0 0 25px rgba(255, 64, 113, 0.20),
+        0 0 40px rgba(255, 64, 113, 0.10);
+
+    --neon-glow-hover:
+        0 0 15px rgba(255, 64, 113, 0.65),
+        0 0 35px rgba(255, 64, 113, 0.35),
+        0 0 60px rgba(255, 64, 113, 0.20);
+
+    --line: rgba(86, 53, 66, 0.14);
+
+    --shadow:
+        0 24px 70px rgba(65, 38, 48, 0.16);
+
+    --transition:
+        all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --radius: 18px;
+}
+
+
+/* ============================================================
+   2. RESET & BODY
+============================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    background: var(--background);
+    color: var(--ink);
+
+    font-family: "Poppins", sans-serif;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+::selection {
+    color: var(--white);
+    background: var(--rose);
+}
+
+
+/* ============================================================
+   3. ANIMATED OCEAN BACKGROUND
+============================================================ */
+
+.ocean-background {
+    position: fixed;
+    inset: 0;
+    z-index: -5;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(255, 64, 113, 0.12),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 75%,
+            rgba(247, 234, 216, 0.85),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #fffaf7,
+            #fff1f5,
+            #f7ead8
+        );
+}
+
+.ocean-gradient {
+    position: absolute;
+    inset: -20%;
+
+    background:
+        radial-gradient(
+            circle at 20% 30%,
+            rgba(200, 77, 114, 0.14),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 80% 60%,
+            rgba(184, 138, 68, 0.15),
+            transparent 40%
+        );
+
+    animation: gradientMove 14s ease-in-out infinite alternate;
+}
+
+.ocean-glow {
+    position: absolute;
+
+    width: 500px;
+    height: 500px;
+
+    border-radius: 50%;
+
+    background: rgba(255, 64, 113, 0.12);
+
+    filter: blur(100px);
+
+    animation: glowFloat 9s ease-in-out infinite alternate;
+}
+
+.ocean-glow-one {
+    top: -180px;
+    right: -120px;
+}
+
+.ocean-glow-two {
+    bottom: -200px;
+    left: -150px;
+
+    width: 550px;
+    height: 550px;
+
+    background: rgba(184, 138, 68, 0.16);
+
+    animation-delay: 2s;
+}
+
+@keyframes gradientMove {
+    0% {
+        transform: translate(-3%, -2%) scale(1);
+    }
+
+    100% {
+        transform: translate(3%, 3%) scale(1.12);
+    }
+}
+
+@keyframes glowFloat {
+    from {
+        transform: translate(0, 0);
+    }
+
+    to {
+        transform: translate(-80px, 100px);
+    }
+}
+
+
+/* ============================================================
+   4. ANIMATED WAVES
+============================================================ */
+
+.wave-container {
+    position: absolute;
+
+    left: 0;
+    bottom: -5px;
+
+    width: 100%;
+    height: 220px;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+.wave-svg {
+    position: absolute;
+
+    width: 200%;
+    height: 100%;
+
+    left: 0;
+}
+
+.wave-svg path {
+    fill: rgba(200, 77, 114, 0.16);
+}
+
+.wave-back {
+    opacity: 0.18;
+}
+
+.wave-middle {
+    opacity: 0.24;
+}
+
+.wave-front {
+    opacity: 0.32;
+}
+
+.wave-back .wave-svg {
+    animation: waveMove 22s linear infinite;
+}
+
+.wave-middle .wave-svg {
+    animation: waveMove 16s linear infinite reverse;
+}
+
+.wave-front .wave-svg {
+    animation: waveMove 12s linear infinite;
+}
+
+@keyframes waveMove {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+
+/* ============================================================
+   5. OCEAN PARTICLES
+============================================================ */
+
+.ocean-particle {
+    position: absolute;
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--rose);
+
+    opacity: 0.35;
+
+    box-shadow:
+        0 0 12px rgba(255, 64, 113, 0.4);
+
+    animation: particleFloat 9s ease-in-out infinite;
+}
+
+.particle-one {
+    top: 15%;
+    left: 12%;
+}
+
+.particle-two {
+    top: 30%;
+    left: 35%;
+    animation-delay: 1s;
+}
+
+.particle-three {
+    top: 70%;
+    left: 20%;
+    animation-delay: 2s;
+}
+
+.particle-four {
+    top: 45%;
+    right: 15%;
+    animation-delay: 3s;
+}
+
+.particle-five {
+    top: 20%;
+    right: 35%;
+    animation-delay: 1.5s;
+}
+
+.particle-six {
+    bottom: 20%;
+    right: 25%;
+    animation-delay: 2.5s;
+}
+
+.particle-seven {
+    bottom: 40%;
+    left: 48%;
+    animation-delay: 4s;
+}
+
+.particle-eight {
+    top: 80%;
+    right: 10%;
+    animation-delay: 3.5s;
+}
+
+@keyframes particleFloat {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.2;
+    }
+
+    50% {
+        transform: translateY(-35px) scale(1.5);
+        opacity: 0.7;
+    }
+}
+
+
+/* ============================================================
+   6. FLOATING LIGHTS
+============================================================ */
+
+.floating-light {
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    border-radius: 50%;
+
+    background: rgba(255, 64, 113, 0.12);
+
+    filter: blur(55px);
+
+    animation: lightFloat 10s ease-in-out infinite alternate;
+}
+
+.light-one {
+    top: 15%;
+    left: 5%;
+}
+
+.light-two {
+    bottom: 10%;
+    right: 10%;
+
+    background: rgba(184, 138, 68, 0.15);
+
+    animation-delay: 2s;
+}
+
+.light-three {
+    top: 45%;
+    right: 40%;
+
+    animation-delay: 4s;
+}
+
+@keyframes lightFloat {
+    from {
+        transform: translate(0, 0);
+    }
+
+    to {
+        transform: translate(45px, -40px);
+    }
+}
+
+
+/* ============================================================
+   7. BACKGROUND GRID
+============================================================ */
+
+.ocean-grid {
+    position: absolute;
+    inset: 0;
+
+    opacity: 0.15;
+
+    background-image:
+        linear-gradient(
+            rgba(200, 77, 114, 0.10) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(200, 77, 114, 0.10) 1px,
+            transparent 1px
+        );
+
+    background-size: 55px 55px;
+
+    mask-image:
+        linear-gradient(
+            to bottom,
+            transparent,
+            black,
+            transparent
+        );
+
+    animation: gridMove 25s linear infinite;
+}
+
+@keyframes gridMove {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 55px 55px;
+    }
+}
+
+
+/* ============================================================
+   8. FLOATING DECORATIONS
+============================================================ */
+
+.floating-decoration {
+    position: fixed;
+    z-index: -1;
+
+    color: var(--rose);
+
+    opacity: 0.18;
+
+    pointer-events: none;
+
+    animation: decorationFloat 7s ease-in-out infinite;
+}
+
+.decoration-one {
+    top: 12%;
+    left: 5%;
+    font-size: 38px;
+}
+
+.decoration-two {
+    top: 22%;
+    right: 7%;
+    font-size: 48px;
+    animation-delay: 1s;
+}
+
+.decoration-three {
+    bottom: 15%;
+    left: 9%;
+    font-size: 35px;
+    animation-delay: 2s;
+}
+
+.decoration-four {
+    bottom: 20%;
+    right: 8%;
+    font-size: 42px;
+    animation-delay: 3s;
+}
+
+@keyframes decorationFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-25px) rotate(12deg);
+    }
+}
+
+
+/* ============================================================
+   9. MAIN AUTHENTICATION PAGE
+============================================================ */
+
+.auth-page {
+    position: relative;
+
+    min-height: 100vh;
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 45px 25px;
+
+    overflow: hidden;
+}
+
+.login-signup-wrapper {
+    position: relative;
+
+    width: min(1200px, 100%);
+    min-height: 700px;
+
+    display: grid;
+    grid-template-columns: 1fr 0.95fr;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(184, 138, 68, 0.25);
+    border-radius: 28px;
+
+    background: rgba(255, 255, 255, 0.76);
+
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+
+    box-shadow: var(--shadow);
+
+    animation: wrapperEntrance 1s ease both;
+}
+
+.login-signup-wrapper::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: inherit;
+
+    border: 1px solid rgba(255, 255, 255, 0.55);
+
+    pointer-events: none;
+    z-index: 5;
+}
+
+@keyframes wrapperEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ============================================================
+   10. HERO SIDE
+============================================================ */
+
+.hero-side {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    padding: clamp(35px, 5vw, 70px);
+
+    overflow: hidden;
+
+    color: var(--white);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(37, 31, 35, 0.97),
+            rgba(148, 59, 88, 0.94)
+        );
+}
+
+.hero-side::before {
+    content: "";
+
+    position: absolute;
+
+    width: 380px;
+    height: 380px;
+
+    top: -170px;
+    right: -120px;
+
+    border-radius: 50%;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+
+    box-shadow:
+        0 0 0 35px rgba(255, 255, 255, 0.025),
+        0 0 0 75px rgba(255, 255, 255, 0.02),
+        0 0 0 115px rgba(255, 255, 255, 0.015);
+
+    animation: circleRotate 25s linear infinite;
+}
+
+.hero-side::after {
+    content: "";
+
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    bottom: -130px;
+    left: -100px;
+
+    border-radius: 50%;
+
+    background: rgba(255, 64, 113, 0.18);
+
+    filter: blur(65px);
+}
+
+@keyframes circleRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.brand-mark,
+.hero-copy,
+.hero-features,
+.hero-quote,
+.hero-footer {
+    position: relative;
+    z-index: 2;
+}
+
+
+/* ============================================================
+   11. BRAND LOGO
+============================================================ */
+
+.brand-mark {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    width: fit-content;
+
+    margin-bottom: 55px;
+
+    animation: slideDown 0.9s ease both;
+}
+
+.brand-logo-wrapper {
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+
+    border: 2px solid rgba(247, 234, 216, 0.65);
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.1);
+
+    box-shadow:
+        0 0 20px rgba(255, 64, 113, 0.25);
+
+    transition: var(--transition);
+}
+
+.brand-mark:hover .brand-logo-wrapper {
+    transform: rotate(-8deg) scale(1.08);
+
+    box-shadow:
+        0 0 25px rgba(255, 64, 113, 0.45);
+}
+
+.brand-logo-wrapper img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+/* Matches your HTML: span and small */
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-text span {
+    color: var(--champagne);
+
+    font-family: "Great Vibes", cursive;
+
+    font-size: clamp(30px, 3vw, 43px);
+
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.brand-text small {
+    margin-top: 5px;
+
+    color: rgba(255, 255, 255, 0.72);
+
+    font-size: 9px;
+    letter-spacing: 2.5px;
+
+    text-transform: uppercase;
+}
+
+
+/* ============================================================
+   12. HERO TEXT
+============================================================ */
+
+.hero-copy {
+    animation: slideUp 1s ease both;
+    animation-delay: 0.2s;
+}
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+
+    color: var(--gold);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.hero-copy > .eyebrow {
+    justify-content: flex-start;
+    color: var(--champagne);
+}
+
+.eyebrow-line {
+    width: 35px;
+    height: 1px;
+
+    flex-shrink: 0;
+
+    background: var(--gold);
+}
+
+.hero-copy h1 {
+    margin-bottom: 20px;
+
+    color: var(--white);
+
+    font-family: "Playfair Display", serif;
+
+    font-size: clamp(38px, 4.3vw, 58px);
+
+    line-height: 1.15;
+    font-weight: 600;
+
+    animation: textReveal 1.2s ease both;
+}
+
+.hero-copy h1 span {
+    display: block;
+
+    margin-top: 8px;
+
+    color: var(--champagne);
+
+    font-family: "Great Vibes", cursive;
+
+    font-size: 1.25em;
+    font-weight: 400;
+
+    animation: elegantReveal 1.4s ease both;
+    animation-delay: 0.3s;
+}
+
+.hero-description {
+    max-width: 430px;
+
+    color: rgba(255, 255, 255, 0.76);
+
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+@keyframes elegantReveal {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+
+/* ============================================================
+   13. HERO FEATURES
+============================================================ */
+
+.hero-features {
+    display: grid;
+    gap: 17px;
+
+    margin-top: 35px;
+
+    animation: slideUp 1s ease both;
+    animation-delay: 0.4s;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    transition: var(--transition);
+}
+
+.feature-item:hover {
+    transform: translateX(8px);
+}
+
+.feature-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 1px solid rgba(247, 234, 216, 0.35);
+    border-radius: 50%;
+
+    color: var(--champagne);
+    background: rgba(255, 255, 255, 0.08);
+
+    font-size: 17px;
+
+    transition: var(--transition);
+}
+
+.feature-item:hover .feature-icon {
+    color: var(--white);
+    background: var(--rose);
+
+    transform: rotate(12deg);
+
+    box-shadow: var(--neon-glow);
+}
+
+/* Matches your HTML: h4 and p */
+
+.feature-text h4 {
+    margin-bottom: 3px;
+
+    color: var(--white);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.feature-text p {
+    color: rgba(255, 255, 255, 0.65);
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* ============================================================
+   14. HERO QUOTE
+============================================================ */
+
+.hero-quote {
+    margin-top: 35px;
+
+    padding: 20px;
+
+    border-left: 2px solid var(--gold);
+
+    background: rgba(255, 255, 255, 0.07);
+
+    transition: var(--transition);
+
+    animation: slideUp 1s ease both;
+    animation-delay: 0.6s;
+}
+
+.hero-quote:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateX(5px);
+}
+
+.hero-quote > i {
+    margin-bottom: 8px;
+
+    color: var(--gold-light);
+    font-size: 16px;
+}
+
+.hero-quote p {
+    color: rgba(255, 255, 255, 0.85);
+
+    font-family: "Playfair Display", serif;
+
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.7;
+}
+
+
+/* ============================================================
+   15. HERO FOOTER
+============================================================ */
+
+.hero-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 30px;
+
+    color: rgba(255, 255, 255, 0.58);
+
+    font-size: 10px;
+    letter-spacing: 0.5px;
+}
+
+.hero-footer span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.hero-footer i {
+    color: var(--gold-light);
+}
+
+
+/* ============================================================
+   16. FORM SIDE
+============================================================ */
+
+.form-side {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: clamp(25px, 4vw, 55px);
+
+    background: rgba(255, 250, 247, 0.94);
+}
+
+.form-card {
+    width: 100%;
+    max-width: 440px;
+
+    position: relative;
+    z-index: 2;
+}
+
+.form-card-top {
+    width: 55px;
+    height: 4px;
+
+    margin: 0 auto 28px;
+
+    border-radius: 20px;
+
+    background: linear-gradient(
+        90deg,
+        var(--rose),
+        var(--gold-light)
+    );
+
+    box-shadow: 0 3px 12px rgba(200, 77, 114, 0.18);
+}
+
+
+/* ============================================================
+   17. FORM CONTAINER TRANSITIONS
+============================================================ */
+
+.form-container {
+    display: none;
+
+    width: 100%;
+
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.form-container.active {
+    display: block;
+
+    animation: formEntrance 0.55s ease forwards;
+}
+
+@keyframes formEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ============================================================
+   18. FORM HEADING
+============================================================ */
+
+.form-heading {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.form-icon {
+    width: 65px;
+    height: 65px;
+
+    margin: 0 auto 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    color: var(--rose);
+    background: var(--blush);
+
+    border: 1px solid rgba(200, 77, 114, 0.18);
+
+    font-size: 25px;
+
+    box-shadow:
+        0 8px 25px rgba(200, 77, 114, 0.12);
+
+    animation: iconPulse 3s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% {
+        transform: scale(1);
+
+        box-shadow:
+            0 8px 25px rgba(200, 77, 114, 0.12);
+    }
+
+    50% {
+        transform: scale(1.06);
+
+        box-shadow: var(--neon-glow);
+    }
+}
+
+.form-heading h2 {
+    color: var(--ink);
+
+    font-family: "Playfair Display", serif;
+
+    font-size: clamp(28px, 3vw, 35px);
+    font-weight: 600;
+}
+
+.form-heading .form-description {
+    margin-top: 9px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+
+/* ============================================================
+   19. FLOATING INPUT GROUPS
+============================================================ */
+
+.floating-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.floating-group input {
+    width: 100%;
+    height: 57px;
+
+    padding: 17px 48px;
+
+    border: 1px solid rgba(86, 53, 66, 0.18);
+    border-radius: 12px;
+
+    outline: none;
+
+    color: var(--ink);
+    background: var(--white);
+
+    font-size: 13px;
+
+    transition: var(--transition);
+}
+
+.floating-group input::placeholder {
+    color: transparent;
+}
+
+.floating-group input:hover {
+    border-color: rgba(200, 77, 114, 0.5);
+}
+
+.floating-group input:focus {
+    border-color: var(--rose);
+
+    background: #fffdfd;
+
+    box-shadow:
+        0 0 0 4px rgba(200, 77, 114, 0.09),
+        0 8px 22px rgba(200, 77, 114, 0.08);
+
+    transform: translateY(-2px);
+}
+
+/* Floating label */
+
+.floating-group label {
+    position: absolute;
+
+    top: 50%;
+    left: 48px;
+
+    transform: translateY(-50%);
+
+    color: #978a91;
+
+    font-size: 12px;
+
+    pointer-events: none;
+
+    transition: var(--transition);
+}
+
+/* Label moves up when focused or filled */
+
+.floating-group input:focus + label,
+.floating-group input:not(:placeholder-shown) + label {
+    top: 0;
+    left: 14px;
+
+    padding: 0 6px;
+
+    color: var(--rose);
+
+    background: var(--white);
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Input icons */
+
+.input-icon {
+    position: absolute;
+
+    top: 50%;
+    left: 17px;
+
+    transform: translateY(-50%);
+
+    color: var(--gold);
+
+    font-size: 15px;
+
+    pointer-events: none;
+
+    transition: var(--transition);
+}
+
+.floating-group:focus-within .input-icon {
+    color: var(--rose);
+
+    transform: translateY(-50%) scale(1.15);
+}
+
+/* Animated underline */
+
+.input-line {
+    position: absolute;
+
+    left: 50%;
+    bottom: 0;
+
+    width: 0;
+    height: 2px;
+
+    border-radius: 10px;
+
+    background: var(--neon-rose);
+
+    transform: translateX(-50%);
+
+    transition: width 0.35s ease;
+}
+
+.floating-group:focus-within .input-line {
+    width: 85%;
+    box-shadow: var(--neon-glow);
+}
+
+
+/* ============================================================
+   20. PASSWORD INPUT
+============================================================ */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper .floating-group {
+    width: 100%;
+}
+
+.password-wrapper input {
+    padding-right: 55px;
+}
+
+.toggle-password {
+    position: absolute;
+
+    top: 50%;
+    right: 17px;
+
+    z-index: 3;
+
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translateY(-50%);
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+.toggle-password:hover {
+    color: var(--rose);
+
+    background: var(--blush);
+
+    transform: translateY(-50%) scale(1.12);
+}
+
+.toggle-password:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+
+/* ============================================================
+   21. LOGIN OPTIONS
+============================================================ */
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin: 5px 0 23px;
+}
+
+.remember-me {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 9px;
+
+    cursor: pointer;
+    user-select: none;
+}
+
+/* Hide native checkbox visually */
+
+.remember-me input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+}
+
+/* Custom checkbox design */
+
+.custom-checkbox {
+    width: 18px;
+    height: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 1px solid rgba(86, 53, 66, 0.3);
+    border-radius: 5px;
+
+    color: var(--white);
+    background: var(--white);
+
+    font-size: 10px;
+
+    transition: var(--transition);
+}
+
+.custom-checkbox i {
+    opacity: 0;
+    transform: scale(0.5);
+
+    transition: var(--transition);
+}
+
+.remember-me input:checked + .custom-checkbox {
+    border-color: var(--rose);
+    background: var(--rose);
+
+    box-shadow: 0 3px 10px rgba(200, 77, 114, 0.25);
+}
+
+.remember-me input:checked + .custom-checkbox i {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.remember-me input:focus-visible + .custom-checkbox {
+    outline: 3px solid rgba(255, 64, 113, 0.25);
+    outline-offset: 3px;
+}
+
+.remember-text {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.forgot-password {
+    padding: 4px 0;
+
+    border: none;
+    background: transparent;
+
+    color: var(--rose);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+.forgot-password:hover {
+    color: var(--rose-dark);
+    text-decoration: underline;
+}
+
+
+/* ============================================================
+   22. MAIN AUTH BUTTON
+============================================================ */
+
+.auth-btn {
+    position: relative;
+
+    width: 100%;
+    min-height: 55px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    overflow: hidden;
+
+    border: 2px solid var(--neon-rose);
+    border-radius: 999px;
+
+    color: var(--white);
+    background: linear-gradient(
+        120deg,
+        var(--ink),
+        var(--rose-dark)
+    );
+
+    box-shadow: var(--neon-glow);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+.auth-btn:hover {
+    color: var(--white);
+
+    background: linear-gradient(
+        120deg,
+        var(--rose),
+        var(--rose-dark)
+    );
+
+    transform: translateY(-3px);
+
+    box-shadow: var(--neon-glow-hover);
+}
+
+.auth-btn:active {
+    transform: scale(0.98);
+}
+
+.auth-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.auth-btn > span:not(.button-shine) {
+    position: relative;
+    z-index: 2;
+}
+
+.auth-btn > i {
+    position: relative;
+    z-index: 2;
+
+    transition: var(--transition);
+}
+
+.auth-btn:hover > i {
+    transform: translateX(5px);
+}
+
+/* Button shine animation */
+
+.button-shine {
+    position: absolute;
+
+    top: 0;
+    left: -100%;
+
+    width: 50%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent
+    );
+
+    transform: skewX(-25deg);
+
+    transition: left 0.7s ease;
+}
+
+.auth-btn:hover .button-shine {
+    left: 150%;
+}
+
+
+/* ============================================================
+   23. SOCIAL LOGIN
+============================================================ */
+
+.social-divider {
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    margin: 25px 0;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.social-divider::before,
+.social-divider::after {
+    content: "";
+
+    flex: 1;
+
+    height: 1px;
+
+    background: var(--line);
+}
+
+.social-divider p {
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 600;
+
+    letter-spacing: 1.5px;
+}
+
+.social-login {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+}
+
+.social-login button {
+    min-height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    border: 1px solid var(--line);
+    border-radius: 10px;
+
+    color: var(--ink);
+    background: var(--white);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+.social-login button:hover {
+    border-color: var(--rose);
+
+    color: var(--rose);
+    background: var(--blush);
+
+    transform: translateY(-3px);
+
+    box-shadow: 0 8px 20px rgba(200, 77, 114, 0.12);
+}
+
+.social-login button:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.social-login button i {
+    font-size: 16px;
+}
+
+.google-btn i,
+#googleLogin i,
+#googleLoginSignup i {
+    color: #DB4437;
+}
+
+.facebook-btn i,
+#facebookLogin i,
+#facebookLoginSignup i {
+    color: #1877F2;
+}
+
+
+/* ============================================================
+   24. SWITCH LOGIN / SIGNUP
+   Matches your HTML: .switch-text and span IDs
+============================================================ */
+
+.switch-text {
+    margin-top: 25px;
+
+    color: var(--muted);
+
+    text-align: center;
+
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+#showSignup,
+#showLogin,
+#backToLogin {
+    display: inline-block;
+
+    padding: 2px 3px;
+
+    border: none;
+    border-radius: 4px;
+
+    background: transparent;
+
+    color: var(--rose);
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+#showSignup:hover,
+#showLogin:hover,
+#backToLogin:hover {
+    color: var(--rose-dark);
+    text-decoration: underline;
+}
+
+#showSignup:focus-visible,
+#showLogin:focus-visible,
+#backToLogin:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 4px;
+}
+
+
+/* ============================================================
+   25. SIGNUP FORM
+============================================================ */
+
+.signup-container .form-heading {
+    margin-bottom: 22px;
+}
+
+.signup-container .floating-group {
+    margin-bottom: 15px;
+}
+
+.signup-container .auth-btn {
+    margin-top: 7px;
+}
+
+.signup-container .social-divider {
+    margin: 19px 0;
+}
+
+.signup-container .switch-text {
+    margin-top: 20px;
+}
+
+
+/* ============================================================
+   26. FORGOT PASSWORD FORM
+============================================================ */
+
+.forgot-password-container .form-heading {
+    margin-bottom: 25px;
+}
+
+.forgot-password-container .auth-btn {
+    margin-top: 8px;
+    margin-bottom: 18px;
+}
+
+.recovery-switch {
+    margin-top: 20px;
+}
+
+#backToLogin {
+    margin-left: 4px;
+}
+
+
+/* ============================================================
+   27. FORM FOOTER
+============================================================ */
+
+.form-footer {
+    width: 100%;
+
+    margin-top: 30px;
+
+    text-align: center;
+}
+
+.form-footer p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.form-footer i {
+    color: var(--gold);
+    font-size: 13px;
+}
+
+
+/* ============================================================
+   28. LOGIN LOADING SCREEN
+============================================================ */
+
+#loginLoading,
+#loader {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 99999;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-direction: column;
+
+    gap: 18px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(148, 59, 88, 0.95),
+            rgba(37, 31, 35, 0.98)
+        );
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    color: var(--white);
+    text-align: center;
+}
+
+#loginLoading.active,
+#loader.active,
+#loginLoading.show,
+#loader.show {
+    display: flex;
+    animation: overlayFade 0.35s ease both;
+}
+
+@keyframes overlayFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Login loading content */
+
+.loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 25px;
+}
+
+.loading-content h3 {
+    color: var(--champagne);
+
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    font-weight: 500;
+}
+
+.loading-content p {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+}
+
+/* Heart loader */
+
+.heart-loader,
+.loader-heart {
+    position: relative;
+
+    width: 48px;
+    height: 48px;
+
+    transform: rotate(-45deg);
+
+    background: var(--rose);
+
+    animation: heartBeat 1s ease-in-out infinite;
+
+    box-shadow: var(--neon-glow);
+}
+
+.heart-loader::before,
+.heart-loader::after,
+.loader-heart::before,
+.loader-heart::after {
+    content: "";
+
+    position: absolute;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 50%;
+
+    background: var(--rose);
+}
+
+.heart-loader::before,
+.loader-heart::before {
+    top: -24px;
+    left: 0;
+}
+
+.heart-loader::after,
+.loader-heart::after {
+    top: 0;
+    left: 24px;
+}
+
+@keyframes heartBeat {
+    0%, 100% {
+        transform: rotate(-45deg) scale(0.9);
+    }
+
+    50% {
+        transform: rotate(-45deg) scale(1.12);
+    }
+}
+
+/* Main loader text */
+
+.loader-text {
+    color: var(--champagne);
+
+    font-family: "Great Vibes", cursive;
+    font-size: 38px;
+}
+
+
+/* ============================================================
+   29. INPUT VALIDATION
+============================================================ */
+
+.floating-group input:valid:not(:placeholder-shown) {
+    border-color: rgba(184, 138, 68, 0.45);
+}
+
+.floating-group input:invalid:not(:placeholder-shown) {
+    border-color: rgba(200, 77, 114, 0.7);
+}
+
+.floating-group input:focus:invalid:not(:placeholder-shown) {
+    box-shadow: 0 0 0 4px rgba(200, 77, 114, 0.08);
+}
+
+
+/* ============================================================
+   30. FOCUS & ACCESSIBILITY
+============================================================ */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(255, 64, 113, 0.35);
+    outline-offset: 3px;
+}
+
+button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+
+/* ============================================================
+   31. HOVER ENHANCEMENTS
+============================================================ */
+
+.brand-mark,
+.feature-item,
+.feature-icon,
+.form-icon,
+.auth-btn,
+.social-login button,
+.toggle-password,
+.forgot-password {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.form-icon:hover {
+    transform: translateY(-4px) rotate(5deg);
+}
+
+.brand-mark:hover .brand-text span {
+    color: var(--gold-light);
+    transition: var(--transition);
+}
+
+
+/* ============================================================
+   32. RESPONSIVE TABLET DESIGN
+============================================================ */
+
+
+
+
+/* ============================================================
+   33. RESPONSIVE MOBILE DESIGN
+============================================================ */
+
+
+
+
+/* ============================================================
+   34. SMALL MOBILE DEVICES
+============================================================ */
+
+
+
+
+/* ============================================================
+   35. EXTRA SMALL DEVICES
+============================================================ */
+
+
+
+
+/* ============================================================
+   36. LANDSCAPE MOBILE
+============================================================ */
+
+
+
+
+/* ============================================================
+   37. ACCESSIBILITY — REDUCED MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* ============================================================
+   MERGED: Frontend_Polish.css — customer-site visual polish
+   ============================================================ */
+/* Isla De Amor customer-site visual polish: shared by all front-end pages. */
+:root{--ida-ease:cubic-bezier(.2,.7,.2,1);--ida-lift-shadow:0 18px 42px rgba(76,52,70,.13)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}body{font-family:'DM Sans','Poppins',sans-serif;scroll-behavior:smooth}h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.025em}button,.btn,a.btn,input,select,textarea,.card,.package-card,.feature-card,.quick-tool-card,.experience-card,.related-card,.details-card,.settings-card,.profile-card,.stat-card,.contact-info,.contact-form,.logout-card,.rsvp-card{transition:transform .28s var(--ida-ease),box-shadow .28s var(--ida-ease),background-color .28s ease,border-color .28s ease,color .2s ease}
+button:not(:disabled):hover,.btn:not(:disabled):hover,a.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(76,52,70,.13)}button:active,.btn:active{transform:translateY(0) scale(.985)}:focus-visible{outline:3px solid color-mix(in srgb,var(--primary,#b85c78),transparent 48%);outline-offset:3px}
+.package-card:hover,.feature-card:hover,.quick-tool-card:hover,.experience-card:hover,.related-card:hover,.details-card:hover,.settings-card:hover,.profile-card:hover,.stat-card:hover,.contact-info:hover,.contact-form:hover,.logout-card:hover,.rsvp-card:hover{transform:translateY(-5px);box-shadow:var(--ida-lift-shadow)}
+main img:not([class*="icon"]):not([class*="logo"]):not(.brand img){transition:transform .55s var(--ida-ease),filter .45s ease,box-shadow .45s ease;will-change:transform}main img:not([class*="icon"]):not([class*="logo"]):hover{filter:saturate(1.06);transform:scale(1.035)}.profile-img,.profile-avatar img,.profile-image,.couple-photo{border-radius:50%!important;transition:transform .65s var(--ida-ease),box-shadow .45s ease!important}.profile-img:hover,.profile-avatar img:hover,.profile-image:hover,.couple-photo:hover{transform:rotate(3deg) scale(1.045)!important;box-shadow:0 16px 38px rgba(76,52,70,.2)}.about-image,.intro-image,.experience-image,.package-image,.carousel-photo,.details-gallery,.image-slider,.related-card,.gallery-feed,.gallery-grid,.gallery-item{overflow:hidden}.about-image img,.intro-image img,.experience-image img,.package-image img,.carousel-photo img,.details-gallery img,.image-slider img,.related-card img,.gallery-feed img,.gallery-grid img,.gallery-item img{border-radius:inherit}
+.ida-scroll-reveal{opacity:0;transform:translateY(22px);transition:opacity .72s var(--ida-ease),transform .72s var(--ida-ease);transition-delay:var(--ida-delay,0ms);will-change:opacity,transform}.ida-scroll-reveal.ida-visible{opacity:1;transform:translateY(0)}.ida-scroll-reveal.ida-visible:hover{transform:translateY(-4px)}.ida-media-reveal{opacity:0;transform:translateY(14px) scale(.985);transition:opacity .75s var(--ida-ease),transform .75s var(--ida-ease)}.ida-media-reveal.ida-visible{opacity:1;transform:translateY(0) scale(1)}
+.hero-section,.hero-band,.booking-hero,.contact-hero,.favorites-hero,.services-hero,.details-hero,.auth-page .hero-side{animation:idaHeroEnter .85s var(--ida-ease) both}.hero-decoration,.hero-circle{animation:idaFloat 8s ease-in-out infinite}.hero-content h1{animation:idaTextRise .85s .12s var(--ida-ease) both}.hero-content p,.hero-copy{animation:idaTextRise .85s .22s var(--ida-ease) both}
+.form-control,.form-select{transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease,transform .25s ease}.form-control:focus,.form-select:focus{transform:translateY(-1px)}.navbar,.topbar{transition:background-color .3s ease,box-shadow .3s ease,backdrop-filter .3s ease}.site-footer,footer{transition:background-color .3s ease,color .3s ease}
+@keyframes idaHeroEnter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@keyframes idaTextRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}@keyframes idaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ida-scroll-reveal,.ida-media-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto}.hero-section,.hero-band,.booking-hero,.contact-hero,.favorites-hero,.services-hero,.details-hero,.auth-page .hero-side,.hero-decoration,.hero-circle,.hero-content h1,.hero-content p,.hero-copy{animation:none!important}button,.btn,a.btn,input,select,textarea,.card,.package-card,.feature-card,.quick-tool-card,.experience-card,.related-card,.details-card,.settings-card,.profile-card,.stat-card,.contact-info,.contact-form,.logout-card,.rsvp-card,main img{transition:none!important;scroll-behavior:auto!important}}
+
+.ida-media-reveal.ida-visible:hover{transform:translateY(-2px) scale(1.035)}
+
+/* ============================================================
+   MIGRATED: complete Isla_Motion.css into this existing stylesheet
+   ============================================================ */
+/* Isla De Amor — cinematic UI motion system */
+:root {
+  --ida-motion-ease: cubic-bezier(.22,1,.36,1);
+  --ida-champagne: #c9a77b;
+  --ida-ink: #342b29;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { text-rendering: optimizeLegibility; }
+.ida-scroll-progress {
+  position: fixed; inset: 0 auto auto 0; height: 3px; width: 0;
+  z-index: 99999; pointer-events: none;
+  background: linear-gradient(90deg,#a77b55,#e5cda8,#fff2d9);
+  box-shadow: 0 0 12px rgba(201,167,123,.55);
+  transform-origin: left center;
+}
+.ida-reveal {
+  opacity: 0; transform: translate3d(0,34px,0) scale(.985);
+  filter: blur(5px);
+  transition: opacity .85s var(--ida-motion-ease), transform .9s var(--ida-motion-ease), filter .9s var(--ida-motion-ease);
+  transition-delay: var(--ida-reveal-delay,0ms);
+  will-change: opacity, transform, filter;
+}
+.ida-reveal.ida-visible { opacity: 1; transform: none; filter: none; }
+.ida-reveal-left { transform: translate3d(-36px,12px,0); }
+.ida-reveal-right { transform: translate3d(36px,12px,0); }
+.ida-reveal-scale { transform: translate3d(0,22px,0) scale(.94); }
+.card, .package-card, .stat-card, .extra-service-card, .benefit-item,
+.service-card, .details-card, .contact-info, .contact-form,
+.admin-card, .dashboard-card, .message-card, .service-item,
+.gallery-item, .booking-card {
+  transition: transform .55s var(--ida-motion-ease), box-shadow .55s var(--ida-motion-ease), border-color .4s ease;
+}
+.card:hover, .package-card:hover, .stat-card:hover, .extra-service-card:hover,
+.benefit-item:hover, .service-card:hover, .admin-card:hover,
+.dashboard-card:hover, .gallery-item:hover, .booking-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 22px 55px rgba(52,43,41,.13);
+}
+img:not([data-no-motion]) { transition: transform .8s var(--ida-motion-ease), filter .65s ease; }
+.card:hover img, .package-card:hover img, .gallery-item:hover img,
+.service-card:hover img { transform: scale(1.045); filter: saturate(1.06); }
+button, a, input, select, textarea { transition-timing-function: var(--ida-motion-ease); }
+a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.package-btn) {
+  text-underline-offset: 4px;
+}
+h1, h2, h3, .section-title, .logo-text {
+  text-wrap: balance;
+}
+.main-footer, .footer-container, .footer-bottom {
+  box-sizing: border-box;
+}
+.main-footer .footer-container {
+  display: grid;
+  grid-template-columns: minmax(220px,1.25fr) repeat(2,minmax(145px,.8fr)) minmax(190px,1fr) minmax(210px,1.1fr);
+  align-items: start;
+  gap: clamp(22px,3vw,44px);
+}
+.main-footer .footer-brand, .main-footer .footer-column,
+.main-footer .footer-contact, .main-footer .footer-newsletter { min-width: 0; }
+.main-footer .footer-contact a { overflow-wrap: anywhere; }
+.main-footer .footer-bottom { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.main-footer .footer-bottom p { margin:0; }
+.package-footer { display:flex; flex-wrap:wrap; gap:10px; }
+.package-footer > a { flex:1 1 145px; justify-content:center; }
+.package-details-btn { background:transparent !important; border:1px solid currentColor !important; }
+#chatContainer, .chat-container, .contact-chat-panel { scroll-margin-top: 100px; }
+::selection { background: rgba(201,167,123,.28); color: inherit; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  .ida-reveal { opacity:1 !important; transform:none !important; filter:none !important; }
+}
+
+/* ============================================================
+   ELECTRIC LOGO — Isla De Amor brand treatment
+   Native CSS glow around the original transparent logo artwork.
+   No image replacement, canvas, framework, or external request.
+============================================================ */
+[data-electric-logo] {
+  --ida-electric-gold: rgba(225, 189, 121, .78);
+  --ida-electric-rose: rgba(184, 92, 120, .42);
+  filter: drop-shadow(0 0 2px rgba(225,189,121,.30));
+  transform: translateZ(0);
+  animation: idaElectricLogoPulse 5.8s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: filter;
+}
+[data-electric-logo].ida-electric-ready {
+  animation-play-state: running;
+}
+[data-electric-logo-lockup], [data-electric-logo-text] {
+  text-shadow: 0 0 7px rgba(199,166,106,.20);
+  animation: idaElectricWordmark 6.4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+[data-electric-logo-lockup].ida-electric-ready,
+[data-electric-logo-text].ida-electric-ready {
+  animation-play-state: running;
+}
+body.dark-mode [data-electric-logo],
+body[data-theme="dark"] [data-electric-logo],
+.dark-mode [data-electric-logo] {
+  --ida-electric-gold: rgba(225,189,121,.92);
+  --ida-electric-rose: rgba(101,184,203,.54);
+}
+@keyframes idaElectricLogoPulse {
+  0%, 14%, 18%, 52%, 100% {
+    filter: drop-shadow(0 0 2px rgba(225,189,121,.25));
+  }
+  15% { filter: drop-shadow(0 0 4px var(--ida-electric-gold)) drop-shadow(0 0 8px var(--ida-electric-rose)); }
+  16% { filter: drop-shadow(0 0 1px rgba(101,184,203,.2)); }
+  54% { filter: drop-shadow(0 0 5px var(--ida-electric-gold)) drop-shadow(0 0 11px var(--ida-electric-rose)); }
+  56% { filter: drop-shadow(0 0 2px rgba(225,189,121,.25)); }
+}
+@keyframes idaElectricWordmark {
+  0%, 15%, 100% { text-shadow: 0 0 5px rgba(199,166,106,.16); }
+  16%, 18% { text-shadow: 0 0 8px rgba(225,189,121,.42), 0 0 14px rgba(184,92,120,.18); }
+  54%, 56% { text-shadow: 0 0 9px rgba(225,189,121,.38), 0 0 15px rgba(101,184,203,.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-electric-logo], [data-electric-logo-lockup], [data-electric-logo-text] {
+    animation: none !important;
+    filter: drop-shadow(0 0 2px rgba(199,166,106,.22));
+    text-shadow: none;
+    will-change: auto;
+  }
+}
+
+/* ============================================================
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   ============================================================ */
+.page-fade-enter{
+  opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
+}
+.page-fade-exit{
+  opacity:0;transform:translateY(-8px);animation:pageFadeOut .35s var(--ida-motion-ease) both;
+}
+@keyframes pageFadeIn{to{opacity:1;transform:none}}
+@keyframes pageFadeOut{to{opacity:0;transform:none}}
+
+
+/* BOOK NOW — FIX BLURRED CONTENT */
+body.booking-page .ida-reveal,
+body.booking-page .ida-reveal.ida-visible,
+body.booking-page main > section,
+body.booking-page .package-card,
+body.booking-page .booking-intro,
+body.booking-page .package-section {
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+body.booking-page .ida-reveal {
+    animation: none !important;
+    transition: opacity .25s ease,
+                transform .25s ease,
+                box-shadow .25s ease !important;
+}
+
+/* Existing page-specific footer breakpoint rule retained. */
+
+/* End migrated motion styles. */
+
+/* ===== Isla De Amor: complete theme adaptation (existing stylesheet) ===== */
+:root{--ida-bg:#fffaf5;--ida-surface:#ffffff;--ida-surface-2:#fff5f0;--ida-text:#45343c;--ida-heading:#382631;--ida-muted:#786b73;--ida-border:rgba(201,79,125,.16);--ida-shadow:0 12px 32px rgba(88,44,65,.08);--ida-accent:#e66998;--ida-accent-strong:#c94f7d;--ida-gold:#c9a45c;}
+body.dark-mode,html[data-theme="dark"] body,body[data-theme="dark"]{color-scheme:dark;--ida-bg:#071c2b;--ida-surface:#102d40;--ida-surface-2:#12374a;--ida-text:#d0e0e8;--ida-heading:#f2e9d8;--ida-muted:#a0bac8;--ida-border:rgba(101,184,203,.2);--ida-shadow:0 12px 35px rgba(0,0,0,.22);--ida-accent:#65b8cb;--ida-accent-strong:#32889f;--ida-gold:#e1bd79;background-color:var(--ida-bg)!important;color:var(--ida-text)!important;}
+body.dark-mode,body.dark-mode main,body.dark-mode .page-container,body.dark-mode .container,body.dark-mode .container-fluid,body.dark-mode .content-wrapper,body.dark-mode .page-content,body.dark-mode section:not([class*="hero"]),body.dark-mode .section,body.dark-mode .content-section,body.dark-mode .dashboard-content{background-color:var(--ida-bg);color:var(--ida-text)}
+body.dark-mode h1,body.dark-mode h2,body.dark-mode h3,body.dark-mode h4,body.dark-mode h5,body.dark-mode h6,body.dark-mode .title,body.dark-mode .section-title,body.dark-mode .card-title,body.dark-mode strong{color:var(--ida-heading)}
+body.dark-mode p,body.dark-mode label,body.dark-mode li,body.dark-mode span:not(.badge):not([class*="status"]),body.dark-mode small,body.dark-mode .description,body.dark-mode .text-muted,body.dark-mode .form-text{color:inherit}
+body.dark-mode .text-muted,body.dark-mode .muted,body.dark-mode .subtitle,body.dark-mode .description,body.dark-mode small,body.dark-mode .form-text{color:var(--ida-muted)!important}
+body.dark-mode .card,body.dark-mode .panel,body.dark-mode .box,body.dark-mode .info-box,body.dark-mode .stat-card,body.dark-mode .feature-card,body.dark-mode .service-card,body.dark-mode .package-card,body.dark-mode .booking-card,body.dark-mode .favorite-card,body.dark-mode .gallery-card,body.dark-mode .modal-content,body.dark-mode .dropdown-menu,body.dark-mode .popover,body.dark-mode .accordion-item,body.dark-mode .list-group-item,body.dark-mode .settings-card,body.dark-mode .profile-card,body.dark-mode .message-card,body.dark-mode .rsvp-card,body.dark-mode .invitation-card,body.dark-mode .booking-modal-content,body.dark-mode .cancel-modal-content{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important;box-shadow:var(--ida-shadow)}
+body.dark-mode .card-body,body.dark-mode .card-header,body.dark-mode .card-footer,body.dark-mode .panel-body,body.dark-mode .panel-heading,body.dark-mode .box-content,body.dark-mode .modal-header,body.dark-mode .modal-body,body.dark-mode .modal-footer{background-color:transparent!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),body.dark-mode textarea,body.dark-mode select,body.dark-mode .form-control,body.dark-mode .form-select,body.dark-mode .input-group-text{background-color:var(--ida-surface-2)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode input::placeholder,body.dark-mode textarea::placeholder,body.dark-mode .form-control::placeholder{color:var(--ida-muted)!important;opacity:1}
+body.dark-mode table,body.dark-mode .table,body.dark-mode .table-responsive,body.dark-mode thead,body.dark-mode tbody,body.dark-mode tr,body.dark-mode th,body.dark-mode td{background-color:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode .table-striped>tbody>tr:nth-of-type(odd)>*,body.dark-mode .table-hover>tbody>tr:hover>*{background-color:var(--ida-surface-2)!important;color:var(--ida-text)!important}
+body.dark-mode nav,body.dark-mode .navbar,body.dark-mode .topbar,body.dark-mode .sidebar,body.dark-mode .side-nav,body.dark-mode .navigation,body.dark-mode .dropdown-menu{background-color:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode a:not(.btn):not([class*="badge"]){color:#94d4dc}body.dark-mode a:not(.btn):hover{color:var(--ida-gold)}
+body.dark-mode .btn-outline-secondary,body.dark-mode .btn-secondary,body.dark-mode .btn-light,body.dark-mode .back-btn,body.dark-mode .btn-back{background:var(--ida-surface-2)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode .btn-primary,body.dark-mode .btn-rose,body.dark-mode .primary-btn{color:#fff!important}
+body.dark-mode hr,body.dark-mode .divider,body.dark-mode .border,body.dark-mode [class*="border-"],body.dark-mode .dropdown-divider{border-color:var(--ida-border)!important}
+body.dark-mode .alert-info{background:#193647!important;color:#cfe8f5!important;border-color:#345b70!important}body.dark-mode .alert-warning{background:#44351d!important;color:#f5dfad!important;border-color:#78602e!important}body.dark-mode .alert-success{background:#19392e!important;color:#c8eadb!important;border-color:#34614e!important}body.dark-mode .alert-danger{background:#43232c!important;color:#f3c6d0!important;border-color:#784050!important}
+body.dark-mode .pagination .page-link{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}body.dark-mode .pagination .active .page-link{background:var(--ida-accent-strong)!important;color:#fff!important}
+body.dark-mode .tooltip-inner{background:var(--ida-surface-2);color:var(--ida-text)}body.dark-mode .icon,body.dark-mode i,body.dark-mode svg:not([class*="status"]){color:inherit}
+body.dark-mode .empty-state,body.dark-mode .loading-state,body.dark-mode .error-state{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}body.dark-mode .ida-delete-description,body.dark-mode .ida-delete-validation{color:var(--ida-muted)!important}
+body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
+@media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* ===== End theme adaptation ===== */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
+  transition-duration: 680ms !important;
+  transition-timing-function: cubic-bezier(.22,.61,.36,1) !important;
+}
+body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, body.theme-transitioning #pageThemeToggle, body.theme-transitioning #guestThemeToggle {
+  transform: rotate(12deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after { transition-duration: 1ms !important; }
+}
+
+/* ============================================================
+   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
+   CSS-only, lightweight, theme-aware animated waves + particles.
+   Added in-place to this page's existing stylesheet.
+============================================================ */
+html { background: transparent; }
+body {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  min-height: 100vh;
+  transition: color .45s ease;
+}
+body::before, body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  z-index: -1; display: block;
+}
+body::before {
+  background-color: #fff7f1;
+  background-image:
+    radial-gradient(ellipse at 12% 14%, rgba(255,255,255,.92) 0, transparent 32%),
+    radial-gradient(ellipse at 82% 24%, rgba(255,223,225,.65) 0, transparent 35%),
+    radial-gradient(ellipse at 58% 75%, rgba(236,160,176,.42) 0, transparent 38%),
+    linear-gradient(165deg, transparent 34%, rgba(231,161,181,.14) 40%, rgba(228,150,173,.28) 48%, transparent 57%),
+    linear-gradient(155deg, transparent 54%, rgba(241,191,167,.22) 61%, transparent 68%),
+    linear-gradient(135deg, #fffaf3, #f4dedb 58%, #fff3e9),
+    radial-gradient(ellipse 95% 38% at 50% 46%, transparent 58%, rgba(228,160,181,.40) 59%, rgba(244,197,177,.26) 61%, transparent 63%),
+    radial-gradient(ellipse 110% 44% at 52% 62%, transparent 58%, rgba(237,186,141,.30) 59%, rgba(249,225,176,.24) 61%, transparent 63%);
+  background-size: 140% 140%, 150% 150%, 170% 170%, 220% 220%, 240% 240%, 100% 100%, 180% 160%, 190% 170%;
+  animation: ida-romantic-flow 24s ease-in-out infinite alternate;
+  opacity: 1;
+}
+body::after {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.92) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(218,174,101,.72) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(255,238,195,.7) 0 1.5px, transparent 3px),
+    linear-gradient(155deg, transparent 38%, rgba(255,225,153,.65) 39%, transparent 40.2%),
+    linear-gradient(158deg, transparent 57%, rgba(255,225,153,.42) 58%, transparent 59.2%);
+  background-size: 173px 181px, 241px 227px, 319px 283px, 200% 200%, 210% 210%;
+  background-position: 0 0, 42px 30px, 90px 68px, 0% 50%, 100% 50%;
+  opacity: .58; animation: ida-sparkle-drift 19s linear infinite, ida-gold-wave 17s ease-in-out infinite alternate;
+}
+body.dark-mode::before {
+  background-color: #071c2b;
+  background-image:
+    radial-gradient(ellipse at 18% 18%, rgba(18,55,74,.72) 0, transparent 42%),
+    radial-gradient(ellipse at 80% 68%, rgba(16,45,64,.68) 0, transparent 45%),
+    linear-gradient(180deg, #071c2b 0%, #102d40 58%, #071c2b 100%),
+    linear-gradient(160deg, transparent 34%, rgba(101,184,203,.16) 39%, rgba(225,189,121,.30) 42%, transparent 48%),
+    linear-gradient(165deg, transparent 54%, rgba(101,184,203,.12) 59%, rgba(241,217,166,.20) 61%, transparent 67%),
+    radial-gradient(ellipse 95% 38% at 50% 46%, transparent 58%, rgba(101,184,203,.50) 59%, rgba(241,217,166,.26) 61%, transparent 63%),
+    radial-gradient(ellipse 110% 44% at 52% 62%, transparent 58%, rgba(101,184,203,.36) 59%, rgba(241,217,166,.20) 61%, transparent 63%);
+  background-size: 150% 150%, 170% 170%, 100% 100%, 220% 220%, 240% 240%, 180% 160%, 190% 170%;
+  animation: ida-midnight-flow 23s ease-in-out infinite alternate;
+}
+body.dark-mode::after {
+  background-image:
+    radial-gradient(circle, rgba(241,217,166,.95) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(225,189,121,.82) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(241,217,166,.9) 0 1.5px, transparent 3px),
+    linear-gradient(155deg, transparent 37%, rgba(101,184,203,.72) 38%, transparent 39.2%),
+    linear-gradient(158deg, transparent 57%, rgba(225,189,121,.54) 58%, transparent 59.2%);
+  background-size: 173px 181px, 241px 227px, 319px 283px, 200% 200%, 210% 210%;
+  background-position: 0 0, 42px 30px, 90px 68px, 0% 50%, 100% 50%;
+  opacity: .68; animation: ida-sparkle-drift 14s linear infinite, ida-gold-wave 12s ease-in-out infinite alternate;
+}
+/* Suppress legacy decorative background animations without touching UI animation. */
+.floating-particles, .scanner-particles, .scanner-background, .aurora-background,
+.aurora-layer, .topography-background, .light-pillar-background, .ocean-background,
+.grid-scan-background, .animated-background,
+body > .particles, body > .particle-container, body > .background-animation {
+  display: none !important; animation: none !important;
+}
+@keyframes ida-romantic-flow {
+  0% { background-position: 0% 0%, 100% 0%, 0% 100%, 0% 55%, 100% 45%, center; }
+  100% { background-position: 100% 30%, 0% 100%, 100% 0%, 100% 45%, 0% 55%, center; }
+}
+@keyframes ida-midnight-flow {
+  0% { background-position: 0% 0%, 100% 100%, center, 0% 50%, 100% 50%; }
+  100% { background-position: 100% 100%, 0% 0%, center, 100% 50%, 0% 50%; }
+}
+@keyframes ida-sparkle-drift {
+  from { background-position: 0 0, 42px 30px, 90px 68px, 0% 50%, 100% 50%; }
+  to { background-position: 173px 181px, 283px 257px, 409px 351px, 100% 50%, 0% 50%; }
+}
+@keyframes ida-gold-wave { from { opacity: .35; } to { opacity: .78; } }
+/* Keep panels legible while allowing the moving backdrop to remain visible. */
+body .container, body main, body .page-content, body .content-wrapper, body .section { background-color: transparent; }
+body.dark-mode { color: #e9edf7; }
+body.dark-mode input, body.dark-mode select, body.dark-mode textarea { color: #eaf0f8; background-color: rgba(10,28,47,.82); border-color: rgba(221,185,103,.32); }
+body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: #a8b6c8; }
+body.light-mode input, body.light-mode select, body.light-mode textarea { background-color: rgba(255,250,247,.88); }
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none !important; }
+}
+/* Theme polish: preserve the same UI structure, content, and imagery in both themes. */
+:root {
+  --ida-panel-light: rgba(255, 250, 247, .88);
+  --ida-panel-border-light: rgba(194, 133, 145, .23);
+  --ida-panel-shadow-light: 0 12px 34px rgba(95, 55, 71, .10);
+  --ida-panel-dark: rgba(13, 22, 39, .82);
+  --ida-panel-border-dark: rgba(226, 190, 115, .22);
+  --ida-panel-shadow-dark: 0 14px 38px rgba(0, 0, 0, .28);
+}
+body.light-mode { color: #46343d; }
+body.light-mode :is(.card, .service-card, .booking-card, .profile-card, .settings-card, .content-card, .details-card, .payment-card, .favorite-card, .invitation-card, .panel, .modal-content, .dropdown-menu, .table-container) {
+  background-color: var(--ida-panel-light); border-color: var(--ida-panel-border-light); box-shadow: var(--ida-panel-shadow-light);
+}
+body.dark-mode :is(.card, .service-card, .booking-card, .profile-card, .settings-card, .form-card, .content-card, .details-card, .payment-card, .favorite-card, .invitation-card, .panel, .modal-content, .dropdown-menu, .table-container) {
+  background-color: var(--ida-panel-dark); border-color: var(--ida-panel-border-dark); box-shadow: var(--ida-panel-shadow-dark); color: #e6eaf2;
+}
+body.dark-mode :is(h1, h2, h3, h4, h5, h6, .title, .section-title, .card-title, label, th) { color: #f4eaf2; }
+body.dark-mode :is(p, span, li, td, small, .description, .text-muted, .muted) { color: inherit; }
+body.dark-mode :is(input, select, textarea) { color: #eaf0f8; background-color: rgba(10, 28, 47, .88); border-color: rgba(221, 185, 103, .32); }
+body.dark-mode :is(input, textarea)::placeholder { color: #a8b6c8; }
+body.light-mode :is(input, select, textarea) { color: #45343c; background-color: rgba(255, 250, 247, .92); }
+/* Photos remain unchanged; theme rules only style their surrounding UI. */
+body :is(img, video, picture) { filter: none !important; }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none !important; } }
+
+@media (max-width: 1000px) {
+
+    .auth-page {
+        padding: 35px 20px;
+    }
+
+    .login-signup-wrapper {
+        width: min(850px, 100%);
+
+        grid-template-columns: 0.85fr 1fr;
+    }
+
+    .hero-side {
+        padding: 35px;
+    }
+
+    .form-side {
+        padding: 35px 25px;
+    }
+
+    .brand-mark {
+        margin-bottom: 35px;
+    }
+
+    .hero-copy h1 {
+        font-size: 43px;
+    }
+
+    .hero-quote {
+        margin-top: 30px;
+    }
+
+    .hero-footer {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 760px) {
+
+    .auth-page {
+        min-height: 100vh;
+        padding: 25px 15px;
+    }
+
+    .login-signup-wrapper {
+        width: 100%;
+        max-width: 520px;
+
+        min-height: auto;
+
+        grid-template-columns: 1fr;
+
+        border-radius: 22px;
+    }
+
+    .hero-side {
+        min-height: 360px;
+        padding: 35px 28px;
+    }
+
+    .brand-mark {
+        margin-bottom: 25px;
+    }
+
+    .brand-logo-wrapper {
+        width: 52px;
+        height: 52px;
+    }
+
+    .brand-text span {
+        font-size: 32px;
+    }
+
+    .brand-text small {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .hero-copy h1 {
+        font-size: 40px;
+    }
+
+    .hero-description {
+        font-size: 12px;
+    }
+
+    .hero-features {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .feature-item {
+        gap: 9px;
+    }
+
+    .feature-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 13px;
+    }
+
+    .feature-text h4 {
+        font-size: 10px;
+    }
+
+    .feature-text p {
+        font-size: 9px;
+    }
+
+    .hero-quote {
+        margin-top: 25px;
+        padding: 15px;
+    }
+
+    .hero-footer {
+        margin-top: 20px;
+    }
+
+    .form-side {
+        padding: 40px 28px;
+    }
+
+    .form-card {
+        max-width: 100%;
+    }
+
+    .form-heading h2 {
+        font-size: 29px;
+    }
+
+    .floating-group input {
+        height: 54px;
+    }
+
+    .form-footer {
+        margin-top: 25px;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .auth-page {
+        padding: 12px;
+    }
+
+    .login-signup-wrapper {
+        border-radius: 17px;
+    }
+
+    .hero-side {
+        min-height: 320px;
+        padding: 28px 22px;
+    }
+
+    .hero-copy h1 {
+        font-size: 34px;
+    }
+
+    .hero-description {
+        font-size: 11px;
+    }
+
+    .hero-features {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-quote {
+        display: none;
+    }
+
+    .hero-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+    }
+
+    .form-side {
+        padding: 32px 20px;
+    }
+
+    .form-heading h2 {
+        font-size: 26px;
+    }
+
+    .form-heading .form-description {
+        font-size: 11px;
+    }
+
+    .social-login {
+        grid-template-columns: 1fr;
+    }
+
+    .login-options {
+        align-items: flex-start;
+    }
+
+    .floating-decoration {
+        display: none;
+    }
+
+    .auth-btn {
+        min-height: 51px;
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .switch-text {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 340px) {
+
+    .hero-side {
+        padding: 25px 18px;
+    }
+
+    .brand-mark {
+        gap: 10px;
+    }
+
+    .brand-logo-wrapper {
+        width: 45px;
+        height: 45px;
+    }
+
+    .brand-text span {
+        font-size: 27px;
+    }
+
+    .brand-text small {
+        font-size: 7px;
+        letter-spacing: 1px;
+    }
+
+    .hero-copy h1 {
+        font-size: 30px;
+    }
+
+    .form-side {
+        padding: 28px 15px;
+    }
+
+    .floating-group input {
+        padding-left: 42px;
+        padding-right: 42px;
+    }
+
+    .floating-group label {
+        left: 42px;
+    }
+
+    .input-icon {
+        left: 14px;
+    }
+
+    .toggle-password {
+        right: 10px;
+    }
+}
+
+@media (max-height: 650px) and (min-width: 761px) {
+
+    .auth-page {
+        align-items: flex-start;
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .login-signup-wrapper {
+        min-height: 620px;
+    }
+
+    .hero-side {
+        padding-top: 30px;
+        padding-bottom: 30px;
+    }
+
+    .brand-mark {
+        margin-bottom: 25px;
+    }
+
+    .hero-features {
+        margin-top: 20px;
+        gap: 12px;
+    }
+
+    .hero-quote {
+        margin-top: 20px;
+    }
+
+    .form-side {
+        padding-top: 25px;
+        padding-bottom: 25px;
+    }
+}
+
+@media(max-width:767px){html{scroll-padding-top:65px}.ida-scroll-reveal{transform:translateY(14px);transition-duration:.58s}main img:not([class*="icon"]):not([class*="logo"]):hover{transform:none}.profile-img:hover,.profile-avatar img:hover,.profile-image:hover,.couple-photo:hover{transform:scale(1.02)!important}}
+
+@media (max-width: 1100px) {
+  .main-footer .footer-container { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+@media (max-width: 700px) {
+  .ida-reveal { transform: translate3d(0,20px,0); filter: blur(3px); }
+  .main-footer .footer-container { grid-template-columns: repeat(2,minmax(0,1fr)); gap:24px 18px; }
+  .main-footer .footer-brand, .main-footer .footer-newsletter { grid-column: 1 / -1; }
+  .main-footer .footer-bottom { align-items:flex-start; flex-direction:column; }
+  .package-footer > a { flex-basis:100%; }
+}
+
+@media (max-width: 700px) {
+  .main-footer .footer.container { grid-template-columns: repeat(2,minmax(0,1fr)); gap:24px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ida-scroll-reveal,.ida-media-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto}.hero-section,.hero-band,.booking-hero,.contact-hero,.favorites-hero,.services-hero,.details-hero,.auth-page .hero-side,.hero-decoration,.hero-circle,.hero-content h1,.hero-content p,.hero-copy{animation:none!important}button,.btn,a.btn,input,select,textarea,.card,.package-card,.feature-card,.quick-tool-card,.experience-card,.related-card,.details-card,.settings-card,.profile-card,.stat-card,.contact-info,.contact-form,.logout-card,.rsvp-card,main img{transition:none!important;scroll-behavior:auto!important}}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  .ida-reveal { opacity:1 !important; transform:none !important; filter:none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-electric-logo], [data-electric-logo-lockup], [data-electric-logo-text] {
+    animation: none !important;
+    filter: drop-shadow(0 0 2px rgba(199,166,106,.22));
+    text-shadow: none;
+    will-change: auto;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after { transition-duration: 1ms !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none !important; } }
+
+/* Shared dark-mode contrast and animated-backdrop visibility */
+body.dark-mode main { background-color: transparent !important; }
+body.dark-mode :is(h1,h2,h3,h4,h5,h6,.page-title,.section-title,.card-title) { color: #f2e9d8 !important; }
+body.dark-mode :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text) { color: #d0e0e8 !important; }
+body.dark-mode :is(.text-muted,.muted,.subtitle,.form-help,.helper-text) { color: #a0bac8 !important; }
+body.dark-mode :is(.card,.panel,.box,.info-box,.stat-card,.feature-card,.service-card,.package-card,.booking-card,.favorite-card,.gallery-card,.modal-content,.dropdown-menu,.popover,.accordion-item,.list-group-item,.settings-card,.profile-card,.message-card,.rsvp-card,.invitation-card,.booking-modal-content,.cancel-modal-content,.form-card,.table-container,.table-wrapper,.contacts-panel,.chat-panel,.dashboard-card,.admin-card,.content-box) { background-color: #102d40 !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; box-shadow: 0 12px 35px rgba(0,0,0,.22) !important; }
+body.dark-mode :is(.card-header,.card-footer,.panel-body,.panel-heading,.box-content,.modal-header,.modal-body,.modal-footer) { background-color: transparent !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; }
+body.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select) { background-color: #12374a !important; color: #d0e0e8 !important; border-color: #587181 !important; }
+body.dark-mode :is(input,textarea,.form-control)::placeholder { color: #a0bac8 !important; opacity: 1; }
+body.dark-mode :is(i,svg,.icon,[class*="icon"]):not(.fa-brands):not([class*="status"]) { color: #65b8cb !important; }
+body.dark-mode :is(.sidebar,.admin-sidebar,.topbar,.admin-header,.admin-page-header,.navbar) { color: #d0e0e8 !important; border-color: rgba(145, 178, 195, .32) !important; }
+body.dark-mode :is(.sidebar a,.admin-sidebar a,.nav-link) { color: #d0e0e8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(h1,h2,h3,h4,h5,h6,.page-title,.section-title,.card-title) { color: #f2e9d8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text) { color: #d0e0e8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(.text-muted,.muted,.subtitle,.form-help,.helper-text) { color: #a0bac8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(.card,.panel,.box,.info-box,.stat-card,.summary-card,.dashboard-card,.dashboard-panel,.table-card,.table-wrapper,.table-responsive,.settings-card,.profile-card,.customer-card,.booking-card,.message-card,.service-card,.gallery-card,.contacts-panel,.chat-panel,.pay-panel,.backup-history,.content-box,.empty-state,.loading-state,.error-state) { background-color: #102d40 !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; }
+body.dark-mode.admin-page :is(.sidebar,.admin-sidebar,.admin-page-header,.section-header,.topbar) :is(i,svg,.icon,[class*="icon"]):not([class*="status"]),body.dark-mode.admin-page .admin-page-content :is(i,svg,.icon,[class*="icon"]):not([class*="status"]) { color: #65b8cb !important; }
+body.dark-mode.admin-page .admin-page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select) { background-color: #12374a !important; color: #d0e0e8 !important; border-color: #587181 !important; }
+body.dark-mode.admin-page .admin-page-content :is(input,textarea,.form-control)::placeholder { color: #a0bac8 !important; opacity: 1; }
+body.dark-mode :is(img,video,picture) { filter: none !important; opacity: 1 !important; }
+/* Let animated dark backdrops show through page wrappers; component surfaces stay opaque. */
+body.dark-mode main, body.dark-mode .page-container, body.dark-mode .container, body.dark-mode .container-fluid, body.dark-mode .content-wrapper, body.dark-mode .page-content, body.dark-mode .dashboard-content, body.dark-mode .admin-page-content, body.dark-mode .main-content, body.dark-mode .admin-container, body.dark-mode section:not([class*="hero"]), body.dark-mode .section, body.dark-mode .content-section { background-color: transparent !important; }
+
+/* Unified ocean-blue, teal and gold dark palette */
+body.dark-mode {
+    color-scheme: dark;
+    --primary: #65b8cb;
+    --primary-dark: #32889f;
+    --primary-light: #173f50;
+    --rose: #77c6d4;
+    --rose-dark: #32889f;
+    --rose-light: #94d4dc;
+    --soft-rose: #94d4dc;
+    --blush: #b2dfe5;
+    --gold: #e1bd79;
+    --gold-light: #f1d9a6;
+    --background: #071c2b;
+    --surface: #102d40;
+    --surface-soft: #12374a;
+    --surface-glass: rgba(7, 28, 43, 0.92);
+    --heading: #f2e9d8;
+    --text: #d0e0e8;
+    --muted: #a0bac8;
+    --border: rgba(101, 184, 203, 0.2);
+    --shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    --shadow-hover: 0 20px 45px rgba(0, 0, 0, 0.35);
+    --footer-bg: #041521;
+    --footer-text: #d0e0e8;
+    --ink: #d0e0e8;
+    --white: #d0e0e8;
+    --line: rgba(101, 184, 203, 0.2);
+    --neon-rose: #65b8cb;
+    --neon-glow: 0 0 10px rgba(101, 184, 203, 0.35), 0 0 25px rgba(101, 184, 203, 0.2), 0 0 40px rgba(101, 184, 203, 0.1);
+    --neon-glow-hover: 0 0 15px rgba(101, 184, 203, 0.55), 0 0 35px rgba(101, 184, 203, 0.3), 0 0 60px rgba(101, 184, 203, 0.18);
+    --ida-bg: #071c2b;
+    --ida-surface: #102d40;
+    --ida-surface-2: #12374a;
+    --ida-text: #d0e0e8;
+    --ida-heading: #f2e9d8;
+    --ida-muted: #a0bac8;
+    --ida-border: rgba(101, 184, 203, 0.2);
+    --ida-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    --ida-accent: #65b8cb;
+    --ida-accent-strong: #32889f;
+    --ida-gold: #e1bd79;
+    --ida-admin-bg: #071c2b;
+    --ida-admin-surface: #102d40;
+    --ida-admin-surface-2: #12374a;
+    --ida-admin-text: #d0e0e8;
+    --ida-admin-heading: #f2e9d8;
+    --ida-admin-muted: #a0bac8;
+    --ida-admin-border: rgba(101, 184, 203, 0.2);
+    --ida-admin-accent: #65b8cb;
+    --ida-admin-gold: #e1bd79;
+    --adm-ink: #d0e0e8;
+    --adm-muted: #a0bac8;
+    --adm-rose: #77c6d4;
+    --adm-rose-dark: #32889f;
+    --adm-blush: #173f50;
+    --adm-cream: #071c2b;
+    --adm-paper: #102d40;
+    --adm-line: rgba(101, 184, 203, 0.2);
+    --adm-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    color: var(--text);
+}
+body.dark-mode :is(.form-icon,.welcome-icon,.icon-badge,.stat-icon,.feature-icon,.service-icon,.icon-wrapper) {
+    background-color: #173f50 !important;
+    color: #65b8cb !important;
+    border-color: rgba(101, 184, 203, 0.35) !important;
+}
+body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) { color: #071c2b !important; }
+body.dark-mode.admin-page .admin-page-content,
+body.dark-mode.admin-page .main-content,
+body.dark-mode.admin-page .admin-container { background-color: transparent !important; }
+
+body.dark-mode .hero-side {
+    background: linear-gradient(145deg, rgba(7, 28, 43, .9), rgba(16, 45, 64, .86)) !important;
+}
+
+body.dark-mode .hero-side::after {
+    background: rgba(101, 184, 203, .18);
+}
+
+body.dark-mode .form-side {
+    background: rgba(7, 28, 43, .78) !important;
+}
+
+body.dark-mode .form-card-top {
+    background: linear-gradient(90deg, #65b8cb, #e1bd79);
+}
+
+body.dark-mode .form-icon {
+    color: #65b8cb !important;
+    background: #173f50 !important;
+    border-color: rgba(101, 184, 203, .35) !important;
+}
+
+body.dark-mode .custom-checkbox {
+    color: #f2e9d8;
+    background: #12374a;
+    border-color: rgba(101, 184, 203, .55);
+}
+
+body.dark-mode .remember-me input:checked + .custom-checkbox {
+    color: #071c2b;
+    background: #65b8cb;
+    border-color: #65b8cb;
+}
+
+body.dark-mode .auth-btn {
+    color: #071c2b !important;
+    background: linear-gradient(120deg, #32889f, #65b8cb) !important;
+    border-color: #65b8cb;
+    box-shadow: 0 0 15px rgba(101, 184, 203, .28);
+}
+
+body.dark-mode .auth-btn:hover {
+    color: #071c2b !important;
+    background: linear-gradient(120deg, #65b8cb, #94d4dc) !important;
+}
+
+body.dark-mode .google-btn,
+body.dark-mode .facebook-btn {
+    color: #d0e0e8 !important;
+    background: #12374a !important;
+    border-color: rgba(101, 184, 203, .35) !important;
+}
+body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) :is(span,i,svg) { color: inherit !important; }
+
+body.dark-mode .form-side .form-card {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body.dark-mode .form-side .floating-group label { color: #d0e0e8 !important; }
+body.dark-mode .form-side .floating-group input:focus + label,
+body.dark-mode .form-side .floating-group input:not(:placeholder-shown) + label {
+    color: #65b8cb !important;
+    background: #071c2b !important;
+}

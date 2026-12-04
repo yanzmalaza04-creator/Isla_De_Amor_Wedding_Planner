@@ -1,0 +1,3260 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Great+Vibes&display=swap');
+
+/* ============================================================
+   ISLA DE AMOR — MY PROFILE
+   Luxury Romantic Wedding Planner
+   Rose Pink • Champagne Gold • Ivory
+   Complete Responsive CSS • Light + Dark Theme
+
+FIXED:
+   - Added .recent-booking-item / .recent-booking-details /
+     .recent-booking-total / .empty-booking-message styles
+     (gagamitin ng My_profile.js renderRecentBookings)
+   - Merged the duplicated :root blocks into one
+   - Dark mode now covers the recent-booking items
+============================================================ */
+
+/* ============================================================
+   1. ROOT VARIABLES (FIXED: single merged block)
+============================================================ */
+
+:root {
+    color-scheme: light;
+
+/* Theme palette (shared with Home, Services, Contact, Book Now) */
+    --primary: #b85c78;
+    --primary-dark: #873b58;
+    --primary-light: #f5dce5;
+
+--rose: #d96b8a;
+    --rose-dark: #b84e70;
+    --rose-light: #f2a9bd;
+    --soft-rose: #e9a0bb;
+    --blush: #fbe5eb;
+    --blush-light: #fff3f6;
+
+--gold: #c9a45c;
+    --gold-dark: #a7833f;
+    --gold-light: #f3dfaa;
+
+--ivory: #fffaf5;
+    --white: #ffffff;
+    --cream: #f8f0e8;
+
+--background: #fffaf7;
+    --surface: #ffffff;
+    --surface-soft: #fff0f4;
+    --surface-glass: rgba(255, 250, 247, 0.88);
+
+--heading: #4c3446;
+    --text-dark: #493541;
+    --text-gray: #887580;
+    --text-light: #a7969e;
+    --muted: #8b7482;
+
+--border: rgba(185, 100, 128, 0.16);
+
+--rose-gradient: linear-gradient(
+        135deg,
+        #b84e70,
+        #d96b8a,
+        #efa5b8
+    );
+
+--gold-gradient: linear-gradient(
+        135deg,
+        #b99048,
+        #e6ca83,
+        #c9a45c
+    );
+
+--soft-gradient: linear-gradient(
+        135deg,
+        #fff7f5,
+        #fff0f4,
+        #fffaf1
+    );
+
+--shadow: 0 15px 45px rgba(117, 58, 79, 0.09);
+    --shadow-hover: 0 22px 50px rgba(117, 58, 79, 0.15);
+
+--footer-bg: #4c3446;
+    --footer-text: #f9edf2;
+
+--transition: all 0.35s cubic-bezier(.25, .8, .25, 1);
+
+--radius: 20px;
+}
+
+/* ============================================================
+   1b. DARK MODE PALETTE
+   Ocean, Teal & Champagne — aligned with the other pages
+============================================================ */
+
+body.dark-mode {
+    color-scheme: dark;
+
+--primary: #65b8cb;
+    --primary-dark: #32889f;
+    --primary-light: #173f50;
+
+--rose: #77c6d4;
+    --rose-dark: #94d4dc;
+    --rose-light: #173f50;
+    --soft-rose: #94d4dc;
+    --blush: #b2dfe5;
+    --blush-light: #12374a;
+
+--gold: #e1bd79;
+    --gold-dark: #b68c48;
+    --gold-light: #f1d9a6;
+
+--background: #071c2b;
+    --surface: #102d40;
+    --surface-soft: #12374a;
+    --surface-glass: rgba(7, 28, 43, 0.92);
+
+--heading: #f2e9d8;
+    --text-dark: #d0e0e8;
+    --text-gray: #a0bac8;
+    --text-light: #a0bac8;
+    --muted: #a0bac8;
+
+--border: rgba(101, 184, 203, 0.2);
+
+--shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    --shadow-hover: 0 20px 45px rgba(0, 0, 0, 0.35);
+
+--footer-bg: #041521;
+    --footer-text: #d0e0e8;
+
+background: #071c2b !important;
+    color: #d0e0e8;
+}
+
+/* ============================================================
+   2. RESET AND BASE
+============================================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 25px;
+}
+
+body {
+    min-height: 100vh;
+    padding: 32px 5% 55px;
+    overflow-x: hidden;
+
+font-family: 'Poppins', sans-serif;
+    color: var(--text-dark);
+
+background:
+        radial-gradient(
+            circle at 12% 10%,
+            rgba(242, 169, 189, 0.12),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #fffaf7,
+            #fff2f5,
+            #fffaf1
+        );
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+::selection {
+    color: var(--white);
+    background: var(--rose);
+}
+
+:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 4px;
+}
+
+/* ============================================================
+   3. ANIMATED SCANNER BACKGROUND
+============================================================ */
+
+.scanner-background {
+    position: fixed;
+    inset: 0;
+    z-index: -5;
+
+overflow: hidden;
+    pointer-events: none;
+
+background:
+        radial-gradient(
+            ellipse at 15% 20%,
+            rgba(217, 107, 138, 0.17),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 85% 75%,
+            rgba(201, 164, 92, 0.15),
+            transparent 43%
+        ),
+        linear-gradient(
+            135deg,
+            #fffaf7,
+            #fff0f4,
+            #fffaf1
+        );
+}
+
+.scanner-grid {
+    position: absolute;
+    inset: 0;
+
+background-image:
+        linear-gradient(
+            rgba(217, 107, 138, 0.055) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(217, 107, 138, 0.055) 1px,
+            transparent 1px
+        );
+
+background-size: 52px 52px;
+
+mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.85),
+        transparent 95%
+    );
+
+animation: gridDrift 28s linear infinite;
+}
+
+@keyframes gridDrift {
+    from {
+        background-position: 0 0;
+    }
+
+to {
+        background-position: 52px 52px;
+    }
+}
+
+.scanner-glow {
+    position: absolute;
+
+width: 540px;
+    height: 540px;
+
+border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.40;
+
+animation: glowFloat 16s ease-in-out infinite alternate;
+}
+
+.scanner-glow-one {
+    top: -230px;
+    left: -160px;
+
+background: rgba(217, 107, 138, 0.35);
+}
+
+.scanner-glow-two {
+    right: -220px;
+    bottom: -190px;
+
+background: rgba(201, 164, 92, 0.30);
+
+animation-delay: -7s;
+}
+
+@keyframes glowFloat {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+50% {
+        transform: translate3d(55px, -40px, 0) scale(1.10);
+    }
+
+100% {
+        transform: translate3d(-35px, 45px, 0) scale(0.94);
+    }
+}
+
+.scanner-line {
+    position: absolute;
+    top: -100%;
+    left: 0;
+
+width: 100%;
+    height: 180px;
+
+background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(217, 107, 138, 0.055),
+        rgba(201, 164, 92, 0.08),
+        transparent
+    );
+
+animation: verticalScan 12s linear infinite;
+}
+
+@keyframes verticalScan {
+    from {
+        transform: translateY(0);
+    }
+
+to {
+        transform: translateY(150vh);
+    }
+}
+
+.scanner-horizontal-line {
+    position: absolute;
+    top: 40%;
+    left: -100%;
+
+width: 100%;
+    height: 1px;
+
+background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(217, 107, 138, 0.22),
+        rgba(201, 164, 92, 0.22),
+        transparent
+    );
+
+animation: horizontalScan 18s linear infinite;
+}
+
+@keyframes horizontalScan {
+    from {
+        transform: translateX(0);
+    }
+
+to {
+        transform: translateX(200%);
+    }
+}
+
+/* Decorative orbital rings */
+
+.scanner-orbit {
+    position: absolute;
+
+width: 330px;
+    height: 330px;
+
+border: 1px solid rgba(217, 107, 138, 0.12);
+    border-radius: 50%;
+
+animation: orbitRotate 30s linear infinite;
+}
+
+.scanner-orbit::before,
+.scanner-orbit::after {
+    content: "";
+    position: absolute;
+
+width: 9px;
+    height: 9px;
+
+border-radius: 50%;
+    background: var(--gold);
+
+box-shadow: 0 0 18px rgba(201, 164, 92, 0.55);
+}
+
+.scanner-orbit::before {
+    top: 35px;
+    left: 35px;
+}
+
+.scanner-orbit::after {
+    right: 30px;
+    bottom: 45px;
+
+background: var(--rose-light);
+}
+
+.orbit-one {
+    top: 15%;
+    right: -170px;
+}
+
+.orbit-two {
+    left: -210px;
+    bottom: 3%;
+
+width: 430px;
+    height: 430px;
+
+animation-direction: reverse;
+    animation-duration: 38s;
+}
+
+@keyframes orbitRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.scanner-particles {
+    position: absolute;
+    inset: 0;
+
+background-image:
+        radial-gradient(
+            circle,
+            rgba(217, 107, 138, 0.38) 1.5px,
+            transparent 2px
+        ),
+        radial-gradient(
+            circle,
+            rgba(201, 164, 92, 0.35) 1.5px,
+            transparent 2px
+        );
+
+background-size: 115px 130px, 170px 180px;
+    background-position: 0 0, 55px 75px;
+
+opacity: 0.30;
+
+animation: particleDrift 24s linear infinite;
+}
+
+@keyframes particleDrift {
+    from {
+        background-position: 0 0, 55px 75px;
+    }
+
+to {
+        background-position: 0 -260px, 55px -285px;
+    }
+}
+
+/* Dark mode softens the animated backgrounds */
+
+body.dark-mode .scanner-background {
+    filter: saturate(0.72) brightness(0.55);
+}
+
+/* ============================================================
+   4. BACK BUTTON + THEME TOGGLE
+============================================================ */
+
+.back-btn {
+    position: relative;
+    z-index: 2;
+
+display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+padding: 12px 22px;
+
+color: var(--rose-dark);
+    background: rgba(255, 255, 255, 0.84);
+
+border: 1px solid var(--border);
+    border-radius: 50px;
+
+font-size: 0.83rem;
+    font-weight: 600;
+
+box-shadow: 0 7px 20px rgba(117, 58, 79, 0.07);
+
+backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+transition: var(--transition);
+}
+
+.back-btn i {
+    transition: transform 0.3s ease;
+}
+
+.back-btn:hover {
+    color: var(--white);
+    background: var(--rose-gradient);
+    border-color: transparent;
+
+transform: translateX(-4px);
+
+box-shadow: 0 10px 24px rgba(184, 78, 112, 0.22);
+}
+
+.back-btn:hover i {
+    transform: translateX(-3px);
+}
+
+body.dark-mode .back-btn {
+    background-color: var(--surface);
+    color: var(--text-dark);
+    border-color: var(--border);
+}
+
+/* Floating theme toggle (My_profile.js switches body class) */
+
+.page-theme-toggle {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.2rem;
+    z-index: 1100;
+
+width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+
+display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+padding: 0;
+
+border: 1px solid var(--border);
+    border-radius: 50%;
+
+background: var(--surface);
+    color: var(--heading);
+
+font-size: 1.25rem;
+
+box-shadow: var(--shadow);
+
+transition:
+        transform 0.25s ease,
+        color 0.25s ease,
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+
+cursor: pointer;
+}
+
+.page-theme-toggle:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+body.dark-mode .page-theme-toggle:hover {
+    background: var(--surface-soft);
+    color: var(--gold);
+}
+
+.page-theme-toggle:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.page-theme-toggle .page-theme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.topbar .page-theme-toggle,
+.details-topbar .page-theme-toggle {
+    position: static;
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+    .page-theme-toggle {
+        transition: none;
+    }
+}
+
+/* ============================================================
+   5. MAIN PROFILE SHELL
+============================================================ */
+
+.bookings-page,
+.profile-shell {
+    position: relative;
+    width: 100%;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.bookings-page {
+    margin-top: 25px;
+}
+
+.profile-shell {
+    margin-top: 15px;
+}
+
+.dashboard-heading,
+.profile-dashboard {
+    animation: profileEntrance 0.8s ease both;
+}
+
+.profile-dashboard {
+    animation-delay: 0.12s;
+}
+
+@keyframes profileEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================================
+   6. DASHBOARD HEADING
+============================================================ */
+
+.dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+
+margin-bottom: 30px;
+    padding: 28px 30px;
+
+background: rgba(255, 255, 255, 0.76);
+
+border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: var(--radius);
+
+box-shadow: var(--shadow);
+
+backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+margin-bottom: 10px;
+
+color: var(--gold-dark);
+
+font-size: 0.69rem;
+    font-weight: 700;
+
+letter-spacing: 2.4px;
+    text-transform: uppercase;
+}
+
+.dashboard-heading .eyebrow::before {
+    content: "";
+
+width: 25px;
+    height: 2px;
+
+background: var(--gold);
+    border-radius: 5px;
+}
+
+.dashboard-heading h2 {
+    margin-bottom: 10px;
+
+color: var(--rose-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.65rem);
+    line-height: 1.25;
+}
+
+.dashboard-heading > div:first-child > p:last-child {
+    color: var(--text-gray);
+
+font-size: 0.82rem;
+    line-height: 1.9;
+}
+
+.dashboard-date {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+flex-shrink: 0;
+
+padding: 13px 17px;
+
+color: var(--rose-dark);
+    background: linear-gradient(
+        135deg,
+        var(--blush-light),
+        #fffaf1
+    );
+
+border: 1px solid rgba(217, 107, 138, 0.17);
+    border-radius: 50px;
+
+font-size: 0.73rem;
+    font-weight: 600;
+}
+
+.dashboard-date i {
+    color: var(--gold-dark);
+    animation: heartBeat 2.5s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+12% {
+        transform: scale(1.15);
+    }
+
+24% {
+        transform: scale(1);
+    }
+
+36% {
+        transform: scale(1.12);
+    }
+
+48% {
+        transform: scale(1);
+    }
+}
+
+/* ============================================================
+   7. MAIN DASHBOARD GRID
+============================================================ */
+
+.profile-dashboard {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.88fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 25px;
+}
+
+.left-panel,
+.right-panel {
+    min-width: 0;
+}
+
+.left-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+}
+
+/* ============================================================
+   8. PROFILE CARD
+============================================================ */
+
+.profile-card,
+.progress-card,
+.countdown-card,
+.recent-bookings,
+.quick-access-card {
+    position: relative;
+    min-width: 0;
+
+background: rgba(255, 255, 255, 0.84);
+
+border: 1px solid rgba(255, 255, 255, 0.96);
+    border-radius: var(--radius);
+
+box-shadow: var(--shadow);
+
+backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+transition:
+        box-shadow 0.35s ease,
+        border-color 0.35s ease,
+        transform 0.35s ease;
+}
+
+.profile-card {
+    padding: 26px;
+    overflow: hidden;
+}
+
+.profile-card:hover,
+.progress-card:hover,
+.countdown-card:hover,
+.recent-bookings:hover,
+.quick-access-card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(217, 107, 138, 0.20);
+}
+
+/* ============================================================
+   9. PROFILE HEADER
+============================================================ */
+
+.profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+padding: 10px 0 27px;
+    text-align: center;
+
+border-bottom: 1px solid var(--border);
+}
+
+.profile-image-wrapper {
+    position: relative;
+
+width: 120px;
+    height: 120px;
+
+margin-bottom: 18px;
+}
+
+.profile-img {
+    width: 100%;
+    height: 100%;
+
+object-fit: cover;
+
+background: linear-gradient(
+        135deg,
+        var(--blush),
+        var(--gold-light)
+    );
+
+border: 4px solid var(--white);
+    border-radius: 50%;
+
+box-shadow:
+        0 0 0 2px var(--gold-light),
+        0 12px 30px rgba(184, 78, 112, 0.16);
+
+transition: var(--transition);
+}
+
+.profile-image-wrapper:hover .profile-img {
+    transform: scale(1.04);
+    box-shadow:
+        0 0 0 3px var(--rose-light),
+        0 15px 35px rgba(184, 78, 112, 0.22);
+}
+
+.online-indicator {
+    position: absolute;
+    right: 7px;
+    bottom: 9px;
+
+width: 17px;
+    height: 17px;
+
+background: #75b58a;
+
+border: 3px solid var(--white);
+    border-radius: 50%;
+
+box-shadow: 0 0 0 3px rgba(117, 181, 138, 0.15);
+}
+
+.profile-header > h2 {
+    margin-bottom: 9px;
+
+color: var(--rose-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    line-height: 1.45;
+
+overflow-wrap: anywhere;
+}
+
+.profile-role {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+color: var(--text-gray);
+    font-size: 0.75rem;
+}
+
+.profile-role i {
+    color: var(--gold-dark);
+}
+
+.profile-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+margin-top: 22px;
+}
+
+.change-photo-btn,
+.edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+padding: 11px 15px;
+
+border-radius: 10px;
+
+font-size: 0.72rem;
+    font-weight: 600;
+
+transition: var(--transition);
+}
+
+.change-photo-btn {
+    color: var(--white);
+    background: var(--rose-gradient);
+    border: 1px solid transparent;
+
+box-shadow: 0 6px 15px rgba(184, 78, 112, 0.15);
+}
+
+.change-photo-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(184, 78, 112, 0.23);
+}
+
+.edit-btn {
+    color: var(--rose-dark);
+    background: var(--blush-light);
+    border: 1px solid rgba(217, 107, 138, 0.20);
+}
+
+.edit-btn:hover {
+    color: var(--text-dark);
+    background: var(--gold-light);
+    border-color: var(--gold-light);
+
+transform: translateY(-3px);
+}
+
+body.dark-mode .edit-btn:hover {
+    color: var(--heading);
+}
+
+/* ============================================================
+   10. PROFILE INFORMATION SECTIONS
+============================================================ */
+
+.profile-info,
+.wedding-details {
+    padding: 24px 0 5px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+margin-bottom: 18px;
+}
+
+.section-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.section-icon {
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+
+display: grid;
+    place-items: center;
+
+color: var(--rose-dark);
+    background: var(--blush-light);
+
+border: 1px solid rgba(217, 107, 138, 0.12);
+    border-radius: 11px;
+
+font-size: 0.88rem;
+}
+
+.section-heading h3 {
+    color: var(--text-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.info-box {
+    min-width: 0;
+
+padding: 13px 14px;
+    margin-bottom: 10px;
+
+background: rgba(255, 250, 247, 0.80);
+
+border: 1px solid rgba(185, 100, 128, 0.11);
+    border-radius: 12px;
+
+transition: var(--transition);
+}
+
+.info-box:hover {
+    background: var(--white);
+    border-color: rgba(217, 107, 138, 0.30);
+
+transform: translateX(3px);
+    box-shadow: 0 5px 15px rgba(117, 58, 79, 0.05);
+}
+
+.info-box label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+margin-bottom: 7px;
+
+color: var(--text-gray);
+
+font-size: 0.68rem;
+    font-weight: 500;
+}
+
+.info-box label i {
+    width: 15px;
+    color: var(--gold-dark);
+    text-align: center;
+}
+
+.info-box p {
+    color: var(--text-dark);
+
+font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.7;
+
+overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   11. WEDDING DETAILS
+============================================================ */
+
+.wedding-details {
+    margin-top: 5px;
+    padding-top: 24px;
+
+border-top: 1px solid var(--border);
+}
+
+.wedding-details .info-box {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 243, 246, 0.82),
+        rgba(255, 250, 241, 0.78)
+    );
+}
+
+#profileBookingStatus {
+    display: inline-block;
+
+padding: 5px 10px;
+
+color: var(--gold-dark);
+    background: rgba(201, 164, 92, 0.13);
+
+border-radius: 50px;
+
+font-size: 0.70rem;
+}
+
+/* ============================================================
+   12. PROFILE COMPLETION CARD
+============================================================ */
+
+.completion-card {
+    margin-top: 24px;
+    padding: 21px;
+
+text-align: center;
+
+background: linear-gradient(
+        145deg,
+        rgba(255, 243, 246, 0.96),
+        rgba(255, 250, 241, 0.95)
+    );
+
+border: 1px solid rgba(217, 107, 138, 0.15);
+    border-radius: 17px;
+}
+
+.completion-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+margin-bottom: 20px;
+}
+
+.completion-heading h3 {
+    color: var(--text-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: 0.97rem;
+}
+
+.completion-heading > i {
+    color: var(--gold-dark);
+    font-size: 1.15rem;
+}
+
+.circle-progress {
+    position: relative;
+
+width: 130px;
+    height: 130px;
+
+display: grid;
+    place-items: center;
+
+margin: 0 auto 17px;
+}
+
+.circle-progress svg {
+    width: 100%;
+    height: 100%;
+
+overflow: visible;
+
+transform: rotate(-90deg);
+}
+
+.circle-progress circle {
+    fill: none;
+    stroke-width: 9;
+}
+
+.progress-circle-bg {
+    stroke: rgba(217, 107, 138, 0.13);
+}
+
+.progress-circle-fill {
+    stroke: var(--rose);
+    stroke-linecap: round;
+
+stroke-dasharray: 314.16;
+    stroke-dashoffset: 62.83;
+
+transition: stroke-dashoffset 1.2s ease;
+
+filter: drop-shadow(0 0 4px rgba(217, 107, 138, 0.20));
+}
+
+.circle-progress span {
+    position: absolute;
+
+color: var(--rose-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+}
+
+.completion-card > p {
+    max-width: 300px;
+    margin: 0 auto;
+
+color: var(--text-gray);
+    font-size: 0.70rem;
+    line-height: 1.8;
+}
+
+/* ============================================================
+   13. WEDDING PROGRESS CARD
+============================================================ */
+
+.progress-card {
+    padding: 26px;
+}
+
+.card-top-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+margin-bottom: 25px;
+}
+
+.card-top-heading .eyebrow {
+    margin-bottom: 8px;
+}
+
+.card-top-heading h3,
+.recent-heading h3,
+.quick-access-card > h3 {
+    color: var(--rose-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    line-height: 1.5;
+}
+
+.progress-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+
+display: grid;
+    place-items: center;
+
+color: var(--gold-dark);
+    background: linear-gradient(
+        135deg,
+        var(--blush-light),
+        #fff5df
+    );
+
+border: 1px solid rgba(201, 164, 92, 0.19);
+    border-radius: 15px;
+
+font-size: 1.2rem;
+
+transition: var(--transition);
+}
+
+.progress-card:hover .progress-icon {
+    transform: rotate(-6deg) scale(1.06);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 12px;
+
+overflow: hidden;
+
+background: #f2e7e9;
+    border-radius: 50px;
+}
+
+body.dark-mode .progress-bar {
+    background: #0b2537;
+}
+
+.progress-fill {
+    width: 0;
+    height: 100%;
+
+background: var(--rose-gradient);
+    border-radius: inherit;
+
+box-shadow: 0 0 12px rgba(217, 107, 138, 0.20);
+
+transition: width 1.2s cubic-bezier(.22, 1, .36, 1);
+}
+
+.progress-labels {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+margin-top: 13px;
+}
+
+.progress-labels span:first-child {
+    color: var(--rose-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.progress-labels span:last-child {
+    color: var(--text-gray);
+    font-size: 0.68rem;
+}
+
+/* ============================================================
+   14. STATISTICS CARDS
+============================================================ */
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+
+min-width: 0;
+    padding: 21px 15px;
+
+background: rgba(255, 255, 255, 0.86);
+
+border: 1px solid rgba(255, 255, 255, 0.96);
+    border-radius: 17px;
+
+box-shadow: 0 9px 28px rgba(117, 58, 79, 0.06);
+
+text-align: center;
+
+transition: var(--transition);
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+
+right: -28px;
+    bottom: -38px;
+
+width: 90px;
+    height: 90px;
+
+background: rgba(217, 107, 138, 0.07);
+    border-radius: 50%;
+
+transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-6px);
+
+border-color: rgba(217, 107, 138, 0.25);
+    box-shadow: 0 15px 30px rgba(117, 58, 79, 0.12);
+}
+
+.stat-card:hover::after {
+    transform: scale(1.5);
+}
+
+.stat-icon {
+    position: relative;
+    z-index: 1;
+
+width: 43px;
+    height: 43px;
+
+display: grid;
+    place-items: center;
+
+margin: 0 auto 13px;
+
+color: var(--rose-dark);
+    background: var(--blush-light);
+
+border-radius: 13px;
+
+font-size: 1rem;
+
+transition: var(--transition);
+}
+
+.stat-card:hover .stat-icon {
+    color: var(--gold-dark);
+    background: #fff5df;
+
+transform: scale(1.08);
+}
+
+.stat-card h2 {
+    position: relative;
+    z-index: 1;
+
+margin-bottom: 6px;
+
+color: var(--rose-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 700;
+}
+
+.stat-card p {
+    position: relative;
+    z-index: 1;
+
+color: var(--text-gray);
+
+font-size: 0.66rem;
+    font-weight: 500;
+    line-height: 1.6;
+
+overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   15. WEDDING COUNTDOWN
+============================================================ */
+
+.countdown-card {
+    position: relative;
+    overflow: hidden;
+
+padding: 30px;
+
+color: var(--white);
+
+background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(243, 223, 170, 0.23),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #a94567,
+            #c85f80,
+            #e28da6
+        );
+
+border: 1px solid rgba(255, 255, 255, 0.40);
+
+box-shadow: 0 16px 40px rgba(184, 78, 112, 0.20);
+}
+
+.countdown-card::before {
+    content: "";
+    position: absolute;
+
+top: -80px;
+    right: -70px;
+
+width: 240px;
+    height: 240px;
+
+border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+
+box-shadow:
+        0 0 0 24px rgba(255, 255, 255, 0.035),
+        0 0 0 48px rgba(255, 255, 255, 0.025);
+
+pointer-events: none;
+}
+
+.countdown-decoration {
+    position: absolute;
+    top: 25px;
+    right: 27px;
+
+color: rgba(243, 223, 170, 0.82);
+    font-size: 1.6rem;
+
+animation: heartBeat 2.5s ease-in-out infinite;
+}
+
+.countdown-card .eyebrow {
+    position: relative;
+    z-index: 1;
+
+color: var(--gold-light);
+    font-size: 0.65rem;
+}
+
+.countdown-card h3 {
+    position: relative;
+    z-index: 1;
+
+margin-bottom: 20px;
+
+color: var(--white);
+
+font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+}
+
+.countdown-main {
+    position: relative;
+    z-index: 1;
+
+display: flex;
+    align-items: baseline;
+    gap: 13px;
+
+margin-bottom: 16px;
+}
+
+.countdown-main h2 {
+    color: var(--gold-light);
+
+font-family: 'Playfair Display', serif;
+    font-size: clamp(3.3rem, 6vw, 4.5rem);
+    line-height: 1;
+}
+
+.countdown-main span {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.countdown-note {
+    position: relative;
+    z-index: 1;
+
+padding-top: 15px;
+
+color: rgba(255, 255, 255, 0.83);
+
+border-top: 1px solid rgba(255, 255, 255, 0.22);
+
+font-size: 0.73rem;
+    line-height: 1.8;
+}
+
+/* ============================================================
+   16. RECENT BOOKINGS
+============================================================ */
+
+.recent-bookings {
+    padding: 26px;
+}
+
+.recent-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+margin-bottom: 22px;
+}
+
+.recent-heading .eyebrow {
+    margin-bottom: 7px;
+}
+
+.recent-heading h3 {
+    font-size: 1.3rem;
+}
+
+.view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+flex-shrink: 0;
+
+padding: 10px 13px;
+
+color: var(--rose-dark);
+    background: var(--blush-light);
+
+border: 1px solid rgba(217, 107, 138, 0.16);
+    border-radius: 9px;
+
+font-size: 0.70rem;
+    font-weight: 600;
+
+transition: var(--transition);
+}
+
+.view-all-btn i {
+    transition: transform 0.3s ease;
+}
+
+.view-all-btn:hover {
+    color: var(--white);
+    background: var(--rose-gradient);
+    border-color: transparent;
+}
+
+.view-all-btn:hover i {
+    transform: translateX(3px);
+}
+
+/* Booking list */
+
+#bookingList {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+padding: 0;
+    margin: 0;
+
+list-style: none;
+}
+
+#bookingList > li {
+    min-width: 0;
+}
+
+/* ============================================================
+   16b. RECENT BOOKING ITEMS (FIXED: match My_profile.js!)
+   Ang JS ay gumagawa ng:
+     li.recent-booking-item
+       > div.recent-booking-details (strong + small)
+       > span.recent-booking-total
+   pati na ang li.empty-booking-message
+============================================================ */
+
+.recent-booking-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+min-width: 0;
+    padding: 17px;
+
+background: rgba(255, 250, 247, 0.86);
+
+border: 1px solid rgba(185, 100, 128, 0.13);
+    border-radius: 14px;
+
+transition: var(--transition);
+}
+
+.recent-booking-item:hover {
+    background: var(--white);
+
+border-color: rgba(217, 107, 138, 0.30);
+
+transform: translateY(-3px);
+    box-shadow: 0 10px 23px rgba(117, 58, 79, 0.07);
+}
+
+.recent-booking-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+min-width: 0;
+}
+
+.recent-booking-details strong {
+    color: var(--rose-dark);
+
+font-size: 0.84rem;
+    font-weight: 600;
+
+overflow-wrap: anywhere;
+}
+
+.recent-booking-details small {
+    color: var(--text-gray);
+
+font-size: 0.70rem;
+    line-height: 1.6;
+
+overflow-wrap: anywhere;
+}
+
+.recent-booking-total {
+    flex-shrink: 0;
+
+padding: 7px 12px;
+
+color: var(--gold-dark);
+    background: rgba(201, 164, 92, 0.13);
+
+border-radius: 50px;
+
+font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* Empty booking message (ginagawa ng JS kapag walang bookings) */
+
+.empty-booking-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+padding: 30px 18px;
+
+background: linear-gradient(
+        135deg,
+        rgba(255, 243, 246, 0.75),
+        rgba(255, 250, 241, 0.75)
+    );
+
+border: 1px dashed rgba(217, 107, 138, 0.30);
+    border-radius: 15px;
+
+color: var(--text-gray);
+
+font-size: 0.77rem;
+    line-height: 1.7;
+
+text-align: center;
+}
+
+/* Legacy .booking-item layout (support lang, hindi ginagamit ng JS) */
+
+.booking-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+
+padding: 17px;
+
+background: rgba(255, 250, 247, 0.86);
+
+border: 1px solid rgba(185, 100, 128, 0.13);
+    border-radius: 14px;
+
+transition: var(--transition);
+}
+
+.booking-item:hover {
+    background: var(--white);
+
+border-color: rgba(217, 107, 138, 0.30);
+
+transform: translateY(-3px);
+    box-shadow: 0 10px 23px rgba(117, 58, 79, 0.07);
+}
+
+.booking-item h4 {
+    margin-bottom: 7px;
+
+color: var(--rose-dark);
+    font-size: 0.84rem;
+    font-weight: 600;
+
+overflow-wrap: anywhere;
+}
+
+.booking-item p {
+    margin-top: 5px;
+
+color: var(--text-gray);
+    font-size: 0.70rem;
+    line-height: 1.7;
+
+overflow-wrap: anywhere;
+}
+
+.booking-item .booking-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+padding: 6px 10px;
+
+color: var(--gold-dark);
+    background: rgba(201, 164, 92, 0.15);
+
+border-radius: 50px;
+
+font-size: 0.64rem;
+    font-weight: 600;
+}
+
+.booking-item .booking-status.confirmed,
+.booking-status.confirmed {
+    color: #357b56;
+    background: rgba(92, 173, 126, 0.13);
+}
+
+.booking-item .booking-status.pending,
+.booking-status.pending {
+    color: #9b7831;
+    background: rgba(201, 164, 92, 0.17);
+}
+
+.booking-item .booking-status.cancelled,
+.booking-status.cancelled {
+    color: #a74758;
+    background: rgba(217, 107, 138, 0.14);
+}
+
+/* Empty bookings (original HTML markup) */
+
+.empty-booking {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+padding: 30px 18px;
+
+background: linear-gradient(
+        135deg,
+        rgba(255, 243, 246, 0.75),
+        rgba(255, 250, 241, 0.75)
+    );
+
+border: 1px dashed rgba(217, 107, 138, 0.30);
+    border-radius: 15px;
+
+text-align: center;
+}
+
+.empty-booking > i {
+    display: grid;
+    place-items: center;
+
+width: 55px;
+    height: 55px;
+
+margin-bottom: 15px;
+
+color: var(--rose);
+    background: var(--white);
+
+border-radius: 17px;
+
+font-size: 1.35rem;
+
+box-shadow: 0 7px 18px rgba(117, 58, 79, 0.07);
+}
+
+.empty-booking p {
+    margin-bottom: 14px;
+
+color: var(--text-gray);
+    font-size: 0.77rem;
+    line-height: 1.7;
+}
+
+.empty-booking a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+padding: 11px 16px;
+
+color: var(--white);
+    background: var(--rose-gradient);
+
+border-radius: 10px;
+
+font-size: 0.71rem;
+    font-weight: 600;
+
+transition: var(--transition);
+}
+
+.empty-booking a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(184, 78, 112, 0.20);
+}
+
+/* ============================================================
+   17. QUICK ACCESS
+============================================================ */
+
+.quick-access-card {
+    padding: 26px;
+}
+
+.quick-access-card > .eyebrow {
+    margin-bottom: 8px;
+}
+
+.quick-access-card > h3 {
+    margin-bottom: 22px;
+    font-size: 1.3rem;
+}
+
+.quick-access-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.quick-access-item {
+    position: relative;
+    overflow: hidden;
+
+display: flex;
+    align-items: center;
+    gap: 12px;
+
+min-width: 0;
+    min-height: 75px;
+
+padding: 15px;
+
+color: var(--text-dark);
+    background: linear-gradient(
+        135deg,
+        #fff9f8,
+        #fff1f5
+    );
+
+border: 1px solid rgba(217, 107, 138, 0.14);
+    border-radius: 14px;
+
+font-size: 0.73rem;
+    font-weight: 600;
+    line-height: 1.6;
+
+transition: var(--transition);
+}
+
+.quick-access-item::after {
+    content: "";
+    position: absolute;
+
+top: -45px;
+    right: -45px;
+
+width: 90px;
+    height: 90px;
+
+background: rgba(201, 164, 92, 0.08);
+    border-radius: 50%;
+
+transition: var(--transition);
+}
+
+.quick-access-item > i {
+    position: relative;
+    z-index: 1;
+
+width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+
+display: grid;
+    place-items: center;
+
+color: var(--rose-dark);
+    background: var(--white);
+
+border: 1px solid rgba(217, 107, 138, 0.10);
+    border-radius: 12px;
+
+font-size: 0.95rem;
+
+transition: var(--transition);
+}
+
+.quick-access-item span {
+    position: relative;
+    z-index: 1;
+
+min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.quick-access-item:hover {
+    color: var(--rose-dark);
+    background: var(--white);
+
+border-color: rgba(217, 107, 138, 0.34);
+
+transform: translateY(-4px);
+
+box-shadow: 0 11px 24px rgba(117, 58, 79, 0.08);
+}
+
+.quick-access-item:hover::after {
+    transform: scale(1.35);
+}
+
+.quick-access-item:hover > i {
+    color: var(--gold-dark);
+    background: #fff5df;
+
+transform: scale(1.06);
+}
+
+/* ============================================================
+   18. EDIT PROFILE PANEL
+============================================================ */
+
+.edit-profile-panel {
+    margin-top: 24px;
+    padding: 23px;
+
+background: linear-gradient(
+        135deg,
+        rgba(255, 243, 246, 0.96),
+        rgba(255, 250, 241, 0.96)
+    );
+
+border: 1px solid rgba(217, 107, 138, 0.19);
+    border-radius: 17px;
+
+animation: editPanelReveal 0.4s ease both;
+}
+
+@keyframes editPanelReveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.edit-profile-panel > h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+margin-bottom: 20px;
+
+color: var(--rose-dark);
+
+font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+.edit-profile-panel > h3 i {
+    color: var(--gold-dark);
+}
+
+#profileEditForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+min-width: 0;
+}
+
+.field label {
+    color: var(--text-dark);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+
+padding: 11px 13px;
+
+color: var(--text-dark);
+    background: var(--white);
+
+border: 1px solid rgba(185, 100, 128, 0.20);
+    border-radius: 10px;
+
+outline: none;
+
+font-size: 0.76rem;
+
+transition: var(--transition);
+}
+
+.field input::placeholder {
+    color: #b5a5ac;
+}
+
+.field input:focus {
+    border-color: var(--rose);
+
+box-shadow: 0 0 0 4px rgba(217, 107, 138, 0.11);
+}
+
+.edit-actions {
+    grid-column: 1 / -1;
+
+display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+
+margin-top: 5px;
+}
+
+.save-profile-btn,
+.cancel-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+min-height: 44px;
+    padding: 11px 17px;
+
+border-radius: 10px;
+
+font-size: 0.74rem;
+    font-weight: 600;
+
+transition: var(--transition);
+}
+
+.save-profile-btn {
+    color: var(--white);
+    background: var(--rose-gradient);
+    border: 1px solid transparent;
+}
+
+.save-profile-btn:hover {
+    color: var(--text-dark);
+    background: var(--gold-gradient);
+
+transform: translateY(-2px);
+    box-shadow: 0 8px 17px rgba(201, 164, 92, 0.18);
+}
+
+.cancel-edit-btn {
+    color: var(--rose-dark);
+    background: var(--white);
+    border: 1px solid var(--border);
+}
+
+.cancel-edit-btn:hover {
+    background: var(--blush-light);
+    border-color: var(--rose-light);
+}
+
+/* ============================================================
+   19. RESPONSIVE — TABLET
+============================================================ */
+
+
+
+/* ============================================================
+   20. RESPONSIVE — SMALL TABLET
+============================================================ */
+
+
+
+/* ============================================================
+   21. RESPONSIVE — MOBILE
+============================================================ */
+
+
+
+/* ============================================================
+   22. RESPONSIVE — EXTRA SMALL MOBILE
+============================================================ */
+
+
+
+/* ============================================================
+   23. ACCESSIBILITY — REDUCED MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ============================================================
+   24. DARK MODE OVERRIDES (FIXED: kasama na ang booking items)
+============================================================ */
+
+body.dark-mode .light-pillar-background,
+body.dark-mode .scanner-background,
+body.dark-mode .aurora-background,
+body.dark-mode .topography-background {
+    filter: saturate(0.72) brightness(0.55);
+}
+
+body.dark-mode .booking-hero,
+body.dark-mode .booking-dashboard,
+body.dark-mode .booking-stats,
+body.dark-mode .stat-card,
+body.dark-mode .booking-controls,
+body.dark-mode .booking-container,
+body.dark-mode .empty-bookings,
+body.dark-mode .booking-assistance,
+body.dark-mode .booking-modal-content,
+body.dark-mode .cancel-modal-content,
+body.dark-mode .profile-card,
+body.dark-mode .profile-info,
+body.dark-mode .edit-profile-panel,
+body.dark-mode .completion-card,
+body.dark-mode .progress-card,
+body.dark-mode .countdown-card,
+body.dark-mode .recent-bookings,
+body.dark-mode .quick-access-card,
+body.dark-mode .settings-header,
+body.dark-mode .settings-sidebar,
+body.dark-mode .settings-card,
+body.dark-mode .settings-box,
+body.dark-mode .profile-overview,
+body.dark-mode .danger-card,
+body.dark-mode .editor-panel,
+body.dark-mode .editor-section,
+body.dark-mode .preview-panel,
+body.dark-mode .invitation-card,
+body.dark-mode .rsvp-card,
+/* FIXED: JS-generated booking items */
+body.dark-mode .recent-booking-item,
+body.dark-mode .recent-booking-details,
+body.dark-mode .empty-booking-message,
+body.dark-mode .info-box,
+body.dark-mode .empty-booking {
+    background-color: var(--surface) !important;
+    color: var(--text-dark);
+    border-color: var(--border) !important;
+}
+
+body.dark-mode .booking-hero,
+body.dark-mode .booking-dashboard,
+body.dark-mode .settings-header {
+    background-image: none;
+}
+
+body.dark-mode .bookings-page,
+body.dark-mode .profile-shell,
+body.dark-mode .settings-page,
+body.dark-mode .editor-shell {
+    color: var(--text-dark);
+}
+
+body.dark-mode .bookings-page h1,
+body.dark-mode .bookings-page h2,
+body.dark-mode .bookings-page h3,
+body.dark-mode .bookings-page h4,
+body.dark-mode .profile-shell h1,
+body.dark-mode .profile-shell h2,
+body.dark-mode .profile-shell h3,
+body.dark-mode .profile-shell h4,
+body.dark-mode .settings-page h1,
+body.dark-mode .settings-page h2,
+body.dark-mode .settings-page h3,
+body.dark-mode .settings-page h4,
+body.dark-mode .editor-shell h1,
+body.dark-mode .editor-shell h2,
+body.dark-mode .editor-shell h3,
+body.dark-mode .editor-shell h4 {
+    color: var(--heading);
+}
+
+body.dark-mode .bookings-page p,
+body.dark-mode .profile-shell p,
+body.dark-mode .settings-page p,
+body.dark-mode .editor-shell p,
+body.dark-mode .bookings-page small,
+body.dark-mode .profile-shell small,
+body.dark-mode .settings-page small,
+body.dark-mode .editor-shell small,
+body.dark-mode .bookings-page label,
+body.dark-mode .profile-shell label,
+body.dark-mode .settings-page label,
+body.dark-mode .editor-shell label {
+    color: var(--text-dark);
+}
+
+body.dark-mode .bookings-page input,
+body.dark-mode .bookings-page textarea,
+body.dark-mode .bookings-page select,
+body.dark-mode .profile-shell input,
+body.dark-mode .profile-shell textarea,
+body.dark-mode .profile-shell select,
+body.dark-mode .settings-page input,
+body.dark-mode .settings-page textarea,
+body.dark-mode .settings-page select,
+body.dark-mode .editor-shell input,
+body.dark-mode .editor-shell textarea,
+body.dark-mode .editor-shell select {
+    background-color: var(--surface);
+    color: var(--text-dark);
+    border-color: var(--border);
+}
+
+body.dark-mode .bookings-page input::placeholder,
+body.dark-mode .bookings-page textarea::placeholder,
+body.dark-mode .settings-page input::placeholder,
+body.dark-mode .settings-page textarea::placeholder {
+    color: var(--muted);
+}
+
+body.dark-mode .back-btn,
+body.dark-mode .btn-back {
+    background-color: var(--surface);
+    color: var(--text-dark);
+    border-color: var(--border);
+}
+
+body.dark-mode .recent-booking-details strong,
+body.dark-mode .recent-booking-details small,
+body.dark-mode .empty-booking-message {
+    color: var(--text-dark);
+}
+
+body.dark-mode .recent-booking-total {
+    color: var(--gold);
+    background: rgba(225, 189, 121, 0.14);
+}
+
+/* ============================================================
+   MERGED: Frontend_Polish.css — customer-site visual polish
+   ============================================================ */
+/* Isla De Amor customer-site visual polish: shared by all front-end pages. */
+:root{--ida-ease:cubic-bezier(.2,.7,.2,1);--ida-lift-shadow:0 18px 42px rgba(76,52,70,.13)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}body{font-family:'DM Sans','Poppins',sans-serif;scroll-behavior:smooth}h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-.025em}button,.btn,a.btn,input,select,textarea,.card,.package-card,.feature-card,.quick-tool-card,.experience-card,.related-card,.details-card,.settings-card,.profile-card,.stat-card,.contact-info,.contact-form,.logout-card,.rsvp-card{transition:transform .28s var(--ida-ease),box-shadow .28s var(--ida-ease),background-color .28s ease,border-color .28s ease,color .2s ease}
+button:not(:disabled):hover,.btn:not(:disabled):hover,a.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(76,52,70,.13)}button:active,.btn:active{transform:translateY(0) scale(.985)}:focus-visible{outline:3px solid color-mix(in srgb,var(--primary,#b85c78),transparent 48%);outline-offset:3px}
+.package-card:hover,.feature-card:hover,.quick-tool-card:hover,.experience-card:hover,.related-card:hover,.details-card:hover,.settings-card:hover,.profile-card:hover,.stat-card:hover,.contact-info:hover,.contact-form:hover,.logout-card:hover,.rsvp-card:hover{transform:translateY(-5px);box-shadow:var(--ida-lift-shadow)}
+main img:not([class*="icon"]):not([class*="logo"]):not(.brand img){transition:transform .55s var(--ida-ease),filter .45s ease,box-shadow .45s ease;will-change:transform}main img:not([class*="icon"]):not([class*="logo"]):hover{filter:saturate(1.06);transform:scale(1.035)}.profile-img,.profile-avatar img,.profile-image,.couple-photo{border-radius:50%!important;transition:transform .65s var(--ida-ease),box-shadow .45s ease!important}.profile-img:hover,.profile-avatar img:hover,.profile-image:hover,.couple-photo:hover{transform:rotate(3deg) scale(1.045)!important;box-shadow:0 16px 38px rgba(76,52,70,.2)}.about-image,.intro-image,.experience-image,.package-image,.carousel-photo,.details-gallery,.image-slider,.related-card,.gallery-feed,.gallery-grid,.gallery-item{overflow:hidden}.about-image img,.intro-image img,.experience-image img,.package-image img,.carousel-photo img,.details-gallery img,.image-slider img,.related-card img,.gallery-feed img,.gallery-grid img,.gallery-item img{border-radius:inherit}
+.ida-scroll-reveal{opacity:0;transform:translateY(22px);transition:opacity .72s var(--ida-ease),transform .72s var(--ida-ease);transition-delay:var(--ida-delay,0ms);will-change:opacity,transform}.ida-scroll-reveal.ida-visible{opacity:1;transform:translateY(0)}.ida-scroll-reveal.ida-visible:hover{transform:translateY(-4px)}.ida-media-reveal{opacity:0;transform:translateY(14px) scale(.985);transition:opacity .75s var(--ida-ease),transform .75s var(--ida-ease)}.ida-media-reveal.ida-visible{opacity:1;transform:translateY(0) scale(1)}
+.hero-section,.hero-band,.booking-hero,.contact-hero,.favorites-hero,.services-hero,.details-hero,.auth-page .hero-side{animation:idaHeroEnter .85s var(--ida-ease) both}.hero-decoration,.hero-circle{animation:idaFloat 8s ease-in-out infinite}.hero-content h1{animation:idaTextRise .85s .12s var(--ida-ease) both}.hero-content p,.hero-copy{animation:idaTextRise .85s .22s var(--ida-ease) both}
+.form-control,.form-select{transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease,transform .25s ease}.form-control:focus,.form-select:focus{transform:translateY(-1px)}.navbar,.topbar{transition:background-color .3s ease,box-shadow .3s ease,backdrop-filter .3s ease}.site-footer,footer{transition:background-color .3s ease,color .3s ease}
+@keyframes idaHeroEnter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@keyframes idaTextRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}@keyframes idaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ida-scroll-reveal,.ida-media-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto}.hero-section,.hero-band,.booking-hero,.contact-hero,.favorites-hero,.services-hero,.details-hero,.auth-page .hero-side,.hero-decoration,.hero-circle,.hero-content h1,.hero-content p,.hero-copy{animation:none!important}button,.btn,a.btn,input,select,textarea,.card,.package-card,.feature-card,.quick-tool-card,.experience-card,.related-card,.details-card,.settings-card,.profile-card,.stat-card,.contact-info,.contact-form,.logout-card,.rsvp-card,main img{transition:none!important;scroll-behavior:auto!important}}
+
+.ida-media-reveal.ida-visible:hover{transform:translateY(-2px) scale(1.035)}
+
+/* ============================================================
+   MIGRATED: complete Isla_Motion.css into this existing stylesheet
+   ============================================================ */
+/* Isla De Amor — cinematic UI motion system */
+:root {
+  --ida-motion-ease: cubic-bezier(.22,1,.36,1);
+  --ida-champagne: #c9a77b;
+  --ida-ink: #342b29;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { text-rendering: optimizeLegibility; }
+.ida-scroll-progress {
+  position: fixed; inset: 0 auto auto 0; height: 3px; width: 0;
+  z-index: 99999; pointer-events: none;
+  background: linear-gradient(90deg,#a77b55,#e5cda8,#fff2d9);
+  box-shadow: 0 0 12px rgba(201,167,123,.55);
+  transform-origin: left center;
+}
+.ida-reveal {
+  opacity: 0; transform: translate3d(0,34px,0) scale(.985);
+  filter: blur(5px);
+  transition: opacity .85s var(--ida-motion-ease), transform .9s var(--ida-motion-ease), filter .9s var(--ida-motion-ease);
+  transition-delay: var(--ida-reveal-delay,0ms);
+  will-change: opacity, transform, filter;
+}
+.ida-reveal.ida-visible { opacity: 1; transform: none; filter: none; }
+.ida-reveal-left { transform: translate3d(-36px,12px,0); }
+.ida-reveal-right { transform: translate3d(36px,12px,0); }
+.ida-reveal-scale { transform: translate3d(0,22px,0) scale(.94); }
+.card, .package-card, .stat-card, .extra-service-card, .benefit-item,
+.service-card, .details-card, .contact-info, .contact-form,
+.admin-card, .dashboard-card, .message-card, .service-item,
+.gallery-item, .booking-card {
+  transition: transform .55s var(--ida-motion-ease), box-shadow .55s var(--ida-motion-ease), border-color .4s ease;
+}
+.card:hover, .package-card:hover, .stat-card:hover, .extra-service-card:hover,
+.benefit-item:hover, .service-card:hover, .admin-card:hover,
+.dashboard-card:hover, .gallery-item:hover, .booking-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 22px 55px rgba(52,43,41,.13);
+}
+img:not([data-no-motion]) { transition: transform .8s var(--ida-motion-ease), filter .65s ease; }
+.card:hover img, .package-card:hover img, .gallery-item:hover img,
+.service-card:hover img { transform: scale(1.045); filter: saturate(1.06); }
+button, a, input, select, textarea { transition-timing-function: var(--ida-motion-ease); }
+a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.package-btn) {
+  text-underline-offset: 4px;
+}
+h1, h2, h3, .section-title, .logo-text {
+  text-wrap: balance;
+}
+.main-footer, .footer-container, .footer-bottom {
+  box-sizing: border-box;
+}
+.main-footer .footer-container {
+  display: grid;
+  grid-template-columns: minmax(220px,1.25fr) repeat(2,minmax(145px,.8fr)) minmax(190px,1fr) minmax(210px,1.1fr);
+  align-items: start;
+  gap: clamp(22px,3vw,44px);
+}
+.main-footer .footer-brand, .main-footer .footer-column,
+.main-footer .footer-contact, .main-footer .footer-newsletter { min-width: 0; }
+.main-footer .footer-contact a { overflow-wrap: anywhere; }
+.main-footer .footer-bottom { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.main-footer .footer-bottom p { margin:0; }
+.package-footer { display:flex; flex-wrap:wrap; gap:10px; }
+.package-footer > a { flex:1 1 145px; justify-content:center; }
+.package-details-btn { background:transparent !important; border:1px solid currentColor !important; }
+#chatContainer, .chat-container, .contact-chat-panel { scroll-margin-top: 100px; }
+::selection { background: rgba(201,167,123,.28); color: inherit; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  .ida-reveal { opacity:1 !important; transform:none !important; filter:none !important; }
+}
+
+/* ============================================================
+   ELECTRIC LOGO — Isla De Amor brand treatment
+   Native CSS glow around the original transparent logo artwork.
+   No image replacement, canvas, framework, or external request.
+============================================================ */
+[data-electric-logo] {
+  --ida-electric-gold: rgba(225, 189, 121, .78);
+  --ida-electric-rose: rgba(184, 92, 120, .42);
+  filter: drop-shadow(0 0 2px rgba(225,189,121,.30));
+  transform: translateZ(0);
+  animation: idaElectricLogoPulse 5.8s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: filter;
+}
+[data-electric-logo].ida-electric-ready {
+  animation-play-state: running;
+}
+[data-electric-logo-lockup], [data-electric-logo-text] {
+  text-shadow: 0 0 7px rgba(199,166,106,.20);
+  animation: idaElectricWordmark 6.4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+[data-electric-logo-lockup].ida-electric-ready,
+[data-electric-logo-text].ida-electric-ready {
+  animation-play-state: running;
+}
+body.dark-mode [data-electric-logo],
+body[data-theme="dark"] [data-electric-logo],
+.dark-mode [data-electric-logo] {
+  --ida-electric-gold: rgba(225,189,121,.92);
+  --ida-electric-rose: rgba(101,184,203,.54);
+}
+@keyframes idaElectricLogoPulse {
+  0%, 14%, 18%, 52%, 100% {
+    filter: drop-shadow(0 0 2px rgba(225,189,121,.25));
+  }
+  15% { filter: drop-shadow(0 0 4px var(--ida-electric-gold)) drop-shadow(0 0 8px var(--ida-electric-rose)); }
+  16% { filter: drop-shadow(0 0 1px rgba(101,184,203,.2)); }
+  54% { filter: drop-shadow(0 0 5px var(--ida-electric-gold)) drop-shadow(0 0 11px var(--ida-electric-rose)); }
+  56% { filter: drop-shadow(0 0 2px rgba(225,189,121,.25)); }
+}
+@keyframes idaElectricWordmark {
+  0%, 15%, 100% { text-shadow: 0 0 5px rgba(199,166,106,.16); }
+  16%, 18% { text-shadow: 0 0 8px rgba(225,189,121,.42), 0 0 14px rgba(184,92,120,.18); }
+  54%, 56% { text-shadow: 0 0 9px rgba(225,189,121,.38), 0 0 15px rgba(101,184,203,.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-electric-logo], [data-electric-logo-lockup], [data-electric-logo-text] {
+    animation: none !important;
+    filter: drop-shadow(0 0 2px rgba(199,166,106,.22));
+    text-shadow: none;
+    will-change: auto;
+  }
+}
+
+/* ============================================================
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   ============================================================ */
+.page-fade-enter{
+  opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
+}
+.page-fade-exit{
+  opacity:0;transform:translateY(-8px);animation:pageFadeOut .35s var(--ida-motion-ease) both;
+}
+@keyframes pageFadeIn{to{opacity:1;transform:none}}
+@keyframes pageFadeOut{to{opacity:0;transform:none}}
+
+
+/* BOOK NOW — FIX BLURRED CONTENT */
+body.booking-page .ida-reveal,
+body.booking-page .ida-reveal.ida-visible,
+body.booking-page main > section,
+body.booking-page .package-card,
+body.booking-page .booking-intro,
+body.booking-page .package-section {
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+body.booking-page .ida-reveal {
+    animation: none !important;
+    transition: opacity .25s ease,
+                transform .25s ease,
+                box-shadow .25s ease !important;
+}
+/* End migrated motion styles. */
+
+/* ===== Isla De Amor: complete theme adaptation (existing stylesheet) ===== */
+:root{--ida-bg:#fffaf5;--ida-surface:#ffffff;--ida-surface-2:#fff5f0;--ida-text:#45343c;--ida-heading:#382631;--ida-muted:#786b73;--ida-border:rgba(201,79,125,.16);--ida-shadow:0 12px 32px rgba(88,44,65,.08);--ida-accent:#e66998;--ida-accent-strong:#c94f7d;--ida-gold:#c9a45c;}
+body.dark-mode,html[data-theme="dark"] body,body[data-theme="dark"]{color-scheme:dark;--ida-bg:#071c2b;--ida-surface:#102d40;--ida-surface-2:#12374a;--ida-text:#d0e0e8;--ida-heading:#f2e9d8;--ida-muted:#a0bac8;--ida-border:rgba(101,184,203,.2);--ida-shadow:0 12px 35px rgba(0,0,0,.22);--ida-accent:#65b8cb;--ida-accent-strong:#32889f;--ida-gold:#e1bd79;background-color:var(--ida-bg)!important;color:var(--ida-text)!important;}
+body.dark-mode,body.dark-mode main,body.dark-mode .page-container,body.dark-mode .container,body.dark-mode .container-fluid,body.dark-mode .content-wrapper,body.dark-mode .page-content,body.dark-mode section:not([class*="hero"]),body.dark-mode .section,body.dark-mode .content-section,body.dark-mode .dashboard-content{background-color:var(--ida-bg);color:var(--ida-text)}
+body.dark-mode h1,body.dark-mode h2,body.dark-mode h3,body.dark-mode h4,body.dark-mode h5,body.dark-mode h6,body.dark-mode .title,body.dark-mode .section-title,body.dark-mode .card-title,body.dark-mode strong{color:var(--ida-heading)}
+body.dark-mode p,body.dark-mode label,body.dark-mode li,body.dark-mode span:not(.badge):not([class*="status"]),body.dark-mode small,body.dark-mode .description,body.dark-mode .text-muted,body.dark-mode .form-text{color:inherit}
+body.dark-mode .text-muted,body.dark-mode .muted,body.dark-mode .subtitle,body.dark-mode .description,body.dark-mode small,body.dark-mode .form-text{color:var(--ida-muted)!important}
+body.dark-mode .card,body.dark-mode .panel,body.dark-mode .box,body.dark-mode .info-box,body.dark-mode .stat-card,body.dark-mode .feature-card,body.dark-mode .service-card,body.dark-mode .package-card,body.dark-mode .booking-card,body.dark-mode .favorite-card,body.dark-mode .gallery-card,body.dark-mode .modal-content,body.dark-mode .dropdown-menu,body.dark-mode .popover,body.dark-mode .accordion-item,body.dark-mode .list-group-item,body.dark-mode .settings-card,body.dark-mode .profile-card,body.dark-mode .message-card,body.dark-mode .rsvp-card,body.dark-mode .invitation-card,body.dark-mode .booking-modal-content,body.dark-mode .cancel-modal-content{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important;box-shadow:var(--ida-shadow)}
+body.dark-mode .card-body,body.dark-mode .card-header,body.dark-mode .card-footer,body.dark-mode .panel-body,body.dark-mode .panel-heading,body.dark-mode .box-content,body.dark-mode .modal-header,body.dark-mode .modal-body,body.dark-mode .modal-footer{background-color:transparent!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),body.dark-mode textarea,body.dark-mode select,body.dark-mode .form-control,body.dark-mode .form-select,body.dark-mode .input-group-text{background-color:var(--ida-surface-2)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode input::placeholder,body.dark-mode textarea::placeholder,body.dark-mode .form-control::placeholder{color:var(--ida-muted)!important;opacity:1}
+body.dark-mode table,body.dark-mode .table,body.dark-mode .table-responsive,body.dark-mode thead,body.dark-mode tbody,body.dark-mode tr,body.dark-mode th,body.dark-mode td{background-color:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode .table-striped>tbody>tr:nth-of-type(odd)>*,body.dark-mode .table-hover>tbody>tr:hover>*{background-color:var(--ida-surface-2)!important;color:var(--ida-text)!important}
+body.dark-mode nav,body.dark-mode .navbar,body.dark-mode .topbar,body.dark-mode .sidebar,body.dark-mode .side-nav,body.dark-mode .navigation,body.dark-mode .dropdown-menu{background-color:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode a:not(.btn):not([class*="badge"]){color:#94d4dc}body.dark-mode a:not(.btn):hover{color:var(--ida-gold)}
+body.dark-mode .btn-outline-secondary,body.dark-mode .btn-secondary,body.dark-mode .btn-light,body.dark-mode .back-btn,body.dark-mode .btn-back{background:var(--ida-surface-2)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode .btn-primary,body.dark-mode .btn-rose,body.dark-mode .primary-btn{color:#fff!important}
+body.dark-mode hr,body.dark-mode .divider,body.dark-mode .border,body.dark-mode [class*="border-"],body.dark-mode .dropdown-divider{border-color:var(--ida-border)!important}
+body.dark-mode .alert-info{background:#193647!important;color:#cfe8f5!important;border-color:#345b70!important}body.dark-mode .alert-warning{background:#44351d!important;color:#f5dfad!important;border-color:#78602e!important}body.dark-mode .alert-success{background:#19392e!important;color:#c8eadb!important;border-color:#34614e!important}body.dark-mode .alert-danger{background:#43232c!important;color:#f3c6d0!important;border-color:#784050!important}
+body.dark-mode .pagination .page-link{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}body.dark-mode .pagination .active .page-link{background:var(--ida-accent-strong)!important;color:#fff!important}
+body.dark-mode .tooltip-inner{background:var(--ida-surface-2);color:var(--ida-text)}body.dark-mode .icon,body.dark-mode i,body.dark-mode svg:not([class*="status"]){color:inherit}
+body.dark-mode .empty-state,body.dark-mode .loading-state,body.dark-mode .error-state{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}
+body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:var(--ida-text)!important;border-color:var(--ida-border)!important}body.dark-mode .ida-delete-description,body.dark-mode .ida-delete-validation{color:var(--ida-muted)!important}
+body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
+@media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* ===== End theme adaptation ===== */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
+  transition-duration: 680ms !important;
+  transition-timing-function: cubic-bezier(.22,.61,.36,1) !important;
+}
+body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, body.theme-transitioning #pageThemeToggle, body.theme-transitioning #guestThemeToggle {
+  transform: rotate(12deg) scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after { transition-duration: 1ms !important; }
+}
+
+/* ============================================================
+   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
+   CSS-only, lightweight, theme-aware animated waves + particles.
+   Added in-place to this page's existing stylesheet.
+============================================================ */
+html { background: transparent; }
+body {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  min-height: 100vh;
+  transition: color .45s ease;
+}
+body::before, body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  z-index: -1; display: block;
+}
+body::before {
+  background-color: #fff7f1;
+  background-image:
+    radial-gradient(ellipse at 12% 14%, rgba(255,255,255,.92) 0, transparent 32%),
+    radial-gradient(ellipse at 82% 24%, rgba(255,223,225,.65) 0, transparent 35%),
+    radial-gradient(ellipse at 58% 75%, rgba(236,160,176,.42) 0, transparent 38%),
+    linear-gradient(165deg, transparent 34%, rgba(231,161,181,.14) 40%, rgba(228,150,173,.28) 48%, transparent 57%),
+    linear-gradient(155deg, transparent 54%, rgba(241,191,167,.22) 61%, transparent 68%),
+    linear-gradient(135deg, #fffaf3, #f4dedb 58%, #fff3e9),
+    radial-gradient(ellipse 95% 38% at 50% 46%, transparent 58%, rgba(228,160,181,.40) 59%, rgba(244,197,177,.26) 61%, transparent 63%),
+    radial-gradient(ellipse 110% 44% at 52% 62%, transparent 58%, rgba(237,186,141,.30) 59%, rgba(249,225,176,.24) 61%, transparent 63%);
+  background-size: 140% 140%, 150% 150%, 170% 170%, 220% 220%, 240% 240%, 100% 100%, 180% 160%, 190% 170%;
+  animation: ida-romantic-flow 24s ease-in-out infinite alternate;
+  opacity: 1;
+}
+body::after {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.92) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(218,174,101,.72) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(255,238,195,.7) 0 1.5px, transparent 3px),
+    linear-gradient(155deg, transparent 38%, rgba(255,225,153,.65) 39%, transparent 40.2%),
+    linear-gradient(158deg, transparent 57%, rgba(255,225,153,.42) 58%, transparent 59.2%);
+  background-size: 173px 181px, 241px 227px, 319px 283px, 200% 200%, 210% 210%;
+  background-position: 0 0, 42px 30px, 90px 68px, 0% 50%, 100% 50%;
+  opacity: .58; animation: ida-sparkle-drift 19s linear infinite, ida-gold-wave 17s ease-in-out infinite alternate;
+}
+body.dark-mode::before {
+  background-color: #071c2b;
+  background-image:
+    radial-gradient(ellipse at 18% 18%, rgba(18,55,74,.72) 0, transparent 42%),
+    radial-gradient(ellipse at 80% 68%, rgba(16,45,64,.68) 0, transparent 45%),
+    linear-gradient(180deg, #071c2b 0%, #102d40 58%, #071c2b 100%),
+    linear-gradient(160deg, transparent 34%, rgba(101,184,203,.16) 39%, rgba(225,189,121,.30) 42%, transparent 48%),
+    linear-gradient(165deg, transparent 54%, rgba(101,184,203,.12) 59%, rgba(241,217,166,.20) 61%, transparent 67%),
+    radial-gradient(ellipse 95% 38% at 50% 46%, transparent 58%, rgba(101,184,203,.50) 59%, rgba(241,217,166,.26) 61%, transparent 63%),
+    radial-gradient(ellipse 110% 44% at 52% 62%, transparent 58%, rgba(101,184,203,.36) 59%, rgba(241,217,166,.20) 61%, transparent 63%);
+  background-size: 150% 150%, 170% 170%, 100% 100%, 220% 220%, 240% 240%, 180% 160%, 190% 170%;
+  animation: ida-midnight-flow 23s ease-in-out infinite alternate;
+}
+body.dark-mode::after {
+  background-image:
+    radial-gradient(circle, rgba(241,217,166,.95) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(225,189,121,.82) 0 1px, transparent 2px),
+    radial-gradient(circle, rgba(241,217,166,.9) 0 1.5px, transparent 3px),
+    linear-gradient(155deg, transparent 37%, rgba(101,184,203,.72) 38%, transparent 39.2%),
+    linear-gradient(158deg, transparent 57%, rgba(225,189,121,.54) 58%, transparent 59.2%);
+  background-size: 173px 181px, 241px 227px, 319px 283px, 200% 200%, 210% 210%;
+  background-position: 0 0, 42px 30px, 90px 68px, 0% 50%, 100% 50%;
+  opacity: .68; animation: ida-sparkle-drift 14s linear infinite, ida-gold-wave 12s ease-in-out infinite alternate;
+}
+/* Suppress legacy decorative background animations without touching UI animation. */
+.floating-particles, .scanner-particles, .scanner-background, .aurora-background,
+.aurora-layer, .topography-background, .light-pillar-background, .ocean-background,
+.grid-scan-background, .animated-background,
+body > .particles, body > .particle-container, body > .background-animation {
+  display: none !important; animation: none !important;
+}
+@keyframes ida-romantic-flow {
+  0% { background-position: 0% 0%, 100% 0%, 0% 100%, 0% 55%, 100% 45%, center; }
+  100% { background-position: 100% 30%, 0% 100%, 100% 0%, 100% 45%, 0% 55%, center; }
+}
+@keyframes ida-midnight-flow {
+  0% { background-position: 0% 0%, 100% 100%, center, 0% 50%, 100% 50%; }
+  100% { background-position: 100% 100%, 0% 0%, center, 100% 50%, 0% 50%; }
+}
+@keyframes ida-sparkle-drift {
+  from { background-position: 0 0, 42px 30px, 90px 68px, 0% 50%, 100% 50%; }
+  to { background-position: 173px 181px, 283px 257px, 409px 351px, 100% 50%, 0% 50%; }
+}
+@keyframes ida-gold-wave { from { opacity: .35; } to { opacity: .78; } }
+/* Keep panels legible while allowing the moving backdrop to remain visible. */
+body .container, body main, body .page-content, body .content-wrapper, body .section { background-color: transparent; }
+body.dark-mode { color: #e9edf7; }
+body.dark-mode input, body.dark-mode select, body.dark-mode textarea { color: #eaf0f8; background-color: rgba(10,28,47,.82); border-color: rgba(221,185,103,.32); }
+body.dark-mode input::placeholder, body.dark-mode textarea::placeholder { color: #a8b6c8; }
+body.light-mode input, body.light-mode select, body.light-mode textarea { background-color: rgba(255,250,247,.88); }
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none !important; }
+}
+/* Theme polish: preserve the same UI structure, content, and imagery in both themes. */
+:root {
+  --ida-panel-light: rgba(255, 250, 247, .88);
+  --ida-panel-border-light: rgba(194, 133, 145, .23);
+  --ida-panel-shadow-light: 0 12px 34px rgba(95, 55, 71, .10);
+  --ida-panel-dark: rgba(13, 22, 39, .82);
+  --ida-panel-border-dark: rgba(226, 190, 115, .22);
+  --ida-panel-shadow-dark: 0 14px 38px rgba(0, 0, 0, .28);
+}
+body.light-mode { color: #46343d; }
+body.light-mode :is(.card, .service-card, .booking-card, .profile-card, .settings-card, .form-card, .form-container, .content-card, .details-card, .payment-card, .favorite-card, .invitation-card, .panel, .modal-content, .dropdown-menu, .table-container) {
+  background-color: var(--ida-panel-light); border-color: var(--ida-panel-border-light); box-shadow: var(--ida-panel-shadow-light);
+}
+body.dark-mode :is(.card, .service-card, .booking-card, .profile-card, .settings-card, .form-card, .form-container, .content-card, .details-card, .payment-card, .favorite-card, .invitation-card, .panel, .modal-content, .dropdown-menu, .table-container) {
+  background-color: var(--ida-panel-dark); border-color: var(--ida-panel-border-dark); box-shadow: var(--ida-panel-shadow-dark); color: #e6eaf2;
+}
+body.dark-mode :is(h1, h2, h3, h4, h5, h6, .title, .section-title, .card-title, label, th) { color: #f4eaf2; }
+body.dark-mode :is(p, span, li, td, small, .description, .text-muted, .muted) { color: inherit; }
+body.dark-mode :is(input, select, textarea) { color: #eaf0f8; background-color: rgba(10, 28, 47, .88); border-color: rgba(221, 185, 103, .32); }
+body.dark-mode :is(input, textarea)::placeholder { color: #a8b6c8; }
+body.light-mode :is(input, select, textarea) { color: #45343c; background-color: rgba(255, 250, 247, .92); }
+/* Photos remain unchanged; theme rules only style their surrounding UI. */
+body :is(img, video, picture) { filter: none !important; }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none !important; } }
+
+@media (max-width: 600px) {
+    .page-theme-toggle {
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+    }
+
+.topbar .page-theme-toggle,
+    .details-topbar .page-theme-toggle {
+        top: auto;
+        right: auto;
+    }
+}
+
+@media (max-width: 1100px) {
+    body {
+        padding-right: 4%;
+        padding-left: 4%;
+    }
+
+.profile-dashboard {
+        grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.15fr);
+        gap: 20px;
+    }
+
+.profile-card,
+    .progress-card,
+    .recent-bookings,
+    .quick-access-card {
+        padding: 22px;
+    }
+
+.stats-container {
+        gap: 11px;
+    }
+
+.stat-card {
+        padding: 18px 10px;
+    }
+
+.quick-access-item {
+        gap: 9px;
+        padding: 12px;
+        font-size: 0.69rem;
+    }
+}
+
+@media (max-width: 850px) {
+    .profile-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+
+.left-panel {
+        width: 100%;
+    }
+
+.profile-card {
+        padding: 28px;
+    }
+
+.right-panel {
+        gap: 20px;
+    }
+
+.profile-header {
+        padding-top: 5px;
+    }
+
+.stats-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+.stat-card {
+        padding: 21px 14px;
+    }
+
+.quick-access-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    body {
+        padding: 19px 4% 35px;
+    }
+
+.bookings-page {
+        margin-top: 21px;
+    }
+
+.profile-shell {
+        margin-top: 20px;
+    }
+
+.dashboard-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+
+padding: 22px 20px;
+        margin-bottom: 20px;
+    }
+
+.dashboard-heading h2 {
+        font-size: 1.8rem;
+    }
+
+.dashboard-heading > div:first-child > p:last-child {
+        font-size: 0.76rem;
+    }
+
+.dashboard-date {
+        padding: 11px 14px;
+        font-size: 0.69rem;
+    }
+
+.profile-dashboard {
+        gap: 19px;
+    }
+
+.profile-card,
+    .progress-card,
+    .recent-bookings,
+    .quick-access-card {
+        padding: 19px;
+        border-radius: 16px;
+    }
+
+.profile-image-wrapper {
+        width: 105px;
+        height: 105px;
+    }
+
+.profile-header > h2 {
+        font-size: 1.2rem;
+    }
+
+.profile-buttons {
+        width: 100%;
+    }
+
+.change-photo-btn,
+    .edit-btn {
+        flex: 1 1 auto;
+        padding: 10px 12px;
+        font-size: 0.68rem;
+    }
+
+.section-heading h3 {
+        font-size: 0.95rem;
+    }
+
+.info-box {
+        padding: 12px;
+    }
+
+.info-box p {
+        font-size: 0.75rem;
+    }
+
+.completion-card {
+        padding: 18px 14px;
+    }
+
+.card-top-heading h3,
+    .recent-heading h3,
+    .quick-access-card > h3 {
+        font-size: 1.12rem;
+    }
+
+.progress-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 13px;
+    }
+
+.progress-labels {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+.stats-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+.stat-card {
+        padding: 15px 7px;
+        border-radius: 13px;
+    }
+
+.stat-icon {
+        width: 36px;
+        height: 36px;
+        margin-bottom: 10px;
+        font-size: 0.85rem;
+    }
+
+.stat-card h2 {
+        font-size: 1.45rem;
+    }
+
+.stat-card p {
+        font-size: 0.59rem;
+    }
+
+.countdown-card {
+        padding: 24px 21px;
+        border-radius: 17px;
+    }
+
+.countdown-card h3 {
+        font-size: 1.3rem;
+    }
+
+.countdown-main h2 {
+        font-size: 3.4rem;
+    }
+
+.countdown-main span {
+        font-size: 0.70rem;
+    }
+
+.recent-heading {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+.view-all-btn {
+        padding: 9px 10px;
+        font-size: 0.65rem;
+    }
+
+/* FIXED: responsive para sa JS-generated booking items */
+    .recent-booking-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 14px;
+    }
+
+.recent-booking-details strong {
+        font-size: 0.80rem;
+    }
+
+.booking-item {
+        flex-direction: column;
+        gap: 11px;
+        padding: 14px;
+    }
+
+.booking-item h4 {
+        font-size: 0.80rem;
+    }
+
+.quick-access-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+.quick-access-item {
+        min-height: 65px;
+        padding: 12px;
+    }
+
+.edit-profile-panel {
+        padding: 17px;
+    }
+
+#profileEditForm {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+.edit-actions {
+        grid-column: auto;
+        flex-direction: column;
+    }
+
+.save-profile-btn,
+    .cancel-edit-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    body {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+.dashboard-heading {
+        padding: 18px 16px;
+    }
+
+.dashboard-heading h2 {
+        font-size: 1.55rem;
+    }
+
+.profile-card,
+    .progress-card,
+    .recent-bookings,
+    .quick-access-card {
+        padding: 15px;
+    }
+
+.profile-buttons {
+        flex-direction: column;
+    }
+
+.change-photo-btn,
+    .edit-btn {
+        width: 100%;
+    }
+
+.stats-container {
+        gap: 6px;
+    }
+
+.stat-card {
+        padding: 13px 5px;
+    }
+
+.stat-card p {
+        font-size: 0.55rem;
+    }
+
+.recent-heading {
+        flex-direction: column;
+    }
+
+.view-all-btn {
+        align-self: flex-start;
+    }
+
+.countdown-main {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+.countdown-main h2 {
+        font-size: 3rem;
+    }
+}
+
+@media(max-width:767px){html{scroll-padding-top:65px}.ida-scroll-reveal{transform:translateY(14px);transition-duration:.58s}main img:not([class*="icon"]):not([class*="logo"]):hover{transform:none}.profile-img:hover,.profile-avatar img:hover,.profile-image:hover,.couple-photo:hover{transform:scale(1.02)!important}}
+
+@media (max-width: 1100px) {
+  .main-footer .footer-container { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+@media (max-width: 700px) {
+  .ida-reveal { transform: translate3d(0,20px,0); filter: blur(3px); }
+  .main-footer .footer-container { grid-template-columns: repeat(2,minmax(0,1fr)); gap:24px 18px; }
+  .main-footer .footer-brand, .main-footer .footer-newsletter { grid-column: 1 / -1; }
+  .main-footer .footer-bottom { align-items:flex-start; flex-direction:column; }
+  .package-footer > a { flex-basis:100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-theme-toggle {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ida-scroll-reveal,.ida-media-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto}.hero-section,.hero-band,.booking-hero,.contact-hero,.favorites-hero,.services-hero,.details-hero,.auth-page .hero-side,.hero-decoration,.hero-circle,.hero-content h1,.hero-content p,.hero-copy{animation:none!important}button,.btn,a.btn,input,select,textarea,.card,.package-card,.feature-card,.quick-tool-card,.experience-card,.related-card,.details-card,.settings-card,.profile-card,.stat-card,.contact-info,.contact-form,.logout-card,.rsvp-card,main img{transition:none!important;scroll-behavior:auto!important}}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  .ida-reveal { opacity:1 !important; transform:none !important; filter:none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-electric-logo], [data-electric-logo-lockup], [data-electric-logo-text] {
+    animation: none !important;
+    filter: drop-shadow(0 0 2px rgba(199,166,106,.22));
+    text-shadow: none;
+    will-change: auto;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after { transition-duration: 1ms !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none !important; } }
+
+/* Shared dark-mode contrast and animated-backdrop visibility */
+body.dark-mode main { background-color: transparent !important; }
+body.dark-mode :is(h1,h2,h3,h4,h5,h6,.page-title,.section-title,.card-title) { color: #f2e9d8 !important; }
+body.dark-mode :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text) { color: #d0e0e8 !important; }
+body.dark-mode :is(.text-muted,.muted,.subtitle,.form-help,.helper-text) { color: #a0bac8 !important; }
+body.dark-mode :is(.card,.panel,.box,.info-box,.stat-card,.feature-card,.service-card,.package-card,.booking-card,.favorite-card,.gallery-card,.modal-content,.dropdown-menu,.popover,.accordion-item,.list-group-item,.settings-card,.profile-card,.message-card,.rsvp-card,.invitation-card,.booking-modal-content,.cancel-modal-content,.form-card,.table-container,.table-wrapper,.contacts-panel,.chat-panel,.dashboard-card,.admin-card,.content-box) { background-color: #102d40 !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; box-shadow: 0 12px 35px rgba(0,0,0,.22) !important; }
+body.dark-mode :is(.card-header,.card-footer,.panel-body,.panel-heading,.box-content,.modal-header,.modal-body,.modal-footer) { background-color: transparent !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; }
+body.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select) { background-color: #12374a !important; color: #d0e0e8 !important; border-color: #587181 !important; }
+body.dark-mode :is(input,textarea,.form-control)::placeholder { color: #a0bac8 !important; opacity: 1; }
+body.dark-mode :is(i,svg,.icon,[class*="icon"]):not(.fa-brands):not([class*="status"]) { color: #65b8cb !important; }
+body.dark-mode :is(.sidebar,.admin-sidebar,.topbar,.admin-header,.admin-page-header,.navbar) { color: #d0e0e8 !important; border-color: rgba(145, 178, 195, .32) !important; }
+body.dark-mode :is(.sidebar a,.admin-sidebar a,.nav-link) { color: #d0e0e8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(h1,h2,h3,h4,h5,h6,.page-title,.section-title,.card-title) { color: #f2e9d8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text) { color: #d0e0e8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(.text-muted,.muted,.subtitle,.form-help,.helper-text) { color: #a0bac8 !important; }
+body.dark-mode.admin-page .admin-page-content :is(.card,.panel,.box,.info-box,.stat-card,.summary-card,.dashboard-card,.dashboard-panel,.table-card,.table-wrapper,.table-responsive,.settings-card,.profile-card,.customer-card,.booking-card,.message-card,.service-card,.gallery-card,.contacts-panel,.chat-panel,.pay-panel,.backup-history,.content-box,.empty-state,.loading-state,.error-state) { background-color: #102d40 !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; }
+body.dark-mode.admin-page :is(.sidebar,.admin-sidebar,.admin-page-header,.section-header,.topbar) :is(i,svg,.icon,[class*="icon"]):not([class*="status"]),body.dark-mode.admin-page .admin-page-content :is(i,svg,.icon,[class*="icon"]):not([class*="status"]) { color: #65b8cb !important; }
+body.dark-mode.admin-page .admin-page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select) { background-color: #12374a !important; color: #d0e0e8 !important; border-color: #587181 !important; }
+body.dark-mode.admin-page .admin-page-content :is(input,textarea,.form-control)::placeholder { color: #a0bac8 !important; opacity: 1; }
+body.dark-mode :is(img,video,picture) { filter: none !important; opacity: 1 !important; }
+/* Let animated dark backdrops show through page wrappers; component surfaces stay opaque. */
+body.dark-mode main, body.dark-mode .page-container, body.dark-mode .container, body.dark-mode .container-fluid, body.dark-mode .content-wrapper, body.dark-mode .page-content, body.dark-mode .dashboard-content, body.dark-mode .admin-page-content, body.dark-mode .main-content, body.dark-mode .admin-container, body.dark-mode section:not([class*="hero"]), body.dark-mode .section, body.dark-mode .content-section { background-color: transparent !important; }
+
+/* Unified ocean-blue, teal and gold dark palette */
+body.dark-mode {
+    color-scheme: dark;
+    --primary: #65b8cb;
+    --primary-dark: #32889f;
+    --primary-light: #173f50;
+    --rose: #77c6d4;
+    --rose-dark: #32889f;
+    --rose-light: #94d4dc;
+    --soft-rose: #94d4dc;
+    --blush: #b2dfe5;
+    --gold: #e1bd79;
+    --gold-light: #f1d9a6;
+    --background: #071c2b;
+    --surface: #102d40;
+    --surface-soft: #12374a;
+    --surface-glass: rgba(7, 28, 43, 0.92);
+    --heading: #f2e9d8;
+    --text: #d0e0e8;
+    --muted: #a0bac8;
+    --border: rgba(101, 184, 203, 0.2);
+    --shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    --shadow-hover: 0 20px 45px rgba(0, 0, 0, 0.35);
+    --footer-bg: #041521;
+    --footer-text: #d0e0e8;
+    --ink: #d0e0e8;
+    --white: #d0e0e8;
+    --line: rgba(101, 184, 203, 0.2);
+    --neon-rose: #65b8cb;
+    --neon-glow: 0 0 10px rgba(101, 184, 203, 0.35), 0 0 25px rgba(101, 184, 203, 0.2), 0 0 40px rgba(101, 184, 203, 0.1);
+    --neon-glow-hover: 0 0 15px rgba(101, 184, 203, 0.55), 0 0 35px rgba(101, 184, 203, 0.3), 0 0 60px rgba(101, 184, 203, 0.18);
+    --ida-bg: #071c2b;
+    --ida-surface: #102d40;
+    --ida-surface-2: #12374a;
+    --ida-text: #d0e0e8;
+    --ida-heading: #f2e9d8;
+    --ida-muted: #a0bac8;
+    --ida-border: rgba(101, 184, 203, 0.2);
+    --ida-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    --ida-accent: #65b8cb;
+    --ida-accent-strong: #32889f;
+    --ida-gold: #e1bd79;
+    --ida-admin-bg: #071c2b;
+    --ida-admin-surface: #102d40;
+    --ida-admin-surface-2: #12374a;
+    --ida-admin-text: #d0e0e8;
+    --ida-admin-heading: #f2e9d8;
+    --ida-admin-muted: #a0bac8;
+    --ida-admin-border: rgba(101, 184, 203, 0.2);
+    --ida-admin-accent: #65b8cb;
+    --ida-admin-gold: #e1bd79;
+    --adm-ink: #d0e0e8;
+    --adm-muted: #a0bac8;
+    --adm-rose: #77c6d4;
+    --adm-rose-dark: #32889f;
+    --adm-blush: #173f50;
+    --adm-cream: #071c2b;
+    --adm-paper: #102d40;
+    --adm-line: rgba(101, 184, 203, 0.2);
+    --adm-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    color: var(--text);
+}
+body.dark-mode :is(.form-icon,.welcome-icon,.icon-badge,.stat-icon,.feature-icon,.service-icon,.icon-wrapper) {
+    background-color: #173f50 !important;
+    color: #65b8cb !important;
+    border-color: rgba(101, 184, 203, 0.35) !important;
+}
+body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) { color: #071c2b !important; }
+body.dark-mode.admin-page .admin-page-content,
+body.dark-mode.admin-page .main-content,
+body.dark-mode.admin-page .admin-container { background-color: transparent !important; }
+body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) :is(span,i,svg) { color: inherit !important; }
+
+body.dark-mode .profile-shell :is(.profile-card,.profile-info,.info-box,.stat-card,.edit-profile-panel,.profile-overview) {
+    background: #102d40 !important;
+    color: #d0e0e8 !important;
+    border-color: rgba(101, 184, 203, .2) !important;
+}
+body.dark-mode .profile-shell .info-box { background: #12374a !important; }
+body.dark-mode .profile-shell :is(.section-icon,.stat-icon) {
+    background: #173f50 !important;
+    border: 1px solid rgba(101, 184, 203, .35) !important;
+    color: #65b8cb !important;
+}
+body.dark-mode .profile-shell .info-box label { color: #a0bac8 !important; }
+body.dark-mode .profile-shell .profile-role i { color: #e1bd79 !important; }
+body.dark-mode .profile-shell .profile-buttons .change-photo-btn {
+    color: #071c2b !important;
+    background: #65b8cb !important;
+    border-color: #65b8cb !important;
+}
+body.dark-mode .profile-shell .profile-buttons .edit-btn {
+    color: #f2e9d8 !important;
+    background: #173f50 !important;
+    border-color: rgba(101, 184, 203, .42) !important;
+}
+body.dark-mode .profile-shell .profile-buttons :is(i, svg) { color: inherit !important; }
+
+body.dark-mode .profile-shell .completion-card {
+    background: linear-gradient(145deg, #102d40, #12374a) !important;
+    border-color: rgba(101, 184, 203, .3) !important;
+    color: #d0e0e8 !important;
+}
+body.dark-mode .profile-shell .completion-heading h3,
+body.dark-mode .profile-shell .completion-heading > i {
+    color: #f2e9d8 !important;
+}
+body.dark-mode .profile-shell .circle-progress span {
+    color: #94d4dc !important;
+}
+body.dark-mode .profile-shell .progress-circle-bg {
+    stroke: rgba(101, 184, 203, .2) !important;
+}
+body.dark-mode .profile-shell .progress-circle-fill {
+    stroke: #65b8cb !important;
+}
+body.dark-mode .profile-shell .completion-card > p {
+    color: #d0e0e8 !important;
+}
+body.dark-mode .profile-shell .quick-access-item {
+    background: linear-gradient(135deg, #12374a, #102d40) !important;
+    border-color: rgba(101, 184, 203, .28) !important;
+    color: #d0e0e8 !important;
+}
+body.dark-mode .profile-shell .quick-access-item > i {
+    background: #173f50 !important;
+    border-color: rgba(101, 184, 203, .35) !important;
+    color: #65b8cb !important;
+}
+body.dark-mode .profile-shell .quick-access-item:hover {
+    background: #173f50 !important;
+    border-color: #65b8cb !important;
+    color: #f2e9d8 !important;
+}
+body.dark-mode .profile-shell .quick-access-item:hover > i {
+    background: #12374a !important;
+    color: #e1bd79 !important;
+}

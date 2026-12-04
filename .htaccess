@@ -1,0 +1,22 @@
+
+# Isla De Amor Wedding Planner
+
+DirectoryIndex index.php
+Options -Indexes
+
+RewriteEngine On
+
+# Keep implementation, schema/install files, and command-line scripts out of
+# the public web surface. PHP includes continue to work through the filesystem.
+RewriteRule ^(?:config|database|scripts)(?:/|$) - [F,L,NC]
+
+# Never serve project-local environment, database, log, or backup files.
+<FilesMatch "(?i)\.(?:sql|sqlite|db|env|log|ini|bak|backup)$">
+    Require all denied
+</FilesMatch>
+
+# Block dotfiles while allowing standard certificate challenge paths.
+RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+
+# Redirect incorrect index.html URL to the project homepage
+RewriteRule ^index\.html/?$ /Isla_De_Amor_Wedding_Planner/ [R=302,L,NC]

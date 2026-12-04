@@ -1,0 +1,16 @@
+<?php
+/**
+ * InfinityFree production database configuration template.
+ *
+ * Copy this file to production.php on the hosting account only, then fill in
+ * the values shown under Control Panel > MySQL Databases. Never paste real
+ * credentials into a public page, support post, or source control.
+ * Direct HTTP access to /config/ is denied by the project root .htaccess.
+ */
+return [
+    'db_host' => '', // Example format: sql123.infinityfree.com (use your exact host)
+    'db_port' => '3306',
+    'db_name' => '', // Full prefixed database name from the control panel
+    'db_user' => '', // Full database username from the control panel
+    'db_pass' => '', // Hosting database password; set privately on the server
+];
