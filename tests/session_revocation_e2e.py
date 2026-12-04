@@ -1,0 +1,125 @@
+"""Check account revocation in an isolated local PHP server and disposable database."""
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+root = Path(os.environ.get('ISLA_SESSION_TEST_ROOT', Path(__file__).resolve().parents[1])).resolve()
+db = 'ida_session_test_' + secrets.token_hex(6)
+user = os.environ.get('ISLA_SESSION_TEST_DB_USER', 'root')
+def sql(query, database=db):
+    args = ['mariadb', '-u', user, '-N', '-B'] + ([database] if database else [])
+    return subprocess.check_output(args + ['-e', query], text=True).strip()
+def client(): return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def request(c, path, data=None, headers=None):
+    try:
+        res = c.open(urllib.request.Request(base + path, data=data, headers=headers or {}), timeout=15)
+    except urllib.error.HTTPError as exc: res = exc
+    with res: return res.status, res.read().decode()
+def signed_in(c):
+    status, body = request(c, '/api/bookings.php?list=1')
+    assert status == 200
+    return json.loads(body)['signed_in']
+def customer_login():
+    c = client(); status, page = request(c, '/frontend/pages/Login.php')
+    assert status == 200
+    csrf = re.search(r'name="csrf-token"\s+content="([^"]+)', page).group(1)
+    payload = json.dumps({'action':'login', 'email':'session-customer@example.test', 'password':'SyntheticPassword123'}).encode()
+    status, body = request(c, '/api/auth.php', payload, {'Content-Type':'application/json', 'X-CSRF-Token':csrf})
+    assert status == 200 and json.loads(body)['success'], (status, body)
+    return c
+def admin_login():
+    c = client(); status, page = request(c, '/admin/pages/Admin_Login.php'); assert status == 200
+    csrf = re.search(r'name="csrf_token"\s+value="([^"]+)', page).group(1)
+    payload = urllib.parse.urlencode({'email':'session-admin@example.test', 'password':'SyntheticPassword123', 'csrf_token':csrf}).encode()
+    status, _ = request(c, '/admin/pages/Admin_Login.php', payload)
+    assert status == 200
+    assert request(c, '/api/admin_bookings.php?list=1')[0] == 200
+    return c
+
+sql('CREATE DATABASE `' + db + '`', None)
+proc = None
+try:
+    with (root / 'database/isla_de_amor_infinityfree_import.sql').open('rb') as dump:
+        subprocess.run(['mariadb', '-u', user, db], stdin=dump, check=True, stdout=subprocess.DEVNULL)
+    password_hash = subprocess.check_output(['php','-r',"echo password_hash('SyntheticPassword123', PASSWORD_DEFAULT);"], text=True)
+    sql("INSERT INTO users (full_name,email,password_hash,status) VALUES ('Synthetic Customer','session-customer@example.test','"+password_hash+"','active'); INSERT INTO admin_users (full_name,email,password_hash,role,status) VALUES ('Synthetic Admin','session-admin@example.test','"+password_hash+"','admin','active')")
+    env = os.environ.copy(); env.update(APP_ENV='development', DB_HOST='localhost', DB_NAME=db, DB_USER=user, DB_PASS='')
+    sock=socket.socket(); sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]; sock.close()
+    base=f'http://127.0.0.1:{port}'
+    proc=subprocess.Popen(['php','-S',f'127.0.0.1:{port}'], cwd=root, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(100):
+        if proc.poll() is not None: raise RuntimeError('PHP test server failed to start')
+        try: request(client(),'/frontend/pages/Login.php'); break
+        except (OSError, urllib.error.URLError): time.sleep(.05)
+    else: raise RuntimeError('PHP test server did not become ready')
+    c1=customer_login(); c2=customer_login()
+    assert signed_in(c1) is True
+    sql("UPDATE users SET status='blocked' WHERE email='session-customer@example.test'")
+    assert signed_in(c1) is False, 'blocked customer session retained booking access'
+    assert json.loads(request(c2,'/api/profile.php?load=1')[1])['signed_in'] is False, 'blocked customer session retained profile access'
+    sql("UPDATE users SET status='active' WHERE email='session-customer@example.test'")
+    assert signed_in(c1) is False, 'reactivation restored an old session'
+    c3=customer_login(); assert signed_in(c3) is True
+    sql("UPDATE users SET status='inactive' WHERE email='session-customer@example.test'")
+    assert signed_in(c3) is False
+    sql("UPDATE users SET status='active' WHERE email='session-customer@example.test'")
+    c4=customer_login()
+    sql('RENAME TABLE users TO users_test_unavailable')
+    try:
+        assert request(c4,'/api/bookings.php?list=1')[0] == 503
+    finally: sql('RENAME TABLE users_test_unavailable TO users')
+    assert signed_in(c4) is True, 'temporary DB failure destroyed the customer session'
+    sql("DELETE FROM users WHERE email='session-customer@example.test'")
+    assert signed_in(c4) is False, 'deleted customer session remained active'
+    a1=admin_login(); a2=admin_login()
+    sql("UPDATE admin_users SET status='inactive' WHERE email='session-admin@example.test'")
+    assert request(a1,'/api/admin_bookings.php?list=1')[0] == 401, 'disabled admin session retained booking access'
+    assert request(a2,'/api/admin_settings.php?profile=1')[0] == 401, 'disabled admin session retained settings access'
+    sql("UPDATE admin_users SET status='active' WHERE email='session-admin@example.test'")
+    assert request(a1,'/api/admin_bookings.php?list=1')[0] == 401
+    a3=admin_login()
+    sql("UPDATE admin_users SET role='staff' WHERE email='session-admin@example.test'")
+    assert request(a3,'/api/admin_bookings.php?list=1')[0] == 401, 'admin session retained access after role change'
+    sql("UPDATE admin_users SET role='admin' WHERE email='session-admin@example.test'")
+    assert request(a3,'/api/admin_bookings.php?list=1')[0] == 401
+    a4=admin_login()
+    sql('RENAME TABLE admin_users TO admin_users_test_unavailable')
+    try:
+        assert request(a4,'/api/admin_bookings.php?list=1')[0] == 503, 'unverifiable admin session did not fail closed'
+    finally: sql('RENAME TABLE admin_users_test_unavailable TO admin_users')
+    assert request(a4,'/api/admin_bookings.php?list=1')[0] == 200, 'temporary DB failure destroyed the session'
+    admin_id=int(sql("SELECT id FROM admin_users WHERE email='session-admin@example.test'"))
+    legacy_php = ("session_start(); $_SESSION=['user'=>['id'=>" + str(admin_id) + ", 'is_admin'=>true, 'role'=>'admin']]; "
+                  "require 'config/session.php'; echo json_encode($_SESSION['user'] ?? null);")
+    def legacy():
+        return json.loads(subprocess.check_output(['php', '-r', legacy_php], cwd=root, env=env, text=True))
+    assert legacy()['role'] == 'admin'
+    sql("UPDATE admin_users SET role='staff' WHERE email='session-admin@example.test'")
+    assert legacy() is None, 'old legacy role remained active after role change'
+    staff_php = ("session_start(); $_SESSION=['admin'=>['id'=>" + str(admin_id) + ", 'role'=>'staff']]; "
+                 "require 'config/session.php'; echo json_encode($_SESSION['admin'] ?? null);")
+    assert json.loads(subprocess.check_output(['php', '-r', staff_php], cwd=root, env=env, text=True))['role'] == 'staff'
+    legacy_staff_php = legacy_php.replace("'role'=>'admin'", "'role'=>'staff'")
+    assert json.loads(subprocess.check_output(['php', '-r', legacy_staff_php], cwd=root, env=env, text=True))['is_admin'] is True
+    sql("UPDATE admin_users SET role='admin' WHERE email='session-admin@example.test'")
+    sql("UPDATE admin_users SET status='inactive' WHERE email='session-admin@example.test'")
+    assert legacy() is None, 'disabled legacy admin session remained active'
+    sql("UPDATE admin_users SET status='active' WHERE email='session-admin@example.test'")
+    sql("DELETE FROM admin_users WHERE email='session-admin@example.test'")
+    assert request(a4,'/api/admin_bookings.php?list=1')[0] == 401, 'deleted admin session remained active'
+    assert legacy() is None, 'deleted legacy admin session remained active'
+    print('Active login, customer/admin revocation, role change and transient database failure checks passed.')
+finally:
+    if proc is not None:
+        proc.terminate(); proc.wait(timeout=10)
+    sql('DROP DATABASE `' + db + '`', None)

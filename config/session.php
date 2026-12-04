@@ -32,25 +32,66 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Reset versions revoke existing customer sessions after a successful reset.
-// Pre-existing sessions have implicit version zero, preserving them until a reset.
-$sessionUser = $_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? null;
-if (empty($_SESSION['user']['is_admin']) && $sessionUser !== null && filter_var($sessionUser, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false) {
+// Recheck signed-in accounts on every request. A blocked, deleted or demoted
+// account must not retain access through an already-issued session.
+function session_validate_current_accounts(): void
+{
+    $sessionAdmin = $_SESSION['admin'] ?? null;
+    $sessionUser = $_SESSION['user'] ?? null;
+    $legacyRole = is_array($sessionUser) ? strtolower((string)($sessionUser['role'] ?? '')) : '';
+    $legacyAdmin = is_array($sessionUser) && (!empty($sessionUser['is_admin']) || in_array($legacyRole, ['owner', 'admin', 'staff'], true));
+    $customerId = !$legacyAdmin ? ($_SESSION['user_id'] ?? (is_array($sessionUser) ? ($sessionUser['id'] ?? null) : null) ?? $_SESSION['id'] ?? null) : null;
+
     try {
-        require_once __DIR__ . '/database.php';
-        $versionQuery = app_db()->prepare('SELECT version FROM password_reset_versions WHERE user_id=?');
-        $versionQuery->execute([(int)$sessionUser]);
-        $currentVersion = (int)($versionQuery->fetchColumn() ?: 0);
-        if ($currentVersion !== (int)($_SESSION['password_reset_version'] ?? 0)) {
-            unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['id'], $_SESSION['password_reset_version']);
+        if ($sessionAdmin !== null || $legacyAdmin || $customerId !== null) {
+            require_once __DIR__ . '/database.php';
+            $pdo = app_db();
+        }
+        if ($customerId !== null) {
+            $id = filter_var($customerId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $row = false;
+            if ($id !== false && $id !== null) {
+                $query = $pdo->prepare('SELECT u.status, COALESCE(v.version, 0) AS reset_version FROM users u LEFT JOIN password_reset_versions v ON v.user_id=u.id WHERE u.id=?');
+                $query->execute([(int)$id]);
+                $row = $query->fetch(PDO::FETCH_ASSOC);
+            }
+            if (!$row || $row['status'] !== 'active' || (int)$row['reset_version'] !== (int)($_SESSION['password_reset_version'] ?? 0)) {
+                unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['id'], $_SESSION['password_reset_version']);
+            }
+        }
+        if ($sessionAdmin !== null || $legacyAdmin) {
+            $query = $pdo->prepare('SELECT role, status FROM admin_users WHERE id=?');
+            foreach (['admin' => $sessionAdmin, 'legacy' => $legacyAdmin ? $sessionUser : null] as $kind => $principal) {
+                if ($principal === null) continue;
+                $id = is_array($principal) ? filter_var($principal['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
+                $row = false;
+                if ($id !== false && $id !== null) {
+                    $query->execute([(int)$id]);
+                    $row = $query->fetch(PDO::FETCH_ASSOC);
+                }
+                $sessionRole = is_array($principal) ? strtolower((string)($principal['role'] ?? '')) : '';
+                $valid = $row && $row['status'] === 'active' && in_array($row['role'], ['owner', 'admin', 'staff'], true)
+                    && ($sessionRole === '' ? $kind === 'legacy' : $sessionRole === $row['role']);
+                if (!$valid) {
+                    if ($kind === 'admin') {
+                        unset($_SESSION['admin'], $_SESSION['admin_logged_in']);
+                    } else {
+                        unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['id'], $_SESSION['password_reset_version']);
+                    }
+                } elseif ($kind === 'legacy') {
+                    $_SESSION['user']['role'] = $row['role'];
+                    }
+            }
         }
     } catch (Throwable $error) {
-        error_log('Customer session verification unavailable: ' . $error->getMessage());
+        error_log('Account session verification unavailable: ' . $error->getMessage());
         http_response_code(503);
         header('Cache-Control: no-store');
         exit('Session verification is temporarily unavailable. Please try again later.');
     }
 }
+
+session_validate_current_accounts();
 
 /**
  * Destroy the current session completely (logout).

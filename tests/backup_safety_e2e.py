@@ -51,7 +51,7 @@ def stop(proc):
 
 mysql('CREATE DATABASE `' + db + '`')
 try:
-    mysql("CREATE TABLE users (id INT PRIMARY KEY, full_name VARCHAR(100)); INSERT INTO users VALUES (1,'Synthetic user'); CREATE TABLE bookings (id INT PRIMARY KEY, client_name VARCHAR(100)); INSERT INTO bookings VALUES (1,'Synthetic booking');", db)
+    mysql("CREATE TABLE users (id INT PRIMARY KEY, full_name VARCHAR(100)); INSERT INTO users VALUES (1,'Synthetic user'); CREATE TABLE bookings (id INT PRIMARY KEY, client_name VARCHAR(100)); INSERT INTO bookings VALUES (1,'Synthetic booking'); CREATE TABLE admin_users (id INT PRIMARY KEY, role VARCHAR(20), status VARCHAR(20)); INSERT INTO admin_users VALUES (1,'admin','active');", db)
     with tempfile.TemporaryDirectory(prefix='ida-backup-fixture-') as tmp:
         root = Path(tmp)
         for name in ('api/admin_backup.php', 'api/backup_archive.php', 'config/admin.php', 'config/session.php', 'config/app.php', 'config/database.php', 'scripts/daily_backup.php'):
