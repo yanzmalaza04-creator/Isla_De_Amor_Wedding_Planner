@@ -1421,7 +1421,6 @@ body.dark-mode .landing-cta-section {
     object-position: center;
     transition: transform .8s cubic-bezier(.2,.75,.25,1), opacity .3s ease;
     -webkit-user-drag: none;
-    user-drag: none;
 }
 .ida-carousel-card:hover img { transform: scale(1.055); }
 .ida-carousel-card.ida-image-missing img { opacity: 0; }
