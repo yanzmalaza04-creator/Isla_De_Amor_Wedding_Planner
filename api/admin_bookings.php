@@ -375,7 +375,7 @@ try {
 
         if ($paymentStatus === 'paid') {
             $updatePayment = $pdo->prepare(
-                "UPDATE payments SET status = :status, paid_at = COALESCE(paid_at, NOW()) WHERE id = :id"
+                "UPDATE payments SET status = :status, received_amount = amount, paid_at = COALESCE(paid_at, NOW()) WHERE id = :id"
             );
         } elseif ($paymentStatus === 'refunded') {
             $updatePayment = $pdo->prepare(

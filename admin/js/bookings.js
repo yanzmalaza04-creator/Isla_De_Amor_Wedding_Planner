@@ -213,7 +213,7 @@ $(function () {
           Email: b.email || b.userEmail,
           Phone: b.phone,
           Total: money(b.total),
-          "Payment status": b.paymentStatus || "not recorded",
+          "Latest payment record status": b.paymentStatus || "not recorded",
           "Payment reference": b.paymentReference || "—",
         };
         const reservedBookingCategories = new Set([
@@ -277,11 +277,12 @@ $(function () {
         const $paymentSelect = $(
           '<select class="form-select form-select-sm payment-status-select" style="max-width:180px">',
         ).attr("id", "payment-status-" + id);
-        ["pending", "paid", "failed", "refunded"].forEach((st) =>
+        ["pending", "paid", "partially_paid", "failed", "refunded"].forEach((st) =>
           $paymentSelect.append(
             $("<option>")
               .val(st)
-              .text(st.charAt(0).toUpperCase() + st.slice(1))
+              .text(st === "partially_paid" ? "Partially paid (see Payments)" : st.charAt(0).toUpperCase() + st.slice(1))
+              .prop("disabled", st === "partially_paid")
               .prop(
                 "selected",
                 st === (b.paymentStatus || "pending").toLowerCase(),
@@ -421,6 +422,7 @@ $(function () {
     const id = $(this).data("id"),
       status = $("#payment-status-" + id).val(),
       body = new URLSearchParams();
+    if (status === "paid" && !confirm("Confirm the full amount of the latest payment record was received and verified?")) return;
     body.set("action", "payment_status");
     body.set("id", String(id));
     body.set("payment_status", status);

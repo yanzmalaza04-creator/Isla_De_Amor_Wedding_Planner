@@ -132,6 +132,7 @@ CREATE TABLE IF NOT EXISTS payments (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   booking_id BIGINT UNSIGNED NOT NULL,
   amount DECIMAL(12,2) NOT NULL,
+  received_amount DECIMAL(12,2) NULL DEFAULT NULL,
   payment_method VARCHAR(80) NULL,
   reference_code VARCHAR(120) NULL,
   status ENUM('pending','paid','partially_paid','failed','refunded','cancelled') NOT NULL DEFAULT 'pending',
@@ -345,6 +346,19 @@ SET @ida_ddl = IF(@ida_has_available = 0,
   "ALTER TABLE `services` ADD COLUMN `is_available` TINYINT(1) NOT NULL DEFAULT 1 AFTER `status`",
   'SELECT 1');
 PREPARE ida_stmt FROM @ida_ddl; EXECUTE ida_stmt; DEALLOCATE PREPARE ida_stmt;
+
+-- Add the verified portion of a payment. Existing partial payments stay NULL
+-- because their received amount was never recorded and must be reviewed.
+SET @ida_has_received_amount = (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'payments' AND COLUMN_NAME = 'received_amount'
+);
+SET @ida_ddl = IF(@ida_has_received_amount = 0,
+  'ALTER TABLE payments ADD COLUMN received_amount DECIMAL(12,2) NULL DEFAULT NULL AFTER amount',
+  'SELECT 1');
+PREPARE ida_stmt FROM @ida_ddl;
+EXECUTE ida_stmt;
+DEALLOCATE PREPARE ida_stmt;
 
 SET @ida_has_inclusions = (
   SELECT COUNT(*) FROM information_schema.COLUMNS

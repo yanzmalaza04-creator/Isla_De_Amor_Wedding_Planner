@@ -24,6 +24,7 @@ if (empty($_SESSION['csrf_token'])) {
 }
 
 require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/payment_accounting.php';
 
 function bkJson(int $status, array $payload): void
 {
@@ -239,6 +240,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $pdo = islaDatabase();
 
+        $verifiedExpression = paymentVerifiedSql('p');
+        $unknownExpression = paymentUnknownSql('p');
         $stmt = $pdo->prepare(
             "SELECT id, booking_code, client_name, client_email, client_phone,
                     package_name, wedding_date, wedding_type, event_time,
@@ -246,7 +249,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     special_requests, subtotal, total_amount, status, venue_address, extra_data,
                     customer_notes, admin_notes, created_at, updated_at,
                     (SELECT p.payment_method FROM payments p WHERE p.booking_id = bookings.id ORDER BY p.id DESC LIMIT 1) AS payment_method,
-                    (SELECT p.status FROM payments p WHERE p.booking_id = bookings.id ORDER BY p.id DESC LIMIT 1) AS payment_status
+                    (SELECT p.status FROM payments p WHERE p.booking_id = bookings.id ORDER BY p.id DESC LIMIT 1) AS payment_status,
+                    (SELECT COALESCE(SUM($verifiedExpression),0) FROM payments p WHERE p.booking_id = bookings.id) AS verified_total,
+                    (SELECT COALESCE(SUM($unknownExpression),0) FROM payments p WHERE p.booking_id = bookings.id) AS unknown_count
              FROM bookings
              WHERE user_id = :user_id
              ORDER BY created_at DESC, id DESC"
@@ -297,6 +302,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 }
             }
             unset($bookingItem);
+            $verifiedTotal = (float)$row['verified_total'];
+            $bookingTotal = (float)$row['total_amount'];
+            $unknownPayments = (int)$row['unknown_count'] > 0;
+            $bookingPaymentStatus = $unknownPayments ? 'Under review' :
+                ($bookingTotal <= 0 ? 'No payment due' :
+                ($verifiedTotal >= $bookingTotal ? 'Paid' : ($verifiedTotal > 0 ? 'Partially paid' : 'Pending verification')));
             $payload[] = [
                 'id'               => (int)$row['id'],
                 'bookingId'        => (string)$row['booking_code'],
@@ -334,6 +345,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 'status'           => (string)$row['status'],
                 'paymentMethod'    => (string)($row['payment_method'] ?? ''),
                 'paymentStatus'    => (string)($row['payment_status'] ?? 'not recorded'),
+                'bookingPaymentStatus' => $bookingPaymentStatus,
+                'verifiedPaymentTotal' => $verifiedTotal,
+                'paymentBalance' => $unknownPayments ? null : max(0, round($bookingTotal - $verifiedTotal, 2)),
                 'customerNotes'    => (string)($row['customer_notes'] ?? ''),
                 'adminNotes'       => (string)($row['admin_notes'] ?? ''),
                 'createdAt'        => (string)$row['created_at'],

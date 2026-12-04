@@ -736,7 +736,7 @@ $admin = admin_require_login();
                 </div><button class="ida-primary" id="addPayment"><i class="fa fa-plus"></i> Record manual payment</button>
             </header>
             <div class="pay-stats" id="payStats">
-                <article><small>Total revenue</small><strong id="revenue">â‚±0.00</strong></article>
+                <article><small>Verified payments</small><strong id="revenue">â‚±0.00</strong></article>
                 <article><small>Total payments</small><strong id="total">0</strong></article>
                 <article><small>Pending</small><strong id="pending">0</strong></article>
                 <article><small>Completed</small><strong id="paid">0</strong></article>
@@ -752,6 +752,7 @@ $admin = admin_require_login();
                         <option value="refunded">Refunded</option>
                         <option value="cancelled">Cancelled</option>
                     </select><input id="payFrom" type="date" class="form-control"><input id="payTo" type="date" class="form-control"><button class="ida-outline" id="payExport">Export CSV</button></div>
+                <p class="small text-muted" id="paymentReviewNotice" role="status"></p>
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead>
@@ -760,7 +761,11 @@ $admin = admin_require_login();
                                 <th>Booking</th>
                                 <th>Customer</th>
                                 <th>Package</th>
-                                <th>Amount</th>
+                                <th>Record amount</th>
+                                <th>Verified for record</th>
+                                <th>Booking total</th>
+                                <th>Verified for booking</th>
+                                <th>Balance</th>
                                 <th>Method</th>
                                 <th>Date</th>
                                 <th>Status</th>
@@ -769,7 +774,7 @@ $admin = admin_require_login();
                         </thead>
                         <tbody id="paymentsRows">
                             <tr>
-                                <td colspan="9">Loading payment recordsâ€¦</td>
+                                <td colspan="13">Loading payment recordsâ€¦</td>
                             </tr>
                         </tbody>
                     </table>
@@ -791,7 +796,7 @@ $admin = admin_require_login();
                         <option>GCash</option>
                         <option>Manual</option>
                     </select><label class="form-label" for="paymentNotes">Notes / verification details</label><textarea class="form-control" id="paymentNotes" rows="2"></textarea>
-                    <p class="small text-muted mt-2 mb-0">New records start as Pending. Mark as Paid only after independently verifying receipt of funds.</p>
+                    <p class="small text-muted mt-2 mb-0">New records start as Pending. Enter each payment once; mark it Paid only after verifying the money received.</p>
                 </div>
                 <div class="modal-footer"><button class="ida-outline" type="button" data-bs-dismiss="modal">Cancel</button><button class="ida-primary" type="submit">Save payment</button></div>
             </form>
@@ -801,7 +806,7 @@ $admin = admin_require_login();
         window.ISLA_ADMIN_CSRF = <?= json_encode(admin_csrf_token()) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/payments.js?v=20261127-theme-unified"></script>
+    <script src="../js/payments.js?v=20261204-payment-balances"></script>
 </body>
 
 </html>

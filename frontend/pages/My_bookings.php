@@ -427,7 +427,7 @@ if (empty($_SESSION['csrf_token'])) {
                 <div>
                     <p class="eyebrow">SECURE TRANSACTION HISTORY</p>
                     <h2 id="customerPaymentsTitle">My Payments</h2>
-                    <p>View your payment status and print your receipts.</p>
+                    <p>View verified payments and your remaining balance for each booking.</p>
                 </div><i class="fas fa-receipt"></i>
             </div>
             <div class="table-responsive">
@@ -436,7 +436,11 @@ if (empty($_SESSION['csrf_token'])) {
                         <tr>
                             <th>Reference</th>
                             <th>Booking</th>
-                            <th>Amount</th>
+                            <th>Record amount</th>
+                            <th>Verified for record</th>
+                            <th>Booking total</th>
+                            <th>Verified for booking</th>
+                            <th>Balance</th>
                             <th>Method</th>
                             <th>Status</th>
                             <th>Date</th>
@@ -445,7 +449,7 @@ if (empty($_SESSION['csrf_token'])) {
                     </thead>
                     <tbody id="customerPaymentRows">
                         <tr>
-                            <td colspan="7">Loading payment history…</td>
+                            <td colspan="11">Loading payment history…</td>
                         </tr>
                     </tbody>
                 </table>
@@ -543,7 +547,7 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- Load booking logic first. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_bookings.js?v=20261204-package-inclusions" defer></script>
+    <script src="../js/My_bookings.js?v=20261204-payment-balances" defer></script>
     <script src="../js/Home_page.js?v=20261202-user-theme-sound" defer></script>
 
 </body>
