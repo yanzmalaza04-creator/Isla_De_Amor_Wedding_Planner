@@ -7,6 +7,7 @@ ini_set('log_errors', '1');
 header('Content-Type: application/json; charset=utf-8');
 require_once dirname(__DIR__) . '/config/admin.php';
 require_once dirname(__DIR__) . '/config/database.php';
+require_once __DIR__ . '/backup_archive.php';
 function bk_out(int $c, array $d): void
 {
     http_response_code($c);
@@ -129,7 +130,7 @@ if ($action === 'create') {
     $zip = new ZipArchive();
     if ($zip->open($path, ZipArchive::CREATE) !== true) bk_out(500, ['success' => false, 'message' => 'Could not create backup archive.']);
     try {
-        if ($type === 'database' || $type === 'full') $zip->addFromString('database.sql', bk_sql($pdo));
+        if ($type === 'database' || $type === 'full') backupAddString($zip, 'database.sql', bk_sql($pdo));
         $fileCount = 0;
         if ($type === 'files' || $type === 'full') {
             $uploads = dirname(__DIR__) . '/uploads';
@@ -137,9 +138,9 @@ if ($action === 'create') {
                 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($uploads, FilesystemIterator::SKIP_DOTS));
                 foreach ($it as $f) {
                     if (!$f->isFile()) continue;
-                    $rel = 'uploads/' . substr($f->getPathname(), strlen($uploads) + 1);
+                    $rel = 'uploads/' . str_replace('\\', '/', substr($f->getPathname(), strlen($uploads) + 1));
                     if (bk_contains($rel, '/cache/') || bk_contains($rel, '/tmp/')) continue;
-                    $zip->addFile($f->getPathname(), $rel);
+                    backupAddFile($zip, $f->getPathname(), $rel);
                     $fileCount++;
                 }
             }
@@ -151,21 +152,20 @@ if ($action === 'create') {
             $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($projectRoot, FilesystemIterator::SKIP_DOTS));
             foreach ($it as $f) {
                 if (!$f->isFile()) continue;
-                $rel = substr($f->getPathname(), strlen($projectRoot) + 1);
+                $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($projectRoot) + 1));
                 $first = explode('/', $rel)[0];
                 if (in_array($first, $skip, true) || bk_starts_with($rel, '.env') || bk_contains($rel, '/cache/') || bk_contains($rel, '/tmp/')) continue;
-                $zip->addFile($f->getPathname(), 'project/' . $rel);
+                backupAddFile($zip, $f->getPathname(), 'project/' . $rel);
                 $projectFileCount++;
             }
         }
         $manifest = ['product' => 'Isla De Amor Wedding Planner', 'created_at' => date('c'), 'type' => $type, 'database_included' => in_array($type, ['database', 'full'], true), 'uploaded_files_count' => $fileCount, 'project_files_count' => $projectFileCount, 'created_by' => (int)$a['id']];
-        $zip->addFromString('manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-        $zip->close();
+        backupAddString($zip, 'manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        backupFinishArchive($zip, $path, ($type === 'database' || $type === 'full') ? ['database.sql', 'manifest.json'] : ['manifest.json'], $fileCount + $projectFileCount + 1 + (int)in_array($type, ['database', 'full'], true));
         bk_audit($pdo, $a, 'create', $file, 'success', $type);
         bk_out(201, ['success' => true, 'message' => 'Backup created successfully.', 'filename' => $file, 'size' => filesize($path), 'type' => $type]);
     } catch (Throwable $e) {
-        $zip->close();
-        @unlink($path);
+        backupDiscardArchive($zip, $path);
         bk_audit($pdo, $a, 'create', $file, 'failed', $e->getMessage());
         error_log('Backup create: ' . $e->getMessage());
         bk_out(500, ['success' => false, 'message' => 'Backup failed. Check PHP error log and folder permissions.']);
@@ -181,24 +181,23 @@ if ($action === 'reset_data') {
     $safeZip = new ZipArchive();
     if ($safeZip->open($safetyPath, ZipArchive::CREATE) !== true) bk_out(500, ['success' => false, 'message' => 'Could not create safety backup. Reset cancelled.']);
     try {
-        $safeZip->addFromString('database.sql', bk_sql($pdo));
+        backupAddString($safeZip, 'database.sql', bk_sql($pdo));
         $uploads = dirname(__DIR__) . '/uploads';
         $fileCount = 0;
         if (is_dir($uploads)) {
             $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($uploads, FilesystemIterator::SKIP_DOTS));
             foreach ($it as $f) {
                 if (!$f->isFile()) continue;
-                $rel = 'uploads/' . substr($f->getPathname(), strlen($uploads) + 1);
+                $rel = 'uploads/' . str_replace('\\', '/', substr($f->getPathname(), strlen($uploads) + 1));
                 if (bk_contains($rel, '/cache/') || bk_contains($rel, '/tmp/')) continue;
-                $safeZip->addFile($f->getPathname(), $rel);
+                backupAddFile($safeZip, $f->getPathname(), $rel);
                 $fileCount++;
             }
         }
-        $safeZip->addFromString('manifest.json', json_encode(['product' => 'Isla De Amor Wedding Planner', 'created_at' => date('c'), 'type' => 'pre-reset-safety', 'database_included' => true, 'uploaded_files_count' => $fileCount, 'created_by' => (int)$a['id']], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-        $safeZip->close();
+        backupAddString($safeZip, 'manifest.json', json_encode(['product' => 'Isla De Amor Wedding Planner', 'created_at' => date('c'), 'type' => 'pre-reset-safety', 'database_included' => true, 'uploaded_files_count' => $fileCount, 'created_by' => (int)$a['id']], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        backupFinishArchive($safeZip, $safetyPath, ['database.sql', 'manifest.json'], $fileCount + 2);
     } catch (Throwable $e) {
-        $safeZip->close();
-        @unlink($safetyPath);
+        backupDiscardArchive($safeZip, $safetyPath);
         error_log('[Reset Safety Backup] ' . $e->getMessage());
         bk_out(500, ['success' => false, 'message' => 'Safety backup failed. Reset cancelled.']);
     }
@@ -281,13 +280,19 @@ if ($action === 'restore') {
         bk_out(500, ['success' => false, 'message' => 'Could not create safety backup; restore cancelled.']);
     }
     try {
-        if ($scope === 'database' || $scope === 'full') $safe->addFromString('database.sql', bk_sql($pdo));
+        $safetyCount = 1; // manifest
+        $safetyRequired = ['manifest.json'];
+        if ($scope === 'database' || $scope === 'full') {
+            backupAddString($safe, 'database.sql', bk_sql($pdo));
+            $safetyCount++;
+            $safetyRequired[] = 'database.sql';
+        }
         if ($scope === 'files' || $scope === 'full') {
             $uploads = dirname(__DIR__) . '/uploads';
             if (is_dir($uploads)) {
                 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($uploads, FilesystemIterator::SKIP_DOTS));
                 foreach ($it as $f) {
-                    if ($f->isFile()) $safe->addFile($f->getPathname(), 'uploads/' . substr($f->getPathname(), strlen($uploads) + 1));
+                    if ($f->isFile()) { backupAddFile($safe, $f->getPathname(), 'uploads/' . str_replace('\\', '/', substr($f->getPathname(), strlen($uploads) + 1))); $safetyCount++; }
                 }
             }
         }
@@ -296,18 +301,18 @@ if ($action === 'restore') {
             $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($projectRoot, FilesystemIterator::SKIP_DOTS));
             foreach ($it as $f) {
                 if (!$f->isFile()) continue;
-                $rel = substr($f->getPathname(), strlen($projectRoot) + 1);
+                $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($projectRoot) + 1));
                 $first = explode('/', $rel)[0];
                 if (in_array($first, ['storage', 'uploads', '.git', 'node_modules', 'vendor'], true) || bk_starts_with($rel, '.env')) continue;
-                $safe->addFile($f->getPathname(), 'project/' . $rel);
+                backupAddFile($safe, $f->getPathname(), 'project/' . $rel);
+                $safetyCount++;
             }
         }
-        $safe->addFromString('manifest.json', json_encode(['type' => 'pre-restore-safety', 'created_at' => date('c'), 'source' => $file], JSON_PRETTY_PRINT));
-        $safe->close();
+        backupAddString($safe, 'manifest.json', json_encode(['type' => 'pre-restore-safety', 'created_at' => date('c'), 'source' => $file], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+        backupFinishArchive($safe, $safetyPath, $safetyRequired, $safetyCount);
     } catch (Throwable $e) {
-        $safe->close();
+        backupDiscardArchive($safe, $safetyPath);
         $src->close();
-        @unlink($safetyPath);
         bk_out(500, ['success' => false, 'message' => 'Safety backup failed. Restore cancelled.']);
     }
     try {
