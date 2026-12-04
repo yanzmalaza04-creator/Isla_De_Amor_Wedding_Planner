@@ -543,7 +543,7 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- Load booking logic first. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_bookings.js?v=20261202-user-theme-sound" defer></script>
+    <script src="../js/My_bookings.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/Home_page.js?v=20261202-user-theme-sound" defer></script>
 
 </body>

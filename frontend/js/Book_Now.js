@@ -683,6 +683,7 @@
                         if (event.target.matches("#selectedPackage")) {
                             selectedPackage = event.target.value || "";
                         }
+                        window.islaApplyPackageInclusions?.(event.target);
                         calculateTotal();
                     }
                 });
@@ -1022,6 +1023,8 @@
                 populateBookingOptions();
                 preselectService();
                 loadPublicServices();
+                window.islaApplyPackageInclusions?.();
+                calculateTotal();
 
                 $(window).on("storage", event => {
                     if (event.key === "selectedService") preselectService();
@@ -2191,6 +2194,7 @@
                             showSuccessModal();
                             bookingForm.reset();
                             selectedPackage = "";
+                            window.islaApplyPackageInclusions?.();
                             calculateTotal();
                             updateGuestRecommendation();
                             updateCountdown();

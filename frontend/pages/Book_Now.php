@@ -8,6 +8,7 @@ if (empty($_SESSION['csrf_token'])) {
 
 require_once dirname(__DIR__, 2) . '/api/database.php';
 require_once dirname(__DIR__, 2) . '/api/calendar_blocks_store.php';
+require_once dirname(__DIR__, 2) . '/api/package_inclusions.php';
 $bookingCsrfToken = $_SESSION['csrf_token'];
 if (empty($_SESSION['booking_submission_token'])) {
     $_SESSION['booking_submission_token'] = bin2hex(random_bytes(32));
@@ -142,6 +143,40 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $reply(409, ['success' => false, 'message' => 'That wedding date is already reserved. Please choose another available date.']);
         }
         $pdo->beginTransaction();
+        /* The package cards post packages.id (the packages table), not a
+           services row. Validate it against packages and add its price to
+           the server-side total — the browser's price is never trusted. */
+        $packageId = null;
+        $packageRow = null;
+        if ($packageServiceId !== null) {
+            $packageQuery = $pdo->prepare(
+                'SELECT id, name, price, inclusions FROM packages WHERE id = :id AND is_active = 1 LIMIT 1'
+            );
+            $packageQuery->execute(['id' => (int)$packageServiceId]);
+            $packageRow = $packageQuery->fetch();
+            if (!$packageRow) {
+                $pdo->rollBack();
+                $reply(409, ['success' => false, 'message' => 'The selected wedding package is unavailable.']);
+            }
+            $packageId = (int)$packageRow['id'];
+        } elseif (!empty($input['packageName'])) {
+            $packageQuery = $pdo->prepare(
+                'SELECT id, name, price, inclusions FROM packages WHERE name = :name AND is_active = 1 LIMIT 1'
+            );
+            $packageQuery->execute(['name' => trim((string)$input['packageName'])]);
+            $packageRow = $packageQuery->fetch();
+            if ($packageRow) {
+                $packageId = (int)$packageRow['id'];
+            }
+        }
+        // Derive included items from the active catalog, never from browser prices or claims.
+        $includedIds = [];
+        if ($packageRow !== null) {
+            $catalogQuery = $pdo->query("SELECT id, name, category FROM services WHERE status = 'published' AND is_available = 1");
+            $includedIds = packageIncludedServiceIds($packageRow['inclusions'] ?? '', $catalogQuery->fetchAll());
+            $selectedIds = array_values(array_unique(array_merge($selectedIds, $includedIds)));
+        }
+        $includedIdSet = array_fill_keys($includedIds, true);
         $servicesById = [];
         if ($selectedIds) {
             $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
@@ -186,32 +221,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
         }
 
-        /* The package cards post packages.id (the packages table), not a
-           services row. Validate it against packages and add its price to
-           the server-side total — the browser's price is never trusted. */
-        $packageId = null;
-        $packageRow = null;
-        if ($packageServiceId !== null) {
-            $packageQuery = $pdo->prepare(
-                'SELECT id, name, price, inclusions FROM packages WHERE id = :id AND is_active = 1 LIMIT 1'
-            );
-            $packageQuery->execute(['id' => (int)$packageServiceId]);
-            $packageRow = $packageQuery->fetch();
-            if (!$packageRow) {
-                $pdo->rollBack();
-                $reply(409, ['success' => false, 'message' => 'The selected wedding package is unavailable.']);
-            }
-            $packageId = (int)$packageRow['id'];
-        } elseif (!empty($input['packageName'])) {
-            $packageQuery = $pdo->prepare(
-                'SELECT id, name, price, inclusions FROM packages WHERE name = :name AND is_active = 1 LIMIT 1'
-            );
-            $packageQuery->execute(['name' => trim((string)$input['packageName'])]);
-            $packageRow = $packageQuery->fetch();
-            if ($packageRow) {
-                $packageId = (int)$packageRow['id'];
-            }
-        }
         $getName = static fn(?int $id): ?string => ($id !== null && isset($servicesById[$id]))
             ? $servicesById[$id]['name']
             : null;
@@ -220,7 +229,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $suitName = $getName($suitId) ?? (trim((string)($input['suit'] ?? '')) ?: null);
         $total = 0.0;
         foreach ($servicesById as $row) {
-            $total += (float)$row['price'];
+            if (!isset($includedIdSet[(int)$row['id']])) $total += (float)$row['price'];
         }
         if ($packageRow !== null) {
             $total += (float)$packageRow['price'];
@@ -251,7 +260,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 'id' => (int)$serviceId,
                 'name' => (string)$service['name'],
                 'category' => (string)$service['category'],
-                'price' => (float)$service['price'],
+                'price' => isset($includedIdSet[(int)$serviceId]) ? 0.0 : (float)$service['price'],
+                'packageIncluded' => isset($includedIdSet[(int)$serviceId]),
                 'freebies' => $decodeFreebies($service['freebies'] ?? ''),
             ];
         }
@@ -351,7 +361,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
              VALUES (:booking_id, :service_id, :item_name, :category, :unit_price, 1, :line_total)'
         );
         foreach ($servicesById as $serviceId => $service) {
-            $price = number_format((float)$service['price'], 2, '.', '');
+            $price = number_format(isset($includedIdSet[(int)$serviceId]) ? 0.0 : (float)$service['price'], 2, '.', '');
             $insertItem->execute([
                 'booking_id' => $bookingId,
                 'service_id' => $serviceId,
@@ -495,6 +505,10 @@ try {
          ORDER BY sort_order, price, id"
     );
     $bookingPackages = $packageStatement->fetchAll();
+    foreach ($bookingPackages as &$bookingPackage) {
+        $bookingPackage['included_service_ids'] = packageIncludedServiceIds($bookingPackage['inclusions'] ?? '', $bookingServiceCatalog);
+    }
+    unset($bookingPackage);
 } catch (Throwable $error) {
     error_log('Isla De Amor booking service catalog error: ' . $error->getMessage());
     $bookingCatalogError = true;
@@ -1992,8 +2006,8 @@ function bookingPackageFeatures(mixed $value): array
     </script>
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Book_Now.js?v=20261202-live-categories" defer></script>
-    <script src="../js/package-inclusions.js?v=20261203" defer></script>
+    <script src="../js/Book_Now.js?v=20261204-package-inclusions" defer></script>
+    <script src="../js/package-inclusions.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/booking-date-availability.js?v=20261209" defer></script>
 </body>
 

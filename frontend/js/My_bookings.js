@@ -1442,7 +1442,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const rows = [
                 {label:'Category', value:category},
                 {label:'Description', value:item.description || ''},
-                {label:'Price', value:price !== undefined && price !== null ? formatTotal(price) : ''},
+                {label:'Price', value:item.packageIncluded ? 'Included in package' : (price !== undefined && price !== null ? formatTotal(price) : '')},
                 {label:'Quantity', value:item.quantity && Number(item.quantity) > 1 ? item.quantity : ''}
             ];
             return `<section class="booking-detail-section"><h3>${esc(category)}</h3><div class="booking-detail-row"><strong>${esc(name)}</strong><span>Selected Service</span></div>${rows.map(row => row.value ? `<div class="booking-detail-row"><strong>${esc(row.label)}:</strong><span>${esc(row.value)}</span></div>` : '').join('')}${renderFreebies(item.freebies, 'Service Freebies')}</section>`;
