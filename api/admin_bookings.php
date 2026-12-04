@@ -20,6 +20,7 @@ if (empty($_SESSION['csrf_token'])) {
 }
 
 require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/booking_availability.php';
 
 function abJson(int $status, array $payload): void
 {
@@ -54,6 +55,7 @@ if ($admin === null) {
 }
 
 $allowedStatuses = ['pending', 'confirmed', 'rejected', 'cancelled', 'completed'];
+$dateLock = null;
 
 try {
     $pdo = islaDatabase();
@@ -234,6 +236,11 @@ try {
         $bookingCode = 'IDA-' . strtoupper(bin2hex(random_bytes(5)));
 
         try {
+            if ($weddingDate !== null) {
+                ensureCalendarBlocksTable($pdo);
+                $dateLock = bookingAcquireDateLock($pdo, $weddingDate);
+                bookingAssertDateAvailable($pdo, $weddingDate);
+            }
             $pdo->beginTransaction();
             $insert = $pdo->prepare(
                 "INSERT INTO bookings
@@ -287,6 +294,8 @@ try {
             }
 
             $pdo->commit();
+            bookingReleaseDateLock($pdo, $dateLock);
+            $dateLock = null;
         } catch (Throwable $txError) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -312,14 +321,39 @@ try {
             abJson(422, ['success' => false, 'message' => 'That booking status is not valid.']);
         }
 
-        $bookingStmt = $pdo->prepare('SELECT id,user_id,booking_code,status,client_name FROM bookings WHERE id=? LIMIT 1');
+        $bookingStmt = $pdo->prepare('SELECT wedding_date FROM bookings WHERE id=? LIMIT 1');
         $bookingStmt->execute([(int)$bookingId]);
-        $bookingRow = $bookingStmt->fetch(PDO::FETCH_ASSOC);
-        if (!$bookingRow) abJson(404, ['success' => false, 'message' => 'That booking no longer exists.']);
-        $oldStatus = (string)$bookingRow['status'];
-        if ($oldStatus === $status) abJson(200, ['success' => true, 'message' => 'Booking already has this status.', 'data' => ['id' => (int)$bookingId, 'status' => ucfirst($status)]]);
+        $bookingDate = $bookingStmt->fetchColumn();
+        if ($bookingDate === false) abJson(404, ['success' => false, 'message' => 'That booking no longer exists.']);
+        if ($bookingDate !== null) {
+            ensureCalendarBlocksTable($pdo);
+            $dateLock = bookingAcquireDateLock($pdo, (string)$bookingDate);
+        }
         $pdo->beginTransaction();
         try {
+            $bookingStmt = $pdo->prepare('SELECT id,user_id,booking_code,status,client_name,wedding_date FROM bookings WHERE id=? LIMIT 1 FOR UPDATE');
+            $bookingStmt->execute([(int)$bookingId]);
+            $bookingRow = $bookingStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$bookingRow) {
+                $pdo->rollBack();
+                bookingReleaseDateLock($pdo, $dateLock);
+                $dateLock = null;
+                abJson(404, ['success' => false, 'message' => 'That booking no longer exists.']);
+            }
+            if ($bookingRow['wedding_date'] !== $bookingDate) {
+                throw new DomainException('The booking date changed. Refresh and try again.');
+            }
+            $oldStatus = (string)$bookingRow['status'];
+            if ($oldStatus === $status) {
+                $pdo->commit();
+                bookingReleaseDateLock($pdo, $dateLock);
+                $dateLock = null;
+                abJson(200, ['success' => true, 'message' => 'Booking already has this status.', 'data' => ['id' => (int)$bookingId, 'status' => ucfirst($status)]]);
+            }
+            if ($bookingDate !== null && in_array($oldStatus, ['cancelled', 'rejected'], true)
+                && !in_array($status, ['cancelled', 'rejected'], true)) {
+                bookingAssertDateAvailable($pdo, (string)$bookingDate, (int)$bookingId);
+            }
             $stmt = $pdo->prepare('UPDATE bookings SET status=? WHERE id=?');
             $stmt->execute([$status, (int)$bookingId]);
             $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'admin',?,?,?,'status_changed',?)")
@@ -344,8 +378,10 @@ try {
                 ]);
             }
             $pdo->commit();
+            bookingReleaseDateLock($pdo, $dateLock);
+            $dateLock = null;
         } catch (Throwable $txError) {
-            $pdo->rollBack();
+            if ($pdo->inTransaction()) $pdo->rollBack();
             throw $txError;
         }
 
@@ -431,6 +467,9 @@ try {
 
     abJson(400, ['success' => false, 'message' => 'Unknown action.']);
 } catch (Throwable $error) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
+    if (isset($pdo) && $pdo instanceof PDO) bookingReleaseDateLock($pdo, $dateLock);
+    if ($error instanceof DomainException) abJson(409, ['success' => false, 'message' => $error->getMessage()]);
     error_log('Isla De Amor admin bookings error: ' . $error->getMessage());
     abJson(503, [
         'success' => false,

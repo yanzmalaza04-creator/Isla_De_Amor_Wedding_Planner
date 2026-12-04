@@ -25,6 +25,7 @@ if (empty($_SESSION['csrf_token'])) {
 
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/payment_accounting.php';
+require_once __DIR__ . '/booking_availability.php';
 
 function bkJson(int $status, array $payload): void
 {
@@ -78,8 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
     if ($clientName === '' || $clientEmail === '' || !filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
         bkJson(422, ['success' => false, 'message' => 'Please enter a valid name and email.']);
     }
-    if ($weddingDate === '') {
-        bkJson(422, ['success' => false, 'message' => 'Please select a wedding date.']);
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $weddingDate);
+    if (!$date || $date->format('Y-m-d') !== $weddingDate || $weddingDate < date('Y-m-d')) {
+        bkJson(422, ['success' => false, 'message' => 'Choose a valid future wedding date.']);
     }
     if ($guestCount === false || $guestCount === null) {
         bkJson(422, ['success' => false, 'message' => 'Please enter a valid guest count.']);
@@ -129,7 +131,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
     }
     $totalAmount = $subtotal;
 
+    $dateLock = null;
     try {
+        ensureCalendarBlocksTable($pdo);
+        $dateLock = bookingAcquireDateLock($pdo, $weddingDate);
+        bookingAssertDateAvailable($pdo, $weddingDate);
         $pdo->beginTransaction();
 
         $insertBooking = $pdo->prepare(
@@ -202,6 +208,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
         $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'customer',?,'','pending','created','Customer submitted booking')")
             ->execute([$bookingId,$bookingCode,(int)$user['id'],(int)$user['id']]);
         $pdo->commit();
+        bookingReleaseDateLock($pdo, $dateLock);
+        $dateLock = null;
 
         bkJson(200, [ 
             'success'    => true,
@@ -218,6 +226,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
         if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
             $pdo->rollBack();
         }
+        bookingReleaseDateLock($pdo, $dateLock);
+        if ($error instanceof DomainException) bkJson(409, ['success' => false, 'message' => $error->getMessage()]);
         error_log('Isla De Amor booking create error: ' . $error->getMessage());
         bkJson(503, [
             'success' => false,
