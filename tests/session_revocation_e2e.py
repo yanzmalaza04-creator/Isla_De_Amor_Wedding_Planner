@@ -64,7 +64,40 @@ try:
     else: raise RuntimeError('PHP test server did not become ready')
     c1=customer_login(); c2=customer_login()
     assert signed_in(c1) is True
+    admin=admin_login()
+    _, admin_data=request(admin,'/api/admin_bookings.php?list=1')
+    admin_csrf=json.loads(admin_data)['csrf_token']
+    customer_id=sql("SELECT id FROM users WHERE email='session-customer@example.test'")
+    change=urllib.parse.urlencode({'action':'update_status','id':customer_id,'status':'vip','csrf_token':admin_csrf}).encode()
+    code,body=request(admin,'/api/admin_customers.php',change)
+    assert code==200 and json.loads(body)['success'], (code,body)
+    assert signed_in(c1) is True and signed_in(c2) is True, 'VIP transition revoked existing sessions'
+    vip=customer_login()
+    assert signed_in(vip) is True, 'VIP could not log in'
+    assert request(vip,'/frontend/pages/Home_page.php')[0] == 200
+    code, redirected=request(vip,'/frontend/pages/Login.php')
+    assert code == 200 and 'Login &amp; Signup' not in redirected, 'VIP session was not redirected to home'
+    code, profile=request(vip,'/frontend/pages/My_profile.php')
+    assert code == 200 and 'Synthetic Customer' in profile, 'VIP profile did not use configured test database'
+    code, form=request(vip,'/frontend/pages/Book_Now.php')
+    assert code == 200 and 'session-customer@example.test' in form
+    csrf=re.search(r'name="csrf-token"\s+content="([^"]+)',form).group(1)
+    token=re.search(r'name="booking-submission-token"\s+content="([^"]+)',form).group(1)
+    package=sql('SELECT id FROM packages WHERE is_active=1 ORDER BY id LIMIT 1')
+    booking=json.dumps({'clientName':'Synthetic Customer','email':'session-customer@example.test','phone':'123456789','guests':20,'paymentMethod':'Cash / On-site','bookingSubmissionToken':token,'weddingDate':'2099-12-05','packageServiceId':int(package)}).encode()
+    code,body=request(vip,'/frontend/pages/Book_Now.php',booking,{'Content-Type':'application/json','X-CSRF-Token':csrf})
+    assert code == 201 and json.loads(body)['success'], (code,body)
+    assert sql("SELECT COUNT(*) FROM bookings WHERE client_email='session-customer@example.test'") == '1'
     sql("UPDATE users SET status='blocked' WHERE email='session-customer@example.test'")
+    assert signed_in(vip) is False, 'blocked VIP retained session access'
+    code,_=request(vip,'/frontend/pages/Book_Now.php',booking,{'Content-Type':'application/json','X-CSRF-Token':csrf})
+    assert code == 401, 'blocked VIP submitted a booking'
+    blocked=client(); _,page=request(blocked,'/frontend/pages/Login.php')
+    blocked_csrf=re.search(r'name="csrf-token"\s+content="([^"]+)',page).group(1)
+    credentials=json.dumps({'action':'login','email':'session-customer@example.test','password':'SyntheticPassword123'}).encode()
+    code,_=request(blocked,'/api/auth.php',credentials,{'Content-Type':'application/json','X-CSRF-Token':blocked_csrf})
+    assert code == 403, 'blocked VIP could log in'
+
     assert signed_in(c1) is False, 'blocked customer session retained booking access'
     assert json.loads(request(c2,'/api/profile.php?load=1')[1])['signed_in'] is False, 'blocked customer session retained profile access'
     sql("UPDATE users SET status='active' WHERE email='session-customer@example.test'")
@@ -118,7 +151,7 @@ try:
     sql("DELETE FROM admin_users WHERE email='session-admin@example.test'")
     assert request(a4,'/api/admin_bookings.php?list=1')[0] == 401, 'deleted admin session remained active'
     assert legacy() is None, 'deleted legacy admin session remained active'
-    print('Active login, customer/admin revocation, role change and transient database failure checks passed.')
+    print('VIP login, session, profile and booking; active/blocked/inactive and admin session checks passed.')
 finally:
     if proc is not None:
         proc.terminate(); proc.wait(timeout=10)

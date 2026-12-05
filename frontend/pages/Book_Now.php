@@ -47,7 +47,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     try {
         $pdo = islaDatabase();
         ensureCalendarBlocksTable($pdo);
-        $userQuery = $pdo->prepare("SELECT id, email FROM users WHERE id = :id AND status = 'active' LIMIT 1");
+        $userQuery = $pdo->prepare("SELECT id, email FROM users WHERE id = :id AND status IN ('active', 'vip') LIMIT 1");
         $userQuery->execute(['id' => $userId]);
         $user = $userQuery->fetch();
         if (!$user) {
@@ -519,7 +519,7 @@ if (!empty($_SESSION['user']) && is_array($_SESSION['user'])) {
     $currentUser = $_SESSION['user'];
 } elseif (!empty($_SESSION['user_id'])) {
     try {
-        $userStmt = islaDatabase()->prepare("SELECT id, full_name, email, phone FROM users WHERE id = :id AND status = 'active' LIMIT 1");
+        $userStmt = islaDatabase()->prepare("SELECT id, full_name, email, phone FROM users WHERE id = :id AND status IN ('active', 'vip') LIMIT 1");
         $userStmt->execute(['id' => (int)$_SESSION['user_id']]);
         $uRow = $userStmt->fetch();
         if ($uRow) {

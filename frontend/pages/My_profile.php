@@ -8,20 +8,11 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-/* ---------- DATABASE CONNECTION (pareho ng Home_page.php) ---------- */
+/* ---------- SHARED DATABASE CONNECTION ---------- */
+require_once dirname(__DIR__, 2) . '/config/database.php';
 try {
-    $pdo = new PDO(
-        'mysql:host=localhost;dbname=isla_de_amor;charset=utf8mb4',
-        'root',
-        '',
-        [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-            PDO::ATTR_STRINGIFY_FETCHES  => false,
-        ]
-    );
-} catch (PDOException $e) {
+    $pdo = app_db();
+} catch (Throwable $e) {
     error_log('Isla De Amor profile error: ' . $e->getMessage());
     http_response_code(500);
     exit('Database connection failed.');
@@ -48,7 +39,7 @@ function islaCurrentUser(PDO $pdo): ?array
     $stmt->execute([(int) $userId]);
     $user = $stmt->fetch();
 
-    if (!$user || $user['status'] !== 'active') {
+    if (!$user || !customer_can_access($user['status'])) {
         unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['id']);
         return null;
     }

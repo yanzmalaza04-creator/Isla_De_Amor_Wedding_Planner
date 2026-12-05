@@ -32,6 +32,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+/** VIP is a customer classification with the same access as an active account. */
+function customer_can_access(mixed $status): bool
+{
+    return in_array($status, ['active', 'vip'], true);
+}
+
 // Recheck signed-in accounts on every request. A blocked, deleted or demoted
 // account must not retain access through an already-issued session.
 function session_validate_current_accounts(): void
@@ -55,7 +61,7 @@ function session_validate_current_accounts(): void
                 $query->execute([(int)$id]);
                 $row = $query->fetch(PDO::FETCH_ASSOC);
             }
-            if (!$row || $row['status'] !== 'active' || (int)$row['reset_version'] !== (int)($_SESSION['password_reset_version'] ?? 0)) {
+            if (!$row || !customer_can_access($row['status']) || (int)$row['reset_version'] !== (int)($_SESSION['password_reset_version'] ?? 0)) {
                 unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['id'], $_SESSION['password_reset_version']);
             }
         }
@@ -80,7 +86,7 @@ function session_validate_current_accounts(): void
                     }
                 } elseif ($kind === 'legacy') {
                     $_SESSION['user']['role'] = $row['role'];
-                    }
+                }
             }
         }
     } catch (Throwable $error) {

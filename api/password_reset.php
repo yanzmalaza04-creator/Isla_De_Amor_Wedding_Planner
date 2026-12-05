@@ -43,7 +43,7 @@ try {
         }
         $pdo->commit();
         if ($allowed) {
-            $userStmt = $pdo->prepare("SELECT id, email, password_hash FROM users WHERE email=? AND status='active' LIMIT 1");
+            $userStmt = $pdo->prepare("SELECT id, email, password_hash FROM users WHERE email=? AND status IN ('active','vip') LIMIT 1");
             $userStmt->execute([$email]); $user = $userStmt->fetch();
             if ($user) {
                 $token = bin2hex(random_bytes(32));
@@ -68,7 +68,7 @@ try {
         if (!preg_match('/\A[a-f0-9]{64}\z/', $token)) resetReply(422, ['success'=>false, 'message'=>'This reset link is invalid or expired.']);
         if (strlen($password) < 8 || strlen($password) > 72) resetReply(422, ['success'=>false, 'message'=>'Use a password between 8 and 72 characters.']);
         $pdo->beginTransaction();
-        $find = $pdo->prepare("SELECT t.user_id, t.account_fingerprint, u.password_hash, u.email FROM password_reset_tokens t INNER JOIN users u ON u.id=t.user_id WHERE t.token_hash=? AND t.expires_at>UTC_TIMESTAMP() AND u.status='active' LIMIT 1 FOR UPDATE");
+        $find = $pdo->prepare("SELECT t.user_id, t.account_fingerprint, u.password_hash, u.email FROM password_reset_tokens t INNER JOIN users u ON u.id=t.user_id WHERE t.token_hash=? AND t.expires_at>UTC_TIMESTAMP() AND u.status IN ('active','vip') LIMIT 1 FOR UPDATE");
         $find->execute([hash('sha256', $token)]); $resetUser = $find->fetch();
         if (!$resetUser || !hash_equals((string)$resetUser['account_fingerprint'], hash('sha256', (string)$resetUser['password_hash'] . "\n" . strtolower((string)$resetUser['email'])))) {
             $pdo->rollBack(); resetReply(422, ['success'=>false, 'message'=>'This reset link is invalid or expired.']);

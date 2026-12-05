@@ -248,7 +248,7 @@ try {
             ]);
         }
 
-        if ($user['status'] !== 'active') {
+        if (!customer_can_access($user['status'])) {
             authResponse(403, [
                 'success' => false,
                 'ok' => false,

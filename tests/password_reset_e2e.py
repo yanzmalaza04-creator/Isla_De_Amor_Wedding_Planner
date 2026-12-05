@@ -82,6 +82,28 @@ sql("UPDATE users SET email='reset-test@example.test' WHERE id="+uid)
 clear_limits(); before=int(sql("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id="+uid))
 for _ in range(4): assert request(anonymous,t,'reset-test@example.test')[0]==200
 after=int(sql("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id="+uid)); assert after-before==3,(before,after)
-print('Passed: generic responses, CSRF, email, hashed token, expiry, single use, password changes, session revocation, isolation, and request limits.')
+# VIP accounts receive reset links and lose old sessions after a password reset.
+sql("DELETE FROM users WHERE email='reset-vip@example.test'; INSERT INTO users(full_name,email,password_hash,status) VALUES ('Synthetic VIP','reset-vip@example.test','"+oldhash+"','vip');")
+vip=session(); assert login(vip,'reset-vip@example.test','OldSynthetic123')[0]==200
+clear_limits()
+if mailbox.exists(): mailbox.unlink()
+code,vip_reply=request(anonymous,t,'reset-vip@example.test')
+assert code==200 and vip_reply==unknown and mailbox.exists()
+assert 'reset-vip@example.test' in str(email.message_from_bytes(mailbox.read_bytes()).get('To',''))
+vip_token=received_token()
+assert reset(anonymous,t,vip_token,'VIPNewSynthetic123')[0]==200
+assert not getjson(vip,'/api/bookings.php?list=1')['signed_in']
+assert login(session(),'reset-vip@example.test','VIPNewSynthetic123')[0]==200
+# A token issued while VIP must stop working if the account is blocked.
+clear_limits(); request(anonymous,t,'reset-vip@example.test'); blocked_token=received_token()
+sql("UPDATE users SET status='blocked' WHERE email='reset-vip@example.test'")
+assert reset(anonymous,t,blocked_token,'AnotherSynthetic123')[0]==422
+clear_limits()
+if mailbox.exists(): mailbox.unlink()
+assert request(anonymous,t,'reset-vip@example.test')[1]==unknown and not mailbox.exists()
+sql("UPDATE users SET status='inactive' WHERE email='reset-vip@example.test'")
+clear_limits()
+assert request(anonymous,t,'reset-vip@example.test')[1]==unknown and not mailbox.exists()
+print('Passed: generic responses, CSRF, email, token lifecycle, VIP resets, blocked accounts, session revocation, isolation, and request limits.')
 
-sql("DELETE FROM users WHERE email IN ('reset-test@example.test','reset-other@example.test'); DELETE FROM password_reset_limits;")
+sql("DELETE FROM users WHERE email IN ('reset-test@example.test','reset-other@example.test','reset-vip@example.test'); DELETE FROM password_reset_limits;")

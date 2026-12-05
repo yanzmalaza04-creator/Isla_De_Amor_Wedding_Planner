@@ -67,7 +67,7 @@ try {
 
 if (
     !$sessionUser ||
-    $sessionUser['status'] !== 'active'
+    !customer_can_access($sessionUser['status'])
 ) {
     unset(
         $_SESSION['user'],

@@ -71,7 +71,7 @@ function islaCurrentUser(PDO $pdo): ?array
 
     if (
         !$user ||
-        strtolower((string) $user['status']) !== 'active'
+        !customer_can_access(strtolower((string) $user['status']))
     ) {
         unset($_SESSION['user'], $_SESSION['user_id']);
         return null;
