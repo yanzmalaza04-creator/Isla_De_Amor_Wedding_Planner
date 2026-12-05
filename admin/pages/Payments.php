@@ -753,6 +753,7 @@ $admin = admin_require_login();
                         <option value="cancelled">Cancelled</option>
                     </select><input id="payFrom" type="date" class="form-control"><input id="payTo" type="date" class="form-control"><button class="ida-outline" id="payExport">Export CSV</button></div>
                 <p class="small text-muted" id="paymentReviewNotice" role="status"></p>
+                <p class="small text-muted">Refunds are handled outside this system. A refunded status removes the entire payment record from verified totals. Partial refund amounts are not tracked here; record them separately and do not mark a payment refunded unless the full amount received was returned. Displayed totals and balances do not account for partial refunds.</p>
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead>

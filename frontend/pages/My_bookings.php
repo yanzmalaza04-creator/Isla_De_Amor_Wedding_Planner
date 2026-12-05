@@ -411,7 +411,7 @@ if (empty($_SESSION['csrf_token'])) {
                     you with booking updates, package inquiries,
                     and special wedding requests.
                 </p>
-                <p><a href="Booking_Information.php">Booking, cancellation and privacy information</a></p>
+                <p><a href="Booking_Information.php">Booking, cancellation, refund and privacy information</a></p>
 
             </div>
 
@@ -514,7 +514,7 @@ if (empty($_SESSION['csrf_token'])) {
                 Are you sure you want to cancel this wedding
                 reservation? Please review your booking details
                 before proceeding. Cancellation does not automatically return
-                any payment; please contact our team about refunds.
+                any payment. Refunds are handled manually and may be reduced by previously agreed non-refundable booking costs. Please review the refund information in My Bookings and contact our team to request a refund.
             </p>
 
             <div class="cancel-actions">
@@ -549,7 +549,7 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- Load booking logic first. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_bookings.js?v=20261205-site-dialogs" defer></script>
+    <script src="../js/My_bookings.js?v=20261205-refund-policy" defer></script>
     <script src="../js/Home_page.js?v=20261205-site-dialogs" defer></script>
 
 </body>

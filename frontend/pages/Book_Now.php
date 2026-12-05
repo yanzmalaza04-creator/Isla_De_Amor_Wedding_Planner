@@ -1698,8 +1698,8 @@ function bookingPackageFeatures(mixed $value): array
 
                 <p class="booking-disclaimer">
                     Before booking, please review our
-                    <a href="Booking_Information.php" target="_blank" rel="noopener">booking, cancellation and privacy information</a> (opens in a new tab).
-                    Any refund is handled separately from cancellation.
+                    <a href="Booking_Information.php" target="_blank" rel="noopener">booking, cancellation, refund and privacy information</a> (opens in a new tab).
+                    Refunds are handled manually and may be reduced by previously agreed non-refundable booking costs.
                 </p>
 
 

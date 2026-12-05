@@ -58,7 +58,12 @@ $siteName = htmlspecialchars(app_site_name(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-
     <section aria-labelledby="payments-title">
         <h2 id="payments-title">Payments and refunds</h2>
         <p>Choosing a payment method on this website does not make an online payment. The team records and verifies payments separately.</p>
-        <p>Cancelling a booking does not automatically return any payment. If you have paid, <a href="Contact_Us.php">contact our team</a> about the refund amount and timing. Please discuss these details before booking.</p>
+        <p>Cancelling a booking does not automatically return any payment. To request a refund, <a href="Contact_Us.php">contact our team</a> and provide your booking reference and payment details. The team will verify your payment and process any refund manually.</p>
+        <ul>
+            <li>If you cancel, the refund is the verified amount paid, less any actual non-refundable costs for your booking that were explained and agreed in advance. Deductions from the refund cannot exceed the amount paid. The team will provide a breakdown of any deductions.</li>
+            <li>If our team rejects or cancels your booking, the verified amount paid will be refunded in full.</li>
+            <li>We aim to respond to a refund request within 5 working days and complete an agreed refund within 14 working days after verification and agreement on the refund amount. Working days exclude weekends and public holidays.</li>
+        </ul>
     </section>
     <section aria-labelledby="privacy-title">
         <h2 id="privacy-title">Your information</h2>
