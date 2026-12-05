@@ -23,6 +23,7 @@ header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/login_limits.php';
 
 /**
  * ---------------------------------------------------------
@@ -204,6 +205,11 @@ try {
             ]);
         }
 
+        $loginIp = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        if (!loginAttemptAllowed($pdo, 'customer', $email, $loginIp)) {
+            authResponse(429, ['success' => false, 'ok' => false, 'message' => 'Too many login attempts. Please wait up to 15 minutes and try again.']);
+        }
+
         // Customer login is intentionally restricted to the users table.
         // Administrator sign-in is handled by ADMIN/pages/Admin_Login.php.
 
@@ -272,6 +278,7 @@ try {
             }
         }
 
+        loginAttemptSucceeded($pdo, 'customer', $email, $loginIp);
         session_regenerate_id(true);
 
         unset($_SESSION['admin']);
@@ -453,6 +460,9 @@ try {
         'message' => 'Invalid or unsupported authentication action.',
     ]);
 
+} catch (LoginLimitSetupException $error) {
+    error_log('Login security setup is incomplete.');
+    authResponse(503, ['success' => false, 'ok' => false, 'message' => 'Login is temporarily unavailable. Please contact the administrator.']);
 } catch (Throwable $error) {
 
     error_log(

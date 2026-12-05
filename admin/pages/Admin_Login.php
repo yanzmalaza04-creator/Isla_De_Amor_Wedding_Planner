@@ -14,6 +14,7 @@
 // ------------------------------------------------------------
 require_once dirname(__DIR__, 2) . '/config/session.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
+require_once dirname(__DIR__, 2) . '/api/login_limits.php';
 
 // ------------------------------------------------------------
 // REDIRECT IF ALREADY LOGGED IN
@@ -87,95 +88,108 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo = app_db();
 
-            // ------------------------------------------------
-            // FIND ADMIN ACCOUNT
-            // ------------------------------------------------
-
-            $stmt = $pdo->prepare("
-                SELECT
-                    id,
-                    full_name,
-                    email,
-                    password_hash,
-                    role,
-                    status
-                FROM admin_users
-                WHERE email = :email
-                LIMIT 1
-            ");
-
-            $stmt->execute([
-                ':email' => strtolower($emailValue)
-            ]);
-
-            $admin = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            // ------------------------------------------------
-            // VERIFY ACCOUNT AND PASSWORD
-            // ------------------------------------------------
-
-            if (
-                !$admin ||
-                $admin['status'] !== 'active' ||
-                !password_verify($password, $admin['password_hash'])
-            ) {
-
-                $error = 'Invalid email address or password. Please try again.';
-            } elseif (!in_array(
-                $admin['role'],
-                ['owner', 'admin'],
-                true
-            )) {
-
-                $error = 'Your account does not have administrator access.';
+            $loginEmail = strtolower($emailValue);
+            $loginIp = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            if (!loginAttemptAllowed($pdo, 'admin', $loginEmail, $loginIp)) {
+                http_response_code(429);
+                $error = 'Too many login attempts. Please wait up to 15 minutes and try again.';
             } else {
 
                 // ------------------------------------------------
-                // REGENERATE SESSION ID
+                // FIND ADMIN ACCOUNT
                 // ------------------------------------------------
 
-                session_regenerate_id(true);
-
-                // ------------------------------------------------
-                // STORE ADMIN SESSION
-                // ------------------------------------------------
-
-                $_SESSION['admin'] = [
-                    'id' => (int) $admin['id'],
-                    'full_name' => $admin['full_name'],
-                    'email' => $admin['email'],
-                    'role' => $admin['role']
-                ];
-
-                $_SESSION['admin_logged_in'] = true;
-
-                // ------------------------------------------------
-                // UPDATE LAST LOGIN
-                // ------------------------------------------------
-
-                $update = $pdo->prepare("
-                    UPDATE admin_users
-                    SET last_login_at = NOW()
-                    WHERE id = :id
+                $stmt = $pdo->prepare("
+                    SELECT
+                        id,
+                        full_name,
+                        email,
+                        password_hash,
+                        role,
+                        status
+                    FROM admin_users
+                    WHERE email = :email
+                    LIMIT 1
                 ");
 
-                $update->execute([
-                    ':id' => $admin['id']
+                $stmt->execute([
+                    ':email' => strtolower($emailValue)
                 ]);
 
-                // ------------------------------------------------
-                // CLEAR CSRF TOKEN
-                // ------------------------------------------------
-
-                unset($_SESSION['admin_login_csrf']);
+                $admin = $stmt->fetch(PDO::FETCH_ASSOC);
 
                 // ------------------------------------------------
-                // REDIRECT TO ADMIN DASHBOARD
+                // VERIFY ACCOUNT AND PASSWORD
                 // ------------------------------------------------
 
-                header('Location: Home_admin.php');
-                exit;
+                if (
+                    !$admin ||
+                    $admin['status'] !== 'active' ||
+                    !password_verify($password, $admin['password_hash'])
+                ) {
+
+                    $error = 'Invalid email address or password. Please try again.';
+                } elseif (!in_array(
+                    $admin['role'],
+                    ['owner', 'admin'],
+                    true
+                )) {
+
+                    $error = 'Your account does not have administrator access.';
+                } else {
+
+                    loginAttemptSucceeded($pdo, 'admin', $loginEmail, $loginIp);
+                    // ------------------------------------------------
+                    // REGENERATE SESSION ID
+                    // ------------------------------------------------
+
+                    session_regenerate_id(true);
+
+                    // ------------------------------------------------
+                    // STORE ADMIN SESSION
+                    // ------------------------------------------------
+
+                    $_SESSION['admin'] = [
+                        'id' => (int) $admin['id'],
+                        'full_name' => $admin['full_name'],
+                        'email' => $admin['email'],
+                        'role' => $admin['role']
+                    ];
+
+                    $_SESSION['admin_logged_in'] = true;
+
+                    // ------------------------------------------------
+                    // UPDATE LAST LOGIN
+                    // ------------------------------------------------
+
+                    $update = $pdo->prepare("
+                        UPDATE admin_users
+                        SET last_login_at = NOW()
+                        WHERE id = :id
+                    ");
+
+                    $update->execute([
+                        ':id' => $admin['id']
+                    ]);
+
+                    // ------------------------------------------------
+                    // CLEAR CSRF TOKEN
+                    // ------------------------------------------------
+
+                    unset($_SESSION['admin_login_csrf']);
+
+                    // ------------------------------------------------
+                    // REDIRECT TO ADMIN DASHBOARD
+                    // ------------------------------------------------
+
+                    header('Location: Home_admin.php');
+                    exit;
+                }
             }
+        } catch (LoginLimitSetupException $e) {
+            http_response_code(503);
+            error_log('[ISLA ADMIN LOGIN] Login security setup is incomplete.');
+            $error = 'Login is temporarily unavailable. Please contact the administrator.';
         } catch (PDOException $e) {
 
             error_log('[ISLA ADMIN LOGIN] ' . $e->getMessage());
