@@ -22,6 +22,7 @@ if (empty($_SESSION['csrf_token'])) {
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/booking_availability.php';
 require_once __DIR__ . '/booking_email.php';
+require_once __DIR__ . '/payment_accounting.php';
 
 function abJson(int $status, array $payload): void
 {
@@ -406,7 +407,9 @@ try {
     }
 
     if ($action === 'payment_status') {
-        $paymentStatus = strtolower(trim((string)($_POST['payment_status'] ?? '')));
+        $paymentStatus = $_POST['payment_status'] ?? '';
+        if (!is_string($paymentStatus)) abJson(422, ['success' => false, 'message' => 'That payment status is not valid.']);
+        $paymentStatus = strtolower(trim($paymentStatus));
         $allowedPaymentStatuses = ['pending', 'paid', 'failed', 'refunded'];
         if (!in_array($paymentStatus, $allowedPaymentStatuses, true)) {
             abJson(422, ['success' => false, 'message' => 'That payment status is not valid.']);
@@ -422,23 +425,7 @@ try {
             abJson(404, ['success' => false, 'message' => 'No payment record exists for this booking.']);
         }
 
-        if ($paymentStatus === 'paid') {
-            $updatePayment = $pdo->prepare(
-                "UPDATE payments SET status = :status, received_amount = amount, paid_at = COALESCE(paid_at, NOW()) WHERE id = :id"
-            );
-        } elseif ($paymentStatus === 'refunded') {
-            $updatePayment = $pdo->prepare(
-                "UPDATE payments SET status = :status WHERE id = :id"
-            );
-        } else {
-            $updatePayment = $pdo->prepare(
-                "UPDATE payments SET status = :status, paid_at = NULL WHERE id = :id"
-            );
-        }
-        $updatePayment->execute([
-            'status' => $paymentStatus,
-            'id' => (int)$paymentId,
-        ]);
+        paymentChangeStatus($pdo, (int)$paymentId, $paymentStatus);
 
         abJson(200, [
             'success' => true,
@@ -482,6 +469,8 @@ try {
 } catch (Throwable $error) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
     if (isset($pdo) && $pdo instanceof PDO) bookingReleaseDateLock($pdo, $dateLock);
+    if ($error instanceof InvalidArgumentException) abJson(422, ['success' => false, 'message' => $error->getMessage()]);
+    if ($error instanceof OutOfBoundsException) abJson(404, ['success' => false, 'message' => $error->getMessage()]);
     if ($error instanceof DomainException) abJson(409, ['success' => false, 'message' => $error->getMessage()]);
     if ($error instanceof BookingEmailSetupException) abJson(503, ['success' => false, 'message' => $error->getMessage()]);
     error_log('Isla De Amor admin bookings error: ' . $error->getMessage());

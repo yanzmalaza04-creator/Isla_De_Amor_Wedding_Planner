@@ -26,7 +26,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <!-- MY BOOKINGS CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/My_bookings.css?v=20261202-ocean-dark-9">
+    <link rel="stylesheet" href="../css/My_bookings.css?v=20261205-refunds">
 
     <!-- GOOGLE FONTS -->
     <link
@@ -428,7 +428,7 @@ if (empty($_SESSION['csrf_token'])) {
                 <div>
                     <p class="eyebrow">SECURE TRANSACTION HISTORY</p>
                     <h2 id="customerPaymentsTitle">My Payments</h2>
-                    <p>View verified payments and your remaining balance for each booking.</p>
+                    <p>View verified payments, recorded refunds and booking balances.</p>
                 </div><i class="fas fa-receipt"></i>
             </div>
             <div class="table-responsive">
@@ -439,8 +439,9 @@ if (empty($_SESSION['csrf_token'])) {
                             <th>Booking</th>
                             <th>Record amount</th>
                             <th>Verified for record</th>
+                            <th>Refunded</th>
                             <th>Booking total</th>
-                            <th>Verified for booking</th>
+                            <th>Net received for booking</th>
                             <th>Balance</th>
                             <th>Method</th>
                             <th>Status</th>
@@ -450,7 +451,7 @@ if (empty($_SESSION['csrf_token'])) {
                     </thead>
                     <tbody id="customerPaymentRows">
                         <tr>
-                            <td colspan="11">Loading payment history…</td>
+                            <td colspan="12">Loading payment history…</td>
                         </tr>
                     </tbody>
                 </table>
@@ -549,7 +550,7 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- Load booking logic first. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_bookings.js?v=20261205-refund-policy" defer></script>
+    <script src="../js/My_bookings.js?v=20261205-refunds" defer></script>
     <script src="../js/Home_page.js?v=20261205-site-dialogs" defer></script>
 
 </body>

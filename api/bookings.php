@@ -250,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $pdo = islaDatabase();
 
-        $verifiedExpression = paymentVerifiedSql('p');
+        $verifiedExpression = paymentVerifiedSql('p', paymentRefundsAvailable($pdo));
         $unknownExpression = paymentUnknownSql('p');
         $stmt = $pdo->prepare(
             "SELECT id, booking_code, client_name, client_email, client_phone,
@@ -315,7 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $verifiedTotal = (float)$row['verified_total'];
             $bookingTotal = (float)$row['total_amount'];
             $unknownPayments = (int)$row['unknown_count'] > 0;
-            $bookingPaymentStatus = $unknownPayments ? 'Under review' :
+            $bookingPaymentStatus = $unknownPayments || in_array($row['status'], ['cancelled', 'rejected'], true) ? 'Under review' :
                 ($bookingTotal <= 0 ? 'No payment due' :
                 ($verifiedTotal >= $bookingTotal ? 'Paid' : ($verifiedTotal > 0 ? 'Partially paid' : 'Pending verification')));
             $payload[] = [
@@ -357,7 +357,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 'paymentStatus'    => (string)($row['payment_status'] ?? 'not recorded'),
                 'bookingPaymentStatus' => $bookingPaymentStatus,
                 'verifiedPaymentTotal' => $verifiedTotal,
-                'paymentBalance' => $unknownPayments ? null : max(0, round($bookingTotal - $verifiedTotal, 2)),
+                'paymentBalance' => $unknownPayments || in_array($row['status'], ['cancelled', 'rejected'], true) ? null : max(0, round($bookingTotal - $verifiedTotal, 2)),
                 'customerNotes'    => (string)($row['customer_notes'] ?? ''),
                 'adminNotes'       => (string)($row['admin_notes'] ?? ''),
                 'createdAt'        => (string)$row['created_at'],

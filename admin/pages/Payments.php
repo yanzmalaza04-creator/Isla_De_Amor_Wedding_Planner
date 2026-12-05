@@ -736,7 +736,7 @@ $admin = admin_require_login();
                 </div><button class="ida-primary" id="addPayment"><i class="fa fa-plus"></i> Record manual payment</button>
             </header>
             <div class="pay-stats" id="payStats">
-                <article><small>Verified payments</small><strong id="revenue">â‚±0.00</strong></article>
+                <article><small>Net received</small><strong id="revenue">â‚±0.00</strong></article>
                 <article><small>Total payments</small><strong id="total">0</strong></article>
                 <article><small>Pending</small><strong id="pending">0</strong></article>
                 <article><small>Completed</small><strong id="paid">0</strong></article>
@@ -753,7 +753,7 @@ $admin = admin_require_login();
                         <option value="cancelled">Cancelled</option>
                     </select><input id="payFrom" type="date" class="form-control"><input id="payTo" type="date" class="form-control"><button class="ida-outline" id="payExport">Export CSV</button></div>
                 <p class="small text-muted" id="paymentReviewNotice" role="status"></p>
-                <p class="small text-muted">Refunds are handled outside this system. A refunded status removes the entire payment record from verified totals. Partial refund amounts are not tracked here; record them separately and do not mark a payment refunded unless the full amount received was returned. Displayed totals and balances do not account for partial refunds.</p>
+                <p class="small text-muted">Refunds are sent outside this website. Record an amount here only after it has been returned and verified. Cancelled or rejected booking balances require review.</p>
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead>
@@ -764,8 +764,9 @@ $admin = admin_require_login();
                                 <th>Package</th>
                                 <th>Record amount</th>
                                 <th>Verified for record</th>
+                                <th>Refunded</th>
                                 <th>Booking total</th>
-                                <th>Verified for booking</th>
+                                <th>Net received for booking</th>
                                 <th>Balance</th>
                                 <th>Method</th>
                                 <th>Date</th>
@@ -775,7 +776,7 @@ $admin = admin_require_login();
                         </thead>
                         <tbody id="paymentsRows">
                             <tr>
-                                <td colspan="13">Loading payment recordsâ€¦</td>
+                                <td colspan="14">Loading payment recordsâ€¦</td>
                             </tr>
                         </tbody>
                     </table>
@@ -803,11 +804,28 @@ $admin = admin_require_login();
             </form>
         </div>
     </div>
+    <div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="refundModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="refundForm">
+                <div class="modal-header"><h5 class="modal-title" id="refundModalTitle">Record a refund</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body">
+                    <p id="refundSummary"></p>
+                    <label class="form-label" for="refundAmount">Amount returned (₱)</label>
+                    <input class="form-control mb-3" id="refundAmount" type="number" min="0.01" step="0.01" required>
+                    <label class="form-label" for="refundReference">Transfer reference or note (optional)</label>
+                    <input class="form-control mb-3" id="refundReference" type="text" maxlength="120">
+                    <label><input type="checkbox" id="refundVerified" required> I have verified that this amount was returned to the customer.</label>
+                    <p class="small text-muted mt-2 mb-0">This records a refund; the website does not transfer money. Check the amount carefully: recorded refunds cannot be edited here.</p>
+                </div>
+                <div class="modal-footer"><button class="ida-outline" type="button" data-bs-dismiss="modal">Cancel</button><button class="ida-primary" id="refundSubmit" type="submit">Record refund</button></div>
+            </form>
+        </div>
+    </div>
     <script>
         window.ISLA_ADMIN_CSRF = <?= json_encode(admin_csrf_token()) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/payments.js?v=20261205-site-dialogs"></script>
+    <script src="../js/payments.js?v=20261205-refunds"></script>
 </body>
 
 </html>

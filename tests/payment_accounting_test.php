@@ -6,7 +6,7 @@ foreach ($cases as $input => $expected) {
     if (paymentCentavos($input) !== $expected) throw new RuntimeException('Invalid conversion for ' . $input);
     if (paymentCentavos(paymentAmountFromCentavos($expected)) !== $expected) throw new RuntimeException('Invalid round trip');
 }
-foreach (['-1', '0.001', '1e3', '', '10000000000', '1,000', '.50'] as $input) {
-    if (paymentCentavos($input) !== null) throw new RuntimeException('Invalid amount accepted: ' . $input);
+foreach (['-1', '0.001', '1e3', '', '10000000000', '1,000', '.50', [], true] as $input) {
+    if (paymentCentavos($input) !== null) throw new RuntimeException('Invalid amount accepted: ' . get_debug_type($input));
 }
 echo "Payment amount validation passed.\n";

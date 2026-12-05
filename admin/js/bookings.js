@@ -282,8 +282,8 @@ $(function () {
           $paymentSelect.append(
             $("<option>")
               .val(st)
-              .text(st === "partially_paid" ? "Partially paid (see Payments)" : st.charAt(0).toUpperCase() + st.slice(1))
-              .prop("disabled", st === "partially_paid")
+              .text(st === "partially_paid" ? "Partially paid (see Payments)" : st === "refunded" ? "Refunded (see Payments)" : st.charAt(0).toUpperCase() + st.slice(1))
+              .prop("disabled", st === "partially_paid" || st === "refunded")
               .prop(
                 "selected",
                 st === (b.paymentStatus || "pending").toLowerCase(),

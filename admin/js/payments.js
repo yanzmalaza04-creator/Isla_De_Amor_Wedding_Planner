@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id),
     api = "../../api/admin_payments.php",
     csrf = window.ISLA_ADMIN_CSRF || "";
-  let rows = [];
+  let rows = [], refundTrackingAvailable = false;
   const peso = (n) =>
     "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 });
   const esc = (s) =>
@@ -31,21 +31,35 @@
     $("paid").textContent = s.paid || 0;
     $("exceptions").textContent =
       (Number(s.failed) || 0) + (Number(s.refunded) || 0);
-    $("paymentReviewNotice").textContent = Number(s.unknown_count) > 0
+    $("paymentReviewNotice").textContent = !refundTrackingAvailable
+      ? "Refund tracking needs the payment refunds database update. Existing payments remain available."
+      : Number(s.unknown_count) > 0
       ? `${s.unknown_count} partial payment(s) need review: enter the verified amount received. These amounts are not included in verified payments.`
-      : "Verified payments include only amounts confirmed by the admin.";
+      : "Net received is the verified amount less recorded refunds. Older refunded records may not have a refund amount.";
+  }
+  function refundInfo(p) {
+    if (!refundTrackingAvailable) return "Update required";
+    if (p.refunded_amount === null) return "Not recorded";
+    const history = p.refunds || [];
+    return esc(peso(p.refunded_amount)) + (history.length
+      ? `<details><summary>Refund history</summary>${history.map(r => `<div>${esc(peso(r.amount))} · ${esc(r.created_at)} · ${esc(r.recorded_by)}${r.reference ? ' · ' + esc(r.reference) : ''}</div>`).join('')}</details>`
+      : "");
   }
   function render() {
     const body = $("paymentsRows");
     if (!rows.length) {
       body.innerHTML =
-        '<tr><td colspan="13" class="text-center py-5 text-muted">No payment records match your filters.</td></tr>';
+        '<tr><td colspan="14" class="text-center py-5 text-muted">No payment records match your filters.</td></tr>';
       return;
     }
     body.innerHTML = rows
       .map(
-        (p) =>
-          `<tr><td><strong>${esc(p.reference_code || "—")}</strong></td><td>${esc(p.booking_code)}</td><td>${esc(p.client_name)}<small class="d-block text-muted">${esc(p.client_email)}</small></td><td>${esc(p.package_name || "—")}</td><td>${peso(p.amount)}</td><td>${p.status === "paid" ? peso(p.amount) : p.status === "partially_paid" ? (p.received_amount === null ? "Needs review" : peso(p.received_amount)) : "—"}</td><td>${peso(p.booking_total)}</td><td>${peso(p.verified_total)}${Number(p.unknown_count) ? " + review needed" : ""}</td><td>${p.balance === null ? "Needs review" : peso(p.balance)}${Number(p.overpayment) > 0 ? " (overpaid " + peso(p.overpayment) + ")" : ""}</td><td>${esc(p.payment_method || "—")}</td><td>${esc(p.created_at)}</td><td><span class="pay-status ${esc(p.status)}">${esc(p.status)}</span></td><td><select class="form-select form-select-sm status-select" data-id="${p.id}" aria-label="Update status">${["pending", "paid", "partially_paid", "failed", "refunded", "cancelled"].map((v) => `<option ${p.status === v ? "selected" : ""}>${v}</option>`).join("")}</select>${p.status === "partially_paid" ? `<button type="button" class="ida-outline review-partial" data-id="${esc(p.id)}">Enter received amount</button>` : ""}</td></tr>`,
+        (p) => {
+          const hasRefund = Number(p.refunded_amount) > 0 || p.status === "refunded";
+          const refundable = refundTrackingAvailable && ["paid", "partially_paid"].includes(p.status) && p.verified_record_amount !== null && Number(p.verified_record_amount) > Number(p.refunded_amount || 0);
+          const status = hasRefund && p.status !== "refunded" ? "partially refunded" : p.status;
+          return `<tr><td><strong>${esc(p.reference_code || "—")}</strong></td><td>${esc(p.booking_code)}</td><td>${esc(p.client_name)}<small class="d-block text-muted">${esc(p.client_email)}</small></td><td>${esc(p.package_name || "—")}</td><td>${peso(p.amount)}</td><td>${p.verified_record_amount === null ? (p.status === "partially_paid" ? "Needs review" : "—") : peso(p.verified_record_amount)}</td><td>${refundInfo(p)}</td><td>${peso(p.booking_total)}</td><td>${peso(p.verified_total)}${Number(p.unknown_count) ? " + review needed" : ""}</td><td>${p.balance === null ? "For review" : peso(p.balance) + (Number(p.overpayment) > 0 ? " (overpaid " + peso(p.overpayment) + ")" : "")}</td><td>${esc(p.payment_method || "—")}</td><td>${esc(p.created_at)}</td><td><span class="pay-status ${esc(p.status)}">${esc(status)}</span></td><td><select class="form-select form-select-sm status-select" data-id="${esc(p.id)}" aria-label="Update status" ${hasRefund ? 'disabled title="Payment has recorded refunds"' : ''}>${["pending", "paid", "partially_paid", "failed", "refunded", "cancelled"].map((v) => `<option value="${v}" ${p.status === v ? "selected" : ""} ${v === "refunded" ? "disabled" : ""}>${v}</option>`).join("")}</select>${p.status === "partially_paid" && !hasRefund ? `<button type="button" class="ida-outline review-partial" data-id="${esc(p.id)}">Enter received amount</button>` : ""}${refundable ? `<button type="button" class="ida-outline record-refund" data-id="${esc(p.id)}">Record refund</button>` : ""}</td></tr>`;
+        },
       )
       .join("");
     async function updatePayment(el, status) {
@@ -81,6 +95,9 @@
         updatePayment(select, "partially_paid");
       });
     });
+    body.querySelectorAll(".record-refund").forEach((button) => {
+      button.addEventListener("click", () => openRefund(button.dataset.id));
+    });
   }
 
   async function load() {
@@ -92,6 +109,7 @@
     });
     const d = await req(api + "?" + p);
     rows = d.payments;
+    refundTrackingAvailable = d.refund_tracking_available === true;
     stats(d.stats);
     render();
   }
@@ -112,6 +130,7 @@
       "package_name",
       "amount",
       "verified_record_amount",
+      "refunded_amount",
       "booking_total",
       "verified_total",
       "balance",
@@ -136,6 +155,44 @@
     URL.revokeObjectURL(a.href);
   });
   const modal = new bootstrap.Modal($("paymentModal"));
+  const refundModal = new bootstrap.Modal($("refundModal"));
+  let refundPaymentId = "", refundRequestKey = "";
+  function openRefund(id) {
+    const row = rows.find(item => String(item.id) === String(id));
+    if (!row || !window.crypto?.getRandomValues) {
+      window.IslaUI.notice("Unable to prepare a refund. Refresh the page and try again.", "error");
+      return;
+    }
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    refundRequestKey = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    refundPaymentId = String(id);
+    $("refundForm").reset();
+    const remaining = Number(row.verified_record_amount) - Number(row.refunded_amount || 0);
+    $("refundAmount").max = remaining.toFixed(2);
+    $("refundSummary").textContent = `Booking ${row.booking_code}: up to ${peso(remaining)} can be recorded for this payment.`;
+    refundModal.show();
+  }
+  $("refundForm").onsubmit = async (event) => {
+    event.preventDefault();
+    const button = $("refundSubmit");
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const result = await req(api, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        body: JSON.stringify({ action: "refund", id: refundPaymentId, amount: $("refundAmount").value, reference: $("refundReference").value, request_key: refundRequestKey }),
+      });
+      refundModal.hide();
+      window.IslaUI.notice(result.message, "success");
+      await load();
+    } catch (error) {
+      window.IslaUI.notice(error.message + " Check the refund history before starting a new request.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  };
   $("addPayment").onclick = async () => {
     try {
       const d = await req("../../api/admin_bookings.php?list=1");
@@ -177,7 +234,7 @@
   };
   load().catch((e) => {
     $("paymentsRows").innerHTML =
-      `<tr><td colspan="13">${esc(e.message)}</td></tr>`;
+      `<tr><td colspan="14">${esc(e.message)}</td></tr>`;
   });
 })();
 /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */

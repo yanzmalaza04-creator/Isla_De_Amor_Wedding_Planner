@@ -2114,23 +2114,25 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!body) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const recordReceived = p => p.status === 'paid' ? peso(p.amount) : p.status === 'partially_paid' ? (p.received_amount === null ? 'Needs review' : peso(p.received_amount)) : 'Not verified';
+  const recordReceived = p => p.status === 'paid' ? peso(p.amount) : p.status === 'partially_paid' ? (p.received_amount === null ? 'Needs review' : peso(p.received_amount)) : p.status === 'refunded' && p.refunds?.length && p.received_amount !== null ? peso(p.received_amount) : 'Not recorded';
   const bookingVerified = p => peso(p.verified_total) + (Number(p.unknown_count) ? ' + amount under review' : '');
-  const balance = p => p.balance === null ? 'Under review' : peso(p.balance) + (Number(p.overpayment) > 0 ? ' (overpaid ' + peso(p.overpayment) + ')' : '');
+  const balance = p => p.balance === null ? 'For review' : peso(p.balance) + (Number(p.overpayment) > 0 ? ' (overpaid ' + peso(p.overpayment) + ')' : '');
   fetch('../../api/customer_payments.php', {credentials:'same-origin', headers:{Accept:'application/json'}})
     .then(r => r.json()).then(d => {
       if (!d.success) throw Error(d.message);
-      if (!d.payments.length) { body.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">No payment records yet.</td></tr>'; return; }
-      body.innerHTML = d.payments.map(p => `<tr><td>${esc(p.reference_code || '—')}</td><td>${esc(p.booking_code)}<small class="d-block text-muted">${esc(p.package_name || '')}</small></td><td>${esc(peso(p.amount))}</td><td>${esc(recordReceived(p))}</td><td>${esc(peso(p.booking_total))}</td><td>${esc(bookingVerified(p))}</td><td>${esc(balance(p))}</td><td>${esc(p.payment_method || '—')}</td><td><span class="customer-pay-status ${esc(p.status)}">${esc(p.status)}</span></td><td>${esc(p.created_at)}</td><td><button class="customer-receipt" data-id="${esc(p.id)}">Print record</button></td></tr>`).join('');
+      if (!d.payments.length) { body.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-4">No payment records yet.</td></tr>'; return; }
+      const refunded = p => !d.refund_tracking_available ? 'Unavailable' : p.refunded_amount === null ? 'Not recorded' : peso(p.refunded_amount);
+      const history = p => (p.refunds || []).map(r => `${peso(r.amount)} · ${r.created_at}`);
+      body.innerHTML = d.payments.map(p => `<tr><td>${esc(p.reference_code || '—')}</td><td>${esc(p.booking_code)}<small class="d-block text-muted">${esc(p.package_name || '')}</small></td><td>${esc(peso(p.amount))}</td><td>${esc(recordReceived(p))}</td><td>${esc(refunded(p))}${history(p).length ? `<details><summary>Refund history</summary>${history(p).map(item => `<div>${esc(item)}</div>`).join('')}</details>` : ''}</td><td>${esc(peso(p.booking_total))}</td><td>${esc(bookingVerified(p))}</td><td>${esc(balance(p))}</td><td>${esc(p.payment_method || '—')}</td><td><span class="customer-pay-status ${esc(p.status)}">${esc(Number(p.refunded_amount) > 0 && p.status !== 'refunded' ? 'partially refunded' : p.status)}</span></td><td>${esc(p.created_at)}</td><td><button class="customer-receipt" data-id="${esc(p.id)}">Print record</button></td></tr>`).join('');
       body.querySelectorAll('.customer-receipt').forEach(button => button.onclick = () => {
         const p = d.payments.find(item => String(item.id) === button.dataset.id);
         if (!p) return;
         const w = window.open('', '_blank', 'width=700,height=650');
         if (!w) return;
-        w.document.write(`<title>Payment record</title><style>body{font:15px Arial;padding:40px;color:#333}h1{font-family:Georgia;color:#80535d}hr{border:0;border-top:1px solid #ddd}</style><h1>Isla De Amor</h1><h2>Payment record</h2><hr><p><b>Reference:</b> ${esc(p.reference_code || '—')}</p><p><b>Booking:</b> ${esc(p.booking_code)}</p><p><b>Package:</b> ${esc(p.package_name || '—')}</p><p><b>Record amount:</b> ${esc(peso(p.amount))}</p><p><b>Verified for record:</b> ${esc(recordReceived(p))}</p><p><b>Booking total:</b> ${esc(peso(p.booking_total))}</p><p><b>Verified for booking:</b> ${esc(bookingVerified(p))}</p><p><b>Balance:</b> ${esc(balance(p))}</p><p><b>Method:</b> ${esc(p.payment_method || '—')}</p><p><b>Status:</b> ${esc(p.status)}</p><p><b>Date:</b> ${esc(p.created_at)}</p><hr><small>System-generated payment record. Status reflects the latest admin verification.</small><script>window.onload=()=>window.print()<\/script>`);
+        w.document.write(`<title>Payment record</title><style>body{font:15px Arial;padding:40px;color:#333}h1{font-family:Georgia;color:#80535d}hr{border:0;border-top:1px solid #ddd}</style><h1>Isla De Amor</h1><h2>Payment record</h2><hr><p><b>Reference:</b> ${esc(p.reference_code || '—')}</p><p><b>Booking:</b> ${esc(p.booking_code)}</p><p><b>Package:</b> ${esc(p.package_name || '—')}</p><p><b>Record amount:</b> ${esc(peso(p.amount))}</p><p><b>Verified for record:</b> ${esc(recordReceived(p))}</p><p><b>Refunded:</b> ${esc(refunded(p))}</p>${history(p).map(item => `<p>${esc(item)}</p>`).join('')}<p><b>Booking total:</b> ${esc(peso(p.booking_total))}</p><p><b>Net received for booking:</b> ${esc(bookingVerified(p))}</p><p><b>Balance:</b> ${esc(balance(p))}</p><p><b>Method:</b> ${esc(p.payment_method || '—')}</p><p><b>Status:</b> ${esc(Number(p.refunded_amount) > 0 && p.status !== 'refunded' ? 'partially refunded' : p.status)}</p><p><b>Date:</b> ${esc(p.created_at)}</p><hr><small>System-generated payment record. Status reflects the latest admin verification.</small><script>window.onload=()=>window.print()<\/script>`);
         w.document.close();
       });
-    }).catch(e => body.innerHTML = `<tr><td colspan="11">${esc(e.message)}</td></tr>`);
+    }).catch(e => body.innerHTML = `<tr><td colspan="12">${esc(e.message)}</td></tr>`);
 })();
 
 /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
