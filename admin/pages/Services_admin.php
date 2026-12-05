@@ -94,6 +94,7 @@ function svcRow(array $row): array
         'name'         => (string)$row['name'],
         'description'  => (string)($row['description'] ?? ''),
         'category'     => in_array((string)$row['category'], ['add_ons', 'additional_services'], true) ? 'services' : (string)$row['category'],
+        'category_label' => catalogCategoryLabels([$row])[(string)$row['category']] ?? '',
         'price'        => (float)$row['price'],
         'image_path'   => $primary,
         'images'       => array_values($images),
@@ -286,6 +287,7 @@ if ($isApi) {
             $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $name = trim((string)($_POST['name'] ?? ''));
             $category = trim((string)($_POST['category'] ?? ''));
+            $categoryInput = $category;
             $description = trim((string)($_POST['description'] ?? ''));
             $priceRaw = trim((string)($_POST['price'] ?? '0'));
             $freebies = trim((string)($_POST['freebies'] ?? ''));
@@ -310,9 +312,7 @@ if ($isApi) {
             }
             // Support both built-in and admin-created categories. Store a stable
             // lowercase slug so frontend filters and booking snapshots stay consistent.
-            $category = strtolower(trim($category));
-            $category = preg_replace('/[^a-z0-9]+/', '_', $category) ?? '';
-            $category = trim($category, '_');
+            $category = catalogCategoryKey($category);
             if ($category === '' || strlen($category) > 100 || !preg_match('/^[a-z0-9][a-z0-9_]*$/', $category)) {
                 svcJson(422, ['success' => false, 'message' => 'Enter a valid category name (letters and numbers only).']);
             }
@@ -321,6 +321,19 @@ if ($isApi) {
             }
             if (!in_array($status, ['draft', 'published', 'unpublished'], true)) {
                 $status = 'draft';
+            }
+
+            $categoryLabel = null;
+            $reservedCategories = ['venues', 'gowns', 'suits', 'food', 'packages', 'services', 'honeymoon_experience', 'romantic_extras'];
+            if (!in_array($category, $reservedCategories, true)) {
+                $labelInput = $_POST['category_label'] ?? $categoryInput;
+                if (!is_string($labelInput) || mb_strlen(trim($labelInput)) > 100 || catalogCategoryKey($labelInput) !== $category) {
+                    svcJson(422, ['success' => false, 'message' => 'Enter a valid category name (max 100 characters).']);
+                }
+                $categoryLookup = $pdo->prepare('SELECT id, category, extra_data FROM services WHERE category = :category ORDER BY id');
+                $categoryLookup->execute(['category' => $category]);
+                $existingLabels = catalogCategoryLabels($categoryLookup->fetchAll(PDO::FETCH_ASSOC));
+                $categoryLabel = $existingLabels[$category] ?? trim($labelInput);
             }
 
             $price = number_format((float)$priceRaw, 2, '.', '');
@@ -385,6 +398,11 @@ if ($isApi) {
             }
             $extraData['inclusions'] = $inclusions;
             $extraData['featured'] = $featured;
+            if ($categoryLabel !== null) {
+                $extraData['category_label'] = $categoryLabel;
+            } else {
+                unset($extraData['category_label']);
+            }
             $extraDataJson = json_encode($extraData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
             $pdo->beginTransaction();
@@ -1434,7 +1452,7 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                             <option value="published">Published</option>
                             <option value="draft">Draft</option>
                             <option value="unpublished">Unpublished</option>
-                        </select></div>
+                        </select><div class="hint">Published and available services appear on Services and Book Now. Draft, unpublished or unavailable services are hidden.</div></div>
                     <div class="field"><label for="serviceAvailable">Availability</label><select id="serviceAvailable" name="is_available">
                             <option value="1">Available</option>
                             <option value="0">Not available</option>
@@ -1508,11 +1526,22 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                     if (data.csrf_token) csrf = data.csrf_token;
                     services = Array.isArray(data.services) ? data.services : [];
                     const filter = $('categoryFilter');
-                    const known = new Map(Array.from(filter.options).map(o => [o.value, o.textContent]));
+                    const categorySelect = $('serviceCategory');
+                    categorySelect.querySelectorAll('option[data-dynamic-category]').forEach(option => option.remove());
+                    const known = new Map(Array.from(categorySelect.options).filter(o => o.value !== '__custom__').map(o => [o.value, o.textContent]));
+                    const customLabels = new Map();
+                    [...services].sort((a, b) => a.id - b.id).forEach(item => {
+                        if (item.category && item.category_label && !customLabels.has(item.category)) customLabels.set(item.category, item.category_label);
+                    });
                     services.forEach(item => {
                         if (item.category && !known.has(item.category)) {
-                            const label = String(item.category).replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                            const label = customLabels.get(item.category) || String(item.category).replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
                             known.set(item.category, label);
+                            const option = document.createElement('option');
+                            option.value = item.category;
+                            option.textContent = label;
+                            option.dataset.dynamicCategory = 'true';
+                            categorySelect.insertBefore(option, categorySelect.querySelector('option[value="__custom__"]'));
                         }
                     });
                     const selectedFilter = filter.value;
@@ -1555,7 +1584,7 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                         honeymoon_experience: 'Honeymoon Experience',
                         romantic_extras: 'Special Romantic Extras'
                     };
-                    const categoryLabel = categoryLabels[s.category] || String(s.category || 'Other').replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                    const categoryLabel = categoryLabels[s.category] || s.category_label || String(s.category || 'Other').replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
                     return `<article class="service-card">
         <div class="photo">${img}</div>
         <div class="card-body">
@@ -1583,14 +1612,14 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                 const knownCategory = Array.from(categorySelect.options).some(option => option.value === (service?.category ?? 'venues'));
                 categorySelect.value = knownCategory ? (service?.category ?? 'venues') : '__custom__';
                 customCategory.style.display = knownCategory ? 'none' : 'block';
-                customCategory.value = knownCategory ? '' : String(service?.category ?? '').replace(/_/g, ' ');
+                customCategory.value = knownCategory ? '' : (service?.category_label || String(service?.category ?? '').replace(/_/g, ' '));
                 $('servicePrice').value = service?.price ?? 0;
                 $('serviceIcon').value = service?.icon ?? '';
                 $('serviceDesc').value = service?.description ?? '';
                 $('serviceFreebies').value = Array.isArray(service?.freebies) ? service.freebies.join('\n') : '';
                 $('serviceInclusions').value = Array.isArray(service?.inclusions) ? service.inclusions.join('\n') : '';
                 $('serviceFeatured').checked = Boolean(service?.featured);
-                $('serviceStatus').value = service?.status ?? 'draft';
+                $('serviceStatus').value = service?.status ?? 'published';
                 $('serviceAvailable').value = String(service?.is_available ?? 1);
                 $('serviceSort').value = service?.sort_order ?? 0;
                 $('serviceImages').value = '';
@@ -1627,6 +1656,10 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                     return;
                 }
                 form.set('category', categoryValue);
+                const selectedOption = $('serviceCategory').selectedOptions[0];
+                if (selectedCategory === '__custom__' || selectedOption?.dataset.dynamicCategory) {
+                    form.set('category_label', selectedCategory === '__custom__' ? categoryValue : selectedOption.textContent);
+                }
                 form.set('action', 'save');
                 form.set('csrf_token', csrf);
                 form.set('existing_images', JSON.stringify(retainedImages));

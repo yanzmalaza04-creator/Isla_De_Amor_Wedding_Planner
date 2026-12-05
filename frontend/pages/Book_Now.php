@@ -443,6 +443,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $bookingPackages = [];
 $bookingServiceCatalog = [];
+$bookingCategoryLabels = [];
 $bookingCatalogError = false;
 $bookingContent = [
     'booking_hero_image' => 'images/book_now.jpg',
@@ -478,13 +479,15 @@ $bookingFreebies = array_values(array_unique(array_filter(array_map('trim', preg
 
 try {
     $serviceStatement = islaDatabase()->query(
-        "SELECT id, service_key, name, description, category, price, image_path, freebies, icon
+        "SELECT id, service_key, name, description, category, price, image_path, freebies, icon, extra_data
          FROM services
          WHERE status = 'published' AND is_available = 1
          ORDER BY sort_order, name, id"
     );
     $bookingServiceCatalog = $serviceStatement->fetchAll();
+    $bookingCategoryLabels = catalogCategoryLabels($bookingServiceCatalog);
     foreach ($bookingServiceCatalog as &$bookingServiceRow) {
+        unset($bookingServiceRow['extra_data']);
         if (in_array((string)($bookingServiceRow['category'] ?? ''), ['add_ons', 'additional_services'], true)) {
             $bookingServiceRow['category'] = 'services';
         } elseif (($bookingServiceRow['category'] ?? '') === 'services' && ($bookingServiceRow['service_key'] ?? '') === 'honeymoon_resort') {
@@ -1477,7 +1480,7 @@ function bookingPackageFeatures(mixed $value): array
                     }
                 }
                 foreach ($customBookingCategories as $categoryKey => $categoryServices):
-                    $categoryTitle = ucwords(str_replace(['_', '-'], ' ', $categoryKey));
+                    $categoryTitle = $bookingCategoryLabels[$categoryKey] ?? ucwords(str_replace(['_', '-'], ' ', $categoryKey));
                 ?>
                     <div class="form-panel custom-category-panel" data-category="<?= bookingCatalogEscape($categoryKey) ?>">
                         <div class="panel-heading">

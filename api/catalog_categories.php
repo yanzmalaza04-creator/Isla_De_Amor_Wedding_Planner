@@ -9,24 +9,27 @@ header('Cache-Control: no-store, private');
 try {
     $pdo = islaDatabase();
     $rows = $pdo->query(
-        "SELECT category, COUNT(*) AS service_count
+        "SELECT id, category, extra_data
          FROM services
          WHERE status = 'published' AND is_available = 1
-         GROUP BY category
-         ORDER BY MIN(sort_order), category"
+         ORDER BY sort_order, category, id"
     )->fetchAll(PDO::FETCH_ASSOC);
 
     $categories = [];
+    $labels = catalogCategoryLabels($rows);
     foreach ($rows as $row) {
         $category = strtolower(trim((string)($row['category'] ?? '')));
         if ($category === '') continue;
         if (in_array($category, ['add_ons', 'additional_services'], true)) $category = 'services';
 
-        $categories[$category] = [
-            'category' => $category,
-            'label' => ucwords(str_replace(['_', '-'], ' ', $category)),
-            'count' => (int)($row['service_count'] ?? 0),
-        ];
+        if (!isset($categories[$category])) {
+            $categories[$category] = [
+                'category' => $category,
+                'label' => $labels[$category] ?? ucwords(str_replace(['_', '-'], ' ', $category)),
+                'count' => 0,
+            ];
+        }
+        $categories[$category]['count']++;
     }
 
     echo json_encode([

@@ -30,6 +30,7 @@ function servicesPrice(mixed $value): string
 
 $catalogPackages = [];
 $catalogServices = [];
+$catalogCategoryLabels = [];
 $catalogError = false;
 $servicesContent = [
     'services_hero_image' => 'images/services.jpg',
@@ -92,6 +93,7 @@ try {
          ORDER BY sort_order, id"
     )->fetchAll();
 
+    $catalogCategoryLabels = catalogCategoryLabels($serviceRows);
     foreach ($serviceRows as $row) {
         $extra = json_decode((string)($row['extra_data'] ?? ''), true);
         if (!is_array($extra)) {
@@ -985,7 +987,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
         $reservedServiceCategories = ['venues', 'gowns', 'suits', 'food', 'packages', 'services', 'add_ons', 'additional_services', 'honeymoon_experience', 'romantic_extras'];
         foreach ($servicesByCategory as $customCategoryKey => $customCategoryItems):
             if (in_array($customCategoryKey, $reservedServiceCategories, true)) continue;
-            $customCategoryTitle = ucwords(str_replace(['_', '-'], ' ', $customCategoryKey));
+            $customCategoryTitle = $catalogCategoryLabels[$customCategoryKey] ?? ucwords(str_replace(['_', '-'], ' ', $customCategoryKey));
             $customCategoryId = 'catalog-' . preg_replace('/[^a-z0-9-]+/', '-', strtolower($customCategoryKey));
         ?>
             <section class="extra-services-section catalog-collection" id="<?= servicesEscape($customCategoryId) ?>" data-category="<?= servicesEscape($customCategoryKey) ?>">
