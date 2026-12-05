@@ -298,7 +298,7 @@
   backdrop.addEventListener('click', closeSidebar); document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeSidebar(); });
 
   const bell = $('#calendarNotifBell'), panel = $('#calendarNotifPanel'), list = $('#calendarNotifItems');
-  const badge = bell.querySelector('.ida-notif-count'), toast = $('#calendarNotifToast');
+  const badge = bell.querySelector('.ida-notif-count'), toastRegion = $('#calendarNotifLive');
   const status = panel.querySelector('.ida-notif-status'), readAll = panel.querySelector('.ida-notif-read-all');
   const tabs = [...panel.querySelectorAll('.ida-notif-tab')];
   let notificationView = 'inbox', csrf = '', polling = false, refreshQueued = false, initialLoad = true, knownIds = new Set();
@@ -320,13 +320,50 @@
     if (notification.link) window.location.href = notification.link;
     else if (notification.booking_id || notification.booking_code) window.location.href = 'Bookings_admin.php';
   };
+  const unlockNotificationAudio = () => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      const context = window.__islaWeddingNoticeContext || (window.__islaWeddingNoticeContext = new AudioContextClass());
+      if (context.state === 'suspended') context.resume().catch(() => {});
+    } catch (_) {}
+  };
+  window.addEventListener('pointerdown', unlockNotificationAudio, { once: true, passive: true });
+  window.addEventListener('keydown', unlockNotificationAudio, { once: true });
+  const playNotificationSound = () => {
+    if (!window.IslaWeddingNotificationSound) {
+      window.IslaWeddingNotificationSound = () => {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        try {
+          const context = window.__islaWeddingNoticeContext || (window.__islaWeddingNoticeContext = new AudioContextClass());
+          const play = () => [784, 988, 1175].forEach((frequency, index) => {
+            const start = context.currentTime + index * 0.12;
+            const oscillator = context.createOscillator(), volume = context.createGain();
+            oscillator.type = 'sine'; oscillator.frequency.value = frequency;
+            volume.gain.setValueAtTime(0.0001, start);
+            volume.gain.exponentialRampToValueAtTime(0.045, start + 0.025);
+            volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+            oscillator.connect(volume); volume.connect(context.destination);
+            oscillator.start(start); oscillator.stop(start + 0.3);
+          });
+          if (context.state === 'running') play();
+          else context.resume().then(play).catch(() => {});
+        } catch (_) {}
+      };
+    }
+    window.IslaWeddingNotificationSound();
+  };
   const showToast = (notification) => {
-    toast.replaceChildren(); toast.dataset.tone = toneFor(notification);
+    playNotificationSound();
+    const toast = document.createElement('button');
+    toast.type = 'button'; toast.className = 'ida-notif-toast'; toast.dataset.tone = toneFor(notification);
     const title = document.createElement('strong'), body = document.createElement('span');
     title.textContent = notification.title || 'New notification'; body.textContent = notification.body || '';
-    toast.append(title, body); toast.classList.add('is-visible');
-    toast.onclick = () => navigateToNotification(notification);
-    window.setTimeout(() => toast.classList.remove('is-visible'), 6500);
+    toast.append(title, body); toastRegion.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+    toast.addEventListener('click', () => { navigateToNotification(notification); toast.remove(); });
+    window.setTimeout(() => { toast.classList.remove('is-visible'); window.setTimeout(() => toast.remove(), 220); }, 6500);
   };
   const render = (rows, unread) => {
     list.replaceChildren(); readAll.disabled = notificationView === 'archived' || unread < 1;
@@ -342,8 +379,7 @@
       const content = document.createElement('button'); content.type = 'button'; content.className = 'ida-notif-content';
       const title = document.createElement('strong'), body = document.createElement('span'), time = document.createElement('time');
       title.textContent = notification.title || 'Notification'; body.textContent = notification.body || '';
-      const date = new Date(String(notification.created_at || '').replace(' ', 'T'));
-      time.textContent = Number.isNaN(date.getTime()) ? String(notification.created_at || '') : date.toLocaleString();
+      time.textContent = notification.created_at || '';
       content.append(title, body, time);
       content.addEventListener('click', async () => { if (Number(notification.is_read) === 0) await sendAction('read', notification.id); navigateToNotification(notification); });
       const actions = document.createElement('div'); actions.className = 'ida-notif-actions';
@@ -353,7 +389,16 @@
       archive.addEventListener('click', () => sendAction(notificationView === 'archived' ? 'restore' : 'archive', notification.id));
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'ida-notif-action is-delete';
       remove.title = 'Delete notification'; remove.setAttribute('aria-label', remove.title); remove.innerHTML = '<i class="fa-regular fa-trash-can" aria-hidden="true"></i>';
-      remove.addEventListener('click', async () => { if (await window.IslaUI.confirm('Permanently delete this notification?', { confirmLabel: 'Delete', cancelLabel: 'Cancel' })) sendAction('delete', notification.id); });
+      remove.addEventListener('click', async () => {
+        const confirmed = await window.IslaDeleteConfirm.confirm({
+          title: 'Delete notification?',
+          description: 'This notification will be permanently removed.',
+          requireWord: false,
+          confirmLabel: 'Delete permanently',
+          dangerClass: 'danger'
+        });
+        if (confirmed) await sendAction('delete', notification.id);
+      });
       actions.append(archive, remove); card.append(content, actions); list.append(card);
     });
   };

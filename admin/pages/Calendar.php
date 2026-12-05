@@ -20,7 +20,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../css/bookings.css">
     <link rel="stylesheet" href="../../api/theme.css.php">
-    <link rel="stylesheet" href="../css/calendar.css?v=20261210">
+    <link rel="stylesheet" href="../css/calendar.css?v=20261211-notifications">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
@@ -100,11 +100,11 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
         </form>
     </dialog>
     <div class="calendar-action-toast" id="calendarActionToast" role="status" aria-live="polite"></div>
-    <div class="ida-notif-toast" id="calendarNotifToast" role="status" aria-live="polite"></div>
+    <div id="calendarNotifLive" role="status" aria-live="polite" aria-relevant="additions"></div>
     <script>
         window.calendarCsrfToken = <?= json_encode(admin_csrf_token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
-    <script src="../js/calendar.js?v=20261205-site-dialogs" defer></script>
+    <script src="../js/calendar.js?v=20261211-notifications" defer></script>
 </body>
 
 </html>
