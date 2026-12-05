@@ -88,8 +88,104 @@ $(function () {
       : null;
   if ($(".booking-search").length && !$("#bookingDateFilter").length)
     $(".booking-search").append(
-      '<input type="date" id="bookingDateFilter" class="form-control" aria-label="Filter by wedding date"><button class="btn btn-outline-secondary" id="exportBookings" type="button"><i class="fa-solid fa-download"></i> Export CSV</button>',
+      `<div class="booking-date-filter">
+        <input type="date" id="bookingDateFilter" class="form-control" aria-label="Filter by wedding date">
+        <button type="button" class="booking-date-toggle" aria-label="Open booking date calendar" aria-expanded="false" aria-controls="bookingDateCalendar"><i class="fa-regular fa-calendar" aria-hidden="true"></i></button>
+        <section class="booking-date-calendar" id="bookingDateCalendar" role="dialog" aria-label="Choose a booking date" hidden>
+          <div class="booking-date-calendar-head"><button type="button" class="booking-date-prev" aria-label="Previous month">‹</button><strong class="booking-date-month" aria-live="polite"></strong><button type="button" class="booking-date-next" aria-label="Next month">›</button></div>
+          <div class="booking-date-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+          <div class="booking-date-days" aria-label="Dates"></div>
+          <div class="booking-date-legend"><span><i class="booked"></i>Booked</span><span><i class="blocked"></i>Unavailable</span><span><i class="no-booking"></i>No active booking</span></div>
+          <p class="booking-date-status" role="status" aria-live="polite"></p><button type="button" class="booking-date-clear">Clear date filter</button>
+        </section>
+      </div><button class="btn btn-outline-secondary" id="exportBookings" type="button"><i class="fa-solid fa-download"></i> Export CSV</button>`,
     );
+
+  // Use the same active bookings and admin blocks as the Booking Calendar.
+  const dateFilter = document.getElementById("bookingDateFilter");
+  const dateFilterWrap = document.querySelector(".booking-date-filter");
+  const dateCalendar = document.getElementById("bookingDateCalendar");
+  if (dateFilter && dateFilterWrap && dateCalendar) {
+    const toggle = dateFilterWrap.querySelector(".booking-date-toggle");
+    const monthLabel = dateCalendar.querySelector(".booking-date-month");
+    const days = dateCalendar.querySelector(".booking-date-days");
+    const calendarStatus = dateCalendar.querySelector(".booking-date-status");
+    let month = new Date();
+    month.setDate(1);
+    let booked = new Set(), blocked = new Set(), state = "loading", requestId = 0;
+    const dateKey = (year, monthIndex, day) => `${String(year).padStart(4, "0")}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const setMonthFromInput = () => {
+      const parts = /^(\d{4})-(\d{2})-\d{2}$/.exec(dateFilter.value);
+      if (!parts) return;
+      month.setFullYear(Number(parts[1]), Number(parts[2]) - 1, 1);
+    };
+    function drawDateCalendar() {
+      const year = month.getFullYear(), monthIndex = month.getMonth();
+      const focusedDate = days.contains(document.activeElement) ? document.activeElement.dataset.date : null;
+      monthLabel.textContent = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      days.replaceChildren();
+      for (let i = 0; i < month.getDay(); i++) days.appendChild(document.createElement("span"));
+      const lastDate = new Date(month);
+      lastDate.setMonth(monthIndex + 1, 0);
+      const lastDay = lastDate.getDate();
+      for (let day = 1; day <= lastDay; day++) {
+        const key = dateKey(year, monthIndex, day), isBooked = state === "ready" && booked.has(key), isBlocked = state === "ready" && blocked.has(key);
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "booking-date-day";
+        button.dataset.date = key;
+        button.textContent = String(day);
+        button.classList.toggle("is-booked", isBooked);
+        button.classList.toggle("is-blocked", isBlocked && !isBooked);
+        button.classList.toggle("is-selected", key === dateFilter.value);
+        const label = state !== "ready" ? "Status unavailable" : isBooked && isBlocked ? "Booked and unavailable" : isBooked ? "Booked" : isBlocked ? "Unavailable" : "No active booking";
+        button.setAttribute("aria-label", `${key}, ${label}`);
+        button.setAttribute("aria-pressed", String(key === dateFilter.value));
+        button.title = label;
+        button.addEventListener("click", () => {
+          dateFilter.value = key;
+          dateFilter.dispatchEvent(new Event("change", { bubbles: true }));
+          setDateCalendarOpen(false);
+          dateFilter.focus();
+        });
+        days.appendChild(button);
+      }
+      if (focusedDate) days.querySelector(`[data-date="${focusedDate}"]`)?.focus({ preventScroll: true });
+      calendarStatus.textContent = state === "loading" ? "Loading booking dates…" : state === "error" ? "Booking status could not be loaded. You can still filter by date." : "Select any date to filter the booking list.";
+    }
+    async function refreshDateCalendar() {
+      const request = ++requestId;
+      state = "loading"; drawDateCalendar();
+      try {
+        const response = await fetch("../../api/admin_booking_calendar.php", { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
+        const data = await response.json();
+        if (!response.ok || !data.success || !Array.isArray(data.bookings) || !Array.isArray(data.blockedDates)) throw new Error("Calendar unavailable");
+        if (request !== requestId) return;
+        booked = new Set(data.bookings.map((item) => item.date));
+        blocked = new Set(data.blockedDates.map((item) => item.date));
+        state = "ready";
+      } catch (_) {
+        if (request !== requestId) return;
+        booked = new Set(); blocked = new Set(); state = "error";
+      }
+      drawDateCalendar();
+    }
+    function setDateCalendarOpen(open) {
+      dateCalendar.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) { setMonthFromInput(); refreshDateCalendar(); }
+    }
+    toggle.addEventListener("click", () => setDateCalendarOpen(dateCalendar.hidden));
+    dateFilter.addEventListener("click", () => { if (dateCalendar.hidden) setDateCalendarOpen(true); });
+    dateFilter.addEventListener("change", () => { setMonthFromInput(); drawDateCalendar(); });
+    dateCalendar.querySelector(".booking-date-prev").addEventListener("click", () => { month.setMonth(month.getMonth() - 1); drawDateCalendar(); });
+    dateCalendar.querySelector(".booking-date-next").addEventListener("click", () => { month.setMonth(month.getMonth() + 1); drawDateCalendar(); });
+    dateCalendar.querySelector(".booking-date-clear").addEventListener("click", () => {
+      dateFilter.value = ""; dateFilter.dispatchEvent(new Event("change", { bubbles: true })); setDateCalendarOpen(false); dateFilter.focus();
+    });
+    document.addEventListener("click", (event) => { if (!dateFilterWrap.contains(event.target)) setDateCalendarOpen(false); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !dateCalendar.hidden) { setDateCalendarOpen(false); toggle.focus(); } });
+    window.setInterval(() => { if (!dateCalendar.hidden && !document.hidden) refreshDateCalendar(); }, 15000);
+  }
   function render() {
     let list = read(),
       q = ($search.val() || "").toLowerCase(),

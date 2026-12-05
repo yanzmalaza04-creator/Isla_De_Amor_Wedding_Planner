@@ -24,7 +24,7 @@ $islaAdminSession = admin_require_login();
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/bookings.css?v=20261202-export-width-7">
+    <link rel="stylesheet" href="../css/bookings.css?v=20261205-booking-date-calendar">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
@@ -899,7 +899,7 @@ $islaAdminSession = admin_require_login();
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="../js/bookings.js?v=20261205-refunds"></script>
+    <script src="../js/bookings.js?v=20261205-booking-date-calendar"></script>
 </body>
 
 </html>

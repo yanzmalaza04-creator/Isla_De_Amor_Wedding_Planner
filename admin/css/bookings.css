@@ -3177,3 +3177,78 @@ body.dark-mode .booking-create-modal .btn-close {
     overflow-y: auto;
   }
 }
+
+/* Booking date filter: keep the date input editable and show calendar status. */
+.booking-section .booking-search .booking-date-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 215px;
+  min-width: 210px;
+}
+.booking-section .booking-search .booking-date-filter > input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 3px;
+}
+.booking-date-filter input::-webkit-calendar-picker-indicator { display: none; }
+.booking-section .booking-search .booking-date-toggle {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  color: #9b626c;
+}
+.booking-section .booking-search .booking-date-toggle:hover { background: #f7e9e7; }
+.booking-section .booking-search .booking-date-calendar {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1200;
+  width: min(330px, calc(100vw - 48px));
+  padding: 16px;
+  border: 1px solid #ead8d2;
+  border-radius: 16px;
+  background: #fffdfa;
+  color: #493b39;
+  box-shadow: 0 18px 45px rgba(56, 36, 38, .2);
+}
+.booking-date-calendar[hidden] { display: none; }
+.booking-date-calendar-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.booking-date-calendar-head strong { font-size: 15px; }
+.booking-section .booking-search .booking-date-calendar-head button {
+  width: 32px; height: 32px; background: #f7eeeb; color: #784e56; font-size: 22px; line-height: 1;
+}
+.booking-date-weekdays, .booking-date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.booking-date-weekdays { margin-bottom: 5px; color: #8e7b76; font-size: 11px; font-weight: 700; }
+.booking-section .booking-search .booking-date-calendar .booking-date-day {
+  width: 100%; height: 36px; border: 1px solid transparent; border-radius: 9px;
+  background: #f8f5f3; color: #493b39; font-size: 12px; font-weight: 600;
+}
+.booking-section .booking-search .booking-date-calendar .booking-date-day.is-booked { background: #f7d9dd; border-color: #e7aab4; color: #873548; }
+.booking-section .booking-search .booking-date-calendar .booking-date-day.is-blocked { background: #fff0cf; border-color: #e6c989; color: #795a15; }
+.booking-section .booking-search .booking-date-calendar .booking-date-day.is-selected { outline: 2px solid #9f5568; outline-offset: -2px; }
+.booking-section .booking-search .booking-date-calendar button:focus-visible,
+.booking-section .booking-search .booking-date-toggle:focus-visible { outline: 3px solid #b67182; outline-offset: 2px; }
+.booking-date-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 13px; color: #786b68; font-size: 10px; }
+.booking-date-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.booking-date-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #f8f5f3; border: 1px solid #e0d8d4; }
+.booking-date-legend i.booked { background: #f7d9dd; border-color: #e7aab4; }
+.booking-date-legend i.blocked { background: #fff0cf; border-color: #e6c989; }
+.booking-date-status { margin: 10px 0 0; color: #786b68; font-size: 11px; }
+.booking-section .booking-search .booking-date-calendar .booking-date-clear {
+  width: auto; height: auto; margin-top: 9px; padding: 4px 0; background: transparent; color: #a45e68; font-size: 11px; font-weight: 700;
+}
+body.dark-mode.admin-page .booking-section .booking-search .booking-date-calendar { background: #102d40 !important; color: #d0e0e8; border-color: #587181; }
+body.dark-mode .booking-date-legend, body.dark-mode .booking-date-status, body.dark-mode .booking-date-weekdays { color: #c7dce5; }
+body.dark-mode .booking-section .booking-search .booking-date-calendar .booking-date-day { background: #234659; color: #eff7fa; }
+body.dark-mode .booking-section .booking-search .booking-date-calendar .booking-date-day.is-booked { background: #7d3e51; color: #fff; border-color: #d48a9a; }
+body.dark-mode .booking-section .booking-search .booking-date-calendar .booking-date-day.is-blocked { background: #695323; color: #fff1c2; border-color: #cba95c; }
+body.dark-mode .booking-section .booking-search .booking-date-calendar .booking-date-clear { color: #9fdae5; }
+@media (max-width: 680px) {
+  .booking-section .booking-search > .booking-date-filter { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; }
+  .booking-section .booking-search .booking-date-calendar {
+    position: fixed; top: 50%; right: auto; left: 50%;
+    max-height: calc(100dvh - 32px); overflow-y: auto; transform: translate(-50%, -50%);
+  }
+}
