@@ -937,6 +937,12 @@ tbody tr:hover {
 .cancelled-key {
   background: #c98585;
 }
+.completed-key {
+  background: #668fae;
+}
+.rejected-key {
+  background: #a86a83;
+}
 .recent-panel {
   margin-top: 0;
 }
@@ -2977,6 +2983,25 @@ body.dark-mode.admin-page .admin-page-header .theme-toggle:hover {
   .chat-panel {
     min-height: 440px;
   }
+}
+
+.dashboard-topbar .topbar-tools { min-width: 0; }
+.dashboard-topbar .admin-profile { min-width: 0; max-width: 360px; }
+.dashboard-topbar .admin-avatar { flex: 0 0 38px; }
+.dashboard-topbar .admin-profile-copy { min-width: 0; overflow: hidden; }
+.dashboard-topbar .admin-profile-name,
+.dashboard-topbar .admin-profile-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-topbar .profile-chevron { flex: 0 0 auto; }
+
+@media (max-width: 680px) {
+  .dashboard-topbar .topbar-tools {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .dashboard-topbar .today-label { flex: 1 0 100%; }
+  .dashboard-topbar .admin-profile { flex: 1 1 120px; min-width: 0; max-width: 100%; }
 }
 
 @media (max-width: 1100px) {

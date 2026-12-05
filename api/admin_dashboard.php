@@ -217,6 +217,7 @@ try {
         'confirmed' => 0,
         'cancelled' => 0,
         'completed' => 0,
+        'rejected' => 0,
         'revenue' => 0,
     ];
 
@@ -252,10 +253,11 @@ try {
                 COALESCE(SUM(status = 'confirmed'), 0) AS confirmed,
                 COALESCE(SUM(status = 'cancelled'), 0) AS cancelled,
                 COALESCE(SUM(status = 'completed'), 0) AS completed,
+                COALESCE(SUM(status = 'rejected'), 0) AS rejected,
                 COALESCE(
                     SUM(
                         CASE
-                            WHEN status <> 'cancelled' THEN total_amount
+                            WHEN status NOT IN ('cancelled', 'rejected') THEN total_amount
                             ELSE 0
                         END
                     ),

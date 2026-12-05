@@ -8,8 +8,8 @@ $(function () {
   const money = (amount) =>
     "₱" +
     Number(amount || 0).toLocaleString("en-PH", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     });
 
   const displayDate = (value) => {
@@ -93,7 +93,7 @@ $(function () {
     $(".recent-bookings-table").toggle(recent.length > 0);
 
     recent.forEach((item) => {
-      const name = item.customer_name || "Guest";
+      const name = item.client_name || item.customer_name || "Guest";
       const packageName = item.package_name || "Wedding booking";
       const status = String(item.status || "pending").toLowerCase();
 
@@ -150,6 +150,8 @@ $(function () {
     $("#statusPending").text(bookings.pending || 0);
     $("#statusConfirmed").text(bookings.confirmed || 0);
     $("#statusCancelled").text(bookings.cancelled || 0);
+    $("#statusCompleted").text(bookings.completed || 0);
+    $("#statusRejected").text(bookings.rejected || 0);
 
     const totalBookings = Number(bookings.total || 0);
     $("#chartTotal").text(totalBookings);

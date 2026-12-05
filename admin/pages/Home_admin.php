@@ -203,7 +203,7 @@ function adminHtml(mixed $value): string
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/dashboard.css?v=20261202-ocean-dark-6">
+    <link rel="stylesheet" href="../css/dashboard.css?v=20261205-dashboard-fixes">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
@@ -873,7 +873,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                 </div>
 
                 <div class="metric-note">
-                    From active reservations
+                    Based on pending, confirmed and completed bookings
                 </div>
 
             </article>
@@ -1112,11 +1112,35 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                     <div>
 
                         <span class="status-key">
+                            <i class="completed-key"></i>
+                            Completed
+                        </span>
+
+                        <strong id="statusCompleted">0</strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span class="status-key">
                             <i class="cancelled-key"></i>
                             Cancelled
                         </span>
 
                         <strong id="statusCancelled">0</strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span class="status-key">
+                            <i class="rejected-key"></i>
+                            Rejected
+                        </span>
+
+                        <strong id="statusRejected">0</strong>
 
                     </div>
 
@@ -1274,7 +1298,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
 
 <!-- DASHBOARD AND ADMIN SHELL -->
 <script
-    src="../js/dashboard.js?v=20261205-site-dialogs"
+    src="../js/dashboard.js?v=20261205-dashboard-fixes"
 ></script>
 
 </body>
