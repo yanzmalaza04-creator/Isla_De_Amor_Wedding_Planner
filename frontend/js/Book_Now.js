@@ -644,12 +644,10 @@
                     if (packageSelect && packageSelect.tagName === "SELECT") {
                         const packageOption = packageSelect.options[packageSelect.selectedIndex];
                         if (packageOption && packageOption.value) {
-                            total += Number(packageOption.dataset.price) ||
-                                Number(readStorage("selectedPackagePrice", 0)) || 0;
+                            total += Number(packageOption.dataset.price) || 0;
                         }
                     } else if (packageSelect && packageSelect.value) {
-                        total += Number(packageSelect.dataset.price) ||
-                            Number(readStorage("selectedPackagePrice", 0)) || 0;
+                        total += Number(packageSelect.dataset.price) || 0;
                     }
 
                     getAll(".price-select").forEach(select => {
@@ -682,6 +680,13 @@
                     ) {
                         if (event.target.matches("#selectedPackage")) {
                             selectedPackage = event.target.value || "";
+                            const summary = getEl("#selectedServiceSummary");
+                            if (summary) {
+                                const price = event.target.selectedOptions[0]?.dataset.price || 0;
+                                summary.textContent = selectedPackage
+                                    ? `${selectedPackage} package selected — ${formatPrice(price)}`
+                                    : "No package selected yet. You can choose one above.";
+                            }
                         }
                         window.islaApplyPackageInclusions?.(event.target);
                         calculateTotal();
@@ -1096,21 +1101,6 @@
                     }
                 }
 
-                const currentEmailForPackage = getCurrentEmail();
-                const savedPackage = (
-                    currentEmailForPackage
-                        ? readStorage(`package_${currentEmailForPackage}`, "")
-                        : ""
-                ) || readStorage("selectedPackage", "");
-
-                if (typeof savedPackage === "string" && savedPackage.trim()) {
-                    selectedPackage = savedPackage;
-                }
-
-                if (preselectedPackageParam) {
-                    selectedPackage = preselectedPackageParam;
-                }
-
                 // ====================================================
                 // 10. LOVE METER ANIMATION
                 // ====================================================
@@ -1301,15 +1291,9 @@
                     // Wedding package cards are loaded from the `packages`
                     // table. Their option[data-id] is packages.id, not services.id.
                     const packageOption = getEl("#selectedPackage")?.selectedOptions?.[0];
-                    let packageId = packageOption
+                    const packageId = packageOption
                         ? safeText(packageOption.dataset.id || ( /^\d+$/.test(packageOption.value) ? packageOption.value : "" ))
                         : "";
-                    if (!packageId && selectedPackage) {
-                        const card = document.querySelector(`.package-select-btn[data-package="${selectedPackage}"]`);
-                        if (card && card.dataset.serviceId) {
-                            packageId = card.dataset.serviceId;
-                        }
-                    }
 
                     return {
                         clientName: getValue("clientName", "clientName", 0),
@@ -2188,6 +2172,7 @@
                             showSuccessModal();
                             bookingForm.reset();
                             selectedPackage = "";
+                            $("#selectedPackage").trigger("change");
                             window.islaApplyPackageInclusions?.();
                             calculateTotal();
                             updateGuestRecommendation();
@@ -2752,15 +2737,6 @@
                     }
                 }
 
-                function readValue(key) {
-                    try {
-                        return localStorage.getItem(key);
-                    } catch (error) {
-                        console.warn("Unable to read package selection:", error);
-                        return null;
-                    }
-                }
-
                 /* -----------------------------------------
                 FORMAT PRICE
                 ----------------------------------------- */
@@ -2933,42 +2909,46 @@
                         selectPackage(this, true);
                     });
 
+                // Keep the package cards in sync when the form dropdown is changed or cleared.
+                $selectedPackage.on("change.islaPackages", function () {
+                    selectedPackage = String(this.value || "");
+                    const option = this.selectedOptions?.[0];
+                    selectedPrice = Number(option?.dataset.price) || 0;
+                    selectedPackageId = option?.dataset.id || "";
+                    $packageButtons.each(function () {
+                        const name = String($(this).attr("data-package") || "");
+                        const selected = selectedPackage !== "" && name === selectedPackage;
+                        $(this).toggleClass("selected", selected)
+                            .attr("aria-pressed", String(selected))
+                            .text(selected ? "Selected ✓" : "Choose " + name);
+                        $(this).closest(".package-card")
+                            .toggleClass("package-selected", selected)
+                            .attr("aria-selected", String(selected));
+                    });
+                });
+
                 /* -----------------------------------------
-                RESTORE PREVIOUS SELECTION
+                SELECT A PACKAGE EXPLICITLY PASSED IN THE URL
                 ----------------------------------------- */
 
                 function restoreSelection() {
-                    const savedName = readValue(PACKAGE_STORAGE_KEY);
-                    const savedPrice = Number(readValue(PACKAGE_PRICE_KEY));
+                    const urlPackage = new URLSearchParams(window.location.search).get("package");
+                    if (!urlPackage) return;
 
-                    let $savedButton = $();
+                    const requested = urlPackage.toLowerCase();
+                    const catalogPackage = (window.islaPackages || []).find(item =>
+                        String(item.name || "").toLowerCase() === requested ||
+                        String(item.package_code || "").toLowerCase() === requested
+                    );
+                    const packageName = catalogPackage ? String(catalogPackage.name) : urlPackage;
+                    const $button = $packageButtons.filter(function () {
+                        return String($(this).attr("data-package") || "").toLowerCase() === packageName.toLowerCase();
+                    }).first();
 
-                    if (savedName) {
-                        $savedButton = $packageButtons.filter(function () {
-                            return $(this).attr("data-package") === savedName;
-                        }).first();
-                    }
-
-                    // Also support URL package preselection:
-                    // Book_Now.php?package=Gold
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const urlPackage = urlParams.get("package");
-
-                    if (urlPackage) {
-                        $savedButton = $packageButtons.filter(function () {
-                            return $(this).attr("data-package").toLowerCase() ===
-                                urlPackage.toLowerCase();
-                        }).first();
-                    }
-
-                    if ($savedButton.length) {
-                        selectPackage($savedButton[0], false);
-                        return;
-                    }
-
-                    // Do not invent a package selection if none was saved.
-                    if (savedName && Number.isFinite(savedPrice) && savedPrice > 0) {
-                        console.info("Saved package exists but is not present in this HTML.");
+                    if ($button.length) {
+                        selectPackage($button[0], false);
+                    } else {
+                        $("#selectedServiceSummary").text("The selected package is no longer available. Please choose another package.");
                     }
                 }
 

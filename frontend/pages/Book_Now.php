@@ -499,7 +499,7 @@ try {
        services rows). The cards below render from this list, and the
        package button posts packages.id. */
     $packageStatement = islaDatabase()->query(
-        "SELECT id, name, description, price, image_path, inclusions, inclusions AS freebies
+        "SELECT id, package_code, name, description, price, image_path, inclusions, inclusions AS freebies
          FROM packages
          WHERE is_active = 1
          ORDER BY sort_order, price, id"
@@ -2012,7 +2012,7 @@ function bookingPackageFeatures(mixed $value): array
     </script>
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Book_Now.js?v=20261205-booking-selection" defer></script>
+    <script src="../js/Book_Now.js?v=20261205-explicit-package" defer></script>
     <script src="../js/package-inclusions.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/booking-date-availability.js?v=20261209" defer></script>
 </body>
