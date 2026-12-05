@@ -270,7 +270,7 @@ $(function () {
         await apiPost("update_status", { id: id, status: "inactive" });
         await loadCustomers();
       } catch (err) {
-        alert(err.message || "Could not deactivate customer.");
+        window.IslaUI.notice(err.message || "Could not deactivate customer.");
       }
     });
 

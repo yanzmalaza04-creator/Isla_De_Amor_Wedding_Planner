@@ -290,34 +290,7 @@
         ==================================================== */
 
         function notify(message, type) {
-            const $toast = $("#authToast");
-
-            if (
-                $toast.length &&
-                window.bootstrap &&
-                window.bootstrap.Toast
-            ) {
-                $toast.find(".toast-body").text(message);
-
-                $toast.removeClass(
-                    "text-bg-success text-bg-danger text-bg-info"
-                );
-
-                if (type === "success") {
-                    $toast.addClass("text-bg-success");
-                } else if (type === "error") {
-                    $toast.addClass("text-bg-danger");
-                } else {
-                    $toast.addClass("text-bg-info");
-                }
-
-                window.bootstrap.Toast
-                    .getOrCreateInstance($toast[0])
-                    .show();
-
-            } else {
-                window.alert(message);
-            }
+            window.IslaUI.notice(message, type);
         }
 
 

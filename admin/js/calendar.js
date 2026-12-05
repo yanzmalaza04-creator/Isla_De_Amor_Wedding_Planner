@@ -353,7 +353,7 @@
       archive.addEventListener('click', () => sendAction(notificationView === 'archived' ? 'restore' : 'archive', notification.id));
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'ida-notif-action is-delete';
       remove.title = 'Delete notification'; remove.setAttribute('aria-label', remove.title); remove.innerHTML = '<i class="fa-regular fa-trash-can" aria-hidden="true"></i>';
-      remove.addEventListener('click', () => { if (window.confirm('Permanently delete this notification?')) sendAction('delete', notification.id); });
+      remove.addEventListener('click', async () => { if (await window.IslaUI.confirm('Permanently delete this notification?', { confirmLabel: 'Delete', cancelLabel: 'Cancel' })) sendAction('delete', notification.id); });
       actions.append(archive, remove); card.append(content, actions); list.append(card);
     });
   };

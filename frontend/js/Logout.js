@@ -76,7 +76,7 @@ $(document).ready(function () {
                         .prop("disabled", false)
                         .html(originalText);
 
-                    alert(
+                    window.IslaUI.notice(
                         result.message ||
                         "Unable to sign out. Please try again."
                     );
@@ -116,7 +116,7 @@ $(document).ready(function () {
                     message = xhr.responseJSON.message;
                 }
 
-                alert(message);
+                window.IslaUI.notice(message);
             }
         });
     });

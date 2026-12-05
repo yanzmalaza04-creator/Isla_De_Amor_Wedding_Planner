@@ -638,9 +638,9 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
             z-index: 1201 !important;
         }
     </style>
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-ocean-dark-5">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
-    <script src="../js/delete-confirm.js?v=20261201"></script>
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 

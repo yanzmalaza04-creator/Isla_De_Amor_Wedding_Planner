@@ -384,3 +384,13 @@ body.dark-mode .ida-notif-panel :is(button, .ida-notif-open):focus-visible {
   outline: 2px solid #e1bd79 !important;
   outline-offset: 2px;
 }
+
+/* In-page notices and dialogs shared by customer and admin pages. */
+.ida-ui-notices{position:fixed;z-index:100000;right:1rem;bottom:1rem;width:min(350px,calc(100vw - 2rem));display:grid;gap:.55rem;max-height:calc(100dvh - 2rem);overflow-y:auto;pointer-events:auto;font-family:inherit}
+.ida-ui-notice{position:relative;pointer-events:auto;display:grid;gap:.3rem;padding:1rem 2.6rem 1rem 1rem;border:1px solid #279464;border-left:4px solid #008b55;border-radius:13px;background:#e8fff3;color:#075c3d;box-shadow:0 8px 28px #0002;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
+.ida-ui-notice[data-type="error"]{background:#fff0f0;color:#842536;border-color:#c45363}.ida-ui-notice[data-type="warning"]{background:#fff8e6;color:#76521a;border-color:#c8952f}.ida-ui-notice[data-type="info"]{background:#effaff;color:#164f60;border-color:#4f9caf}
+.ida-ui-notice-close{position:absolute;top:.45rem;right:.55rem;border:0;background:transparent;color:inherit;font-size:1.35rem;line-height:1;cursor:pointer}
+.ida-ui-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(440px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);border:1px solid #dfc9d0;border-radius:20px;padding:1.5rem;background:#fffaf7;color:#382b32;box-shadow:0 20px 60px #0004;font-family:inherit;line-height:1.5}
+.ida-ui-dialog::backdrop{background:#190e15a8}.ida-ui-dialog h2{margin:0 0 .5rem;font-family:Georgia,serif;font-size:1.4rem}.ida-ui-dialog-message{margin:.4rem 0 1rem;white-space:pre-wrap;overflow-wrap:anywhere}.ida-ui-dialog-label{display:grid;gap:.4rem;font-size:.9rem}.ida-ui-dialog-label input,.ida-ui-dialog-label textarea{box-sizing:border-box;width:100%;padding:.7rem;border:1px solid #bfaab1;border-radius:9px;background:#fff;color:#34272d;font:inherit}.ida-ui-dialog-label textarea{min-height:6rem;resize:vertical}
+.ida-ui-dialog-actions{display:flex;gap:.65rem;margin-top:1.2rem}.ida-ui-dialog-actions button{flex:1;min-height:44px;border:1px solid #caaeb9;border-radius:9px;padding:.6rem;cursor:pointer;font:inherit}.ida-ui-dialog-cancel{background:transparent;color:inherit}.ida-ui-dialog-confirm{background:#943d60;color:white;border-color:#943d60!important}.ida-ui-dialog :focus-visible,.ida-ui-notice-close:focus-visible{outline:3px solid #ca7295;outline-offset:2px}
+body.dark-mode .ida-ui-dialog,[data-theme="dark"] .ida-ui-dialog{background:#28232b;color:#f5eaf0;border-color:#63505d}body.dark-mode .ida-ui-dialog-label input,body.dark-mode .ida-ui-dialog-label textarea{background:#1e1a21;color:#fff;border-color:#63505d}

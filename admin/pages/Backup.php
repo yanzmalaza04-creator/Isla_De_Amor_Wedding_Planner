@@ -19,9 +19,9 @@ $admin = admin_require_login();
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../css/dashboard.css?v=20261202-ocean-dark-5">
     <link rel="stylesheet" href="../css/backup.css?v=20261202-ocean-dark-5">
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-restore-scope-1">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
-    <script src="../js/delete-confirm.js?v=20261202-restore-scope-1"></script>
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body class="admin-page">
@@ -842,10 +842,10 @@ $admin = admin_require_login();
                         },
                         body: f
                     });
-                    alert(d.message + ' (' + (d.size / 1048576).toFixed(2) + ' MB)');
+                    window.IslaUI.notice(d.message + ' (' + (d.size / 1048576).toFixed(2) + ' MB)');
                     await load()
                 } catch (e) {
-                    alert(e.message)
+                    window.IslaUI.notice(e.message)
                 } finally {
                     btn.disabled = false;
                     btn.textContent = old
@@ -866,7 +866,7 @@ $admin = admin_require_login();
                         URL.revokeObjectURL(a.href)
                     } else if (action === 'verify') {
                         const d = await call(api + '?action=verify&file=' + encodeURIComponent(file));
-                        alert(d.message)
+                        window.IslaUI.notice(d.message)
                     } else if (action === 'restore') {
                         const scope = await window.IslaDeleteConfirm.chooseScope({
                             title: 'Restore Backup?',
@@ -894,7 +894,7 @@ $admin = admin_require_login();
                             },
                             body: f
                         });
-                        alert(d.message);
+                        window.IslaUI.notice(d.message);
                         await load()
                     } else {
                         await window.IslaDeleteConfirm.run({
@@ -918,14 +918,14 @@ $admin = admin_require_login();
                         })
                     }
                 } catch (err) {
-                    alert(err.message)
+                    window.IslaUI.notice(err.message)
                 }
             });
             const resetBtn = document.getElementById('backupResetData');
             if (resetBtn) {
                 resetBtn.addEventListener('click', async () => {
                     if (!window.IslaDeleteConfirm) {
-                        alert('The confirmation dialog is unavailable. Refresh the page and try again.');
+                        window.IslaUI.notice('The confirmation dialog is unavailable. Refresh the page and try again.');
                         return;
                     }
                     const firstConfirmed = await window.IslaDeleteConfirm.confirm({
@@ -967,7 +967,7 @@ $admin = admin_require_login();
                     }
                 });
             }
-            document.getElementById('backupRefresh').onclick = () => load().catch(e => alert(e.message));
+            document.getElementById('backupRefresh').onclick = () => load().catch(e => window.IslaUI.notice(e.message));
             load().catch(e => body.innerHTML = `<tr><td colspan="5">${esc(e.message)}</td></tr>`);
         })();
         /* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */

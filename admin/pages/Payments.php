@@ -19,9 +19,9 @@ $admin = admin_require_login();
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../css/dashboard.css?v=20261202-ocean-dark-5">
     <link rel="stylesheet" href="../css/payments.css?v=20261202-ocean-dark-5">
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-ocean-dark-5">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
-    <script src="../js/delete-confirm.js?v=20261201"></script>
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body class="admin-page">
@@ -806,7 +806,7 @@ $admin = admin_require_login();
         window.ISLA_ADMIN_CSRF = <?= json_encode(admin_csrf_token()) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/payments.js?v=20261204-payment-balances"></script>
+    <script src="../js/payments.js?v=20261205-site-dialogs"></script>
 </body>
 
 </html>

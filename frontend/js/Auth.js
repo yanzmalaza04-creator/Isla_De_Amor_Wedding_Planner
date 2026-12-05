@@ -22,7 +22,7 @@ function apiRequest(body) {
     }
 
 function showError(message) {
-        alert(message); // simple muna; palitan ng toast kapag may toast system na
+        window.IslaUI.notice(message, "error");
     }
 
 function handleResult(result, button) {

@@ -911,7 +911,7 @@ $(document)
             "click",
                         'a[href], button[data-booking-link], [data-booking-link], [data-booking-package]',
 
-            function (event) {
+            async function (event) {
                 const $control = $(this);
 
                 if (!isBookingControl($control)) return;
@@ -919,7 +919,7 @@ $(document)
                 if (!isLoggedIn()) {
                     event.preventDefault();
 
-                    const goToLogin = window.confirm(
+                    const goToLogin = await window.IslaUI.confirm(
                         "Please sign in or register before booking a wedding service. Go to the login page?"
                     );
 

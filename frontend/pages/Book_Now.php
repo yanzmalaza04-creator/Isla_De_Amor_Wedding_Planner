@@ -629,9 +629,9 @@ function bookingPackageFeatures(mixed $value): array
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-ocean-dark-5">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
-    <script src="../js/delete-confirm.js?v=20261201"></script>
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body class="booking-page">
@@ -2012,7 +2012,7 @@ function bookingPackageFeatures(mixed $value): array
     </script>
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Book_Now.js?v=20261204-package-inclusions" defer></script>
+    <script src="../js/Book_Now.js?v=20261205-site-dialogs" defer></script>
     <script src="../js/package-inclusions.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/booking-date-availability.js?v=20261209" defer></script>
 </body>

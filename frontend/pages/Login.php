@@ -137,6 +137,8 @@ if ($sessionUser !== null) {
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- FRONTEND POLISH CSS -->
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body>
@@ -680,7 +682,7 @@ if ($sessionUser !== null) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- LOGIN SYSTEM -->
-    <script src="../js/Login.js?v=20261204-password-reset"></script>
+    <script src="../js/Login.js?v=20261205-site-dialogs"></script>
 
     <!-- FRONTEND POLISH -->
 </body>

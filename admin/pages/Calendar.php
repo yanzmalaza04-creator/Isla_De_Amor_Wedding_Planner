@@ -21,6 +21,8 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <link rel="stylesheet" href="../css/bookings.css">
     <link rel="stylesheet" href="../../api/theme.css.php">
     <link rel="stylesheet" href="../css/calendar.css?v=20261210">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body class="admin-page">
@@ -102,7 +104,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <script>
         window.calendarCsrfToken = <?= json_encode(admin_csrf_token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
-    <script src="../js/calendar.js?v=20261210" defer></script>
+    <script src="../js/calendar.js?v=20261205-site-dialogs" defer></script>
 </body>
 
 </html>

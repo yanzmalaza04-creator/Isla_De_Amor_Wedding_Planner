@@ -139,26 +139,26 @@ $(function () {
     const name = $name.val().trim(),
       email = $email.val().trim();
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      alert("Enter an admin name and valid email address.");
+      window.IslaUI.notice("Enter an admin name and valid email address.");
       return;
     }
     try {
       await apiPost("update_profile", { name, email });
       preview();
       $(window).trigger("admin:profilechange");
-      alert("Profile saved to the database.");
+      window.IslaUI.notice("Profile saved to the database.", "success");
       await loadSettings();
     } catch (err) {
-      alert(err.message || "Could not save profile.");
+      window.IslaUI.notice(err.message || "Could not save profile.");
     }
   });
 
   $passwordSave.on("click", async function () {
-    const current = prompt("Current password:");
+    const current = await window.IslaUI.input("Current password:", "", { type: "password" });
     if (current === null || current === "") return;
-    const newPass = prompt("New password (min 8 chars):");
+    const newPass = await window.IslaUI.input("New password (min 8 chars):", "", { type: "password" });
     if (newPass === null || newPass === "") return;
-    const confirmPass = prompt("Confirm new password:");
+    const confirmPass = await window.IslaUI.input("Confirm new password:", "", { type: "password" });
     if (confirmPass === null || confirmPass === "") return;
     try {
       await apiPost("change_password", {
@@ -166,9 +166,9 @@ $(function () {
         new_password: newPass,
         confirm_password: confirmPass,
       });
-      alert("Password changed successfully.");
+      window.IslaUI.notice("Password changed successfully.", "success");
     } catch (err) {
-      alert(err.message || "Could not change password.");
+      window.IslaUI.notice(err.message || "Could not change password.");
     }
   });
 

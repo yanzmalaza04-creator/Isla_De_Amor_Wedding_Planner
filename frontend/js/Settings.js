@@ -141,8 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ======================================================== */
 
     if (localStorage.getItem("isLoggedIn") !== "true") {
-        alert("Please log in first.");
-        window.location.href = LOGIN_PAGE;
+        window.IslaUI.redirect(LOGIN_PAGE, "Please log in first.", "warning");
         return;
     }
 
@@ -151,8 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (!currentEmail) {
-        alert("Your account email could not be found. Please log in again.");
-        window.location.href = LOGIN_PAGE;
+        window.IslaUI.redirect(LOGIN_PAGE, "Your account email could not be found. Please log in again.", "warning");
         return;
     }
 
@@ -344,13 +342,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const email = normalizeEmail(emailInput?.value);
 
         if (!fullName) {
-            alert("Full Name is required.");
+            window.IslaUI.notice("Full Name is required.");
             fullNameInput?.focus();
             return false;
         }
 
         if (!email) {
-            alert("Email Address is required.");
+            window.IslaUI.notice("Email Address is required.");
             emailInput?.focus();
             return false;
         }
@@ -358,7 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailPattern.test(email)) {
-            alert("Please enter a valid email address.");
+            window.IslaUI.notice("Please enter a valid email address.");
             emailInput?.focus();
             return false;
         }
@@ -392,37 +390,37 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (!currentPassword) {
-            alert("Please enter your current password.");
+            window.IslaUI.notice("Please enter your current password.");
             currentPasswordInput?.focus();
             return { valid: false };
         }
 
         if (!newPassword) {
-            alert("Please enter your new password.");
+            window.IslaUI.notice("Please enter your new password.");
             newPasswordInput?.focus();
             return { valid: false };
         }
 
         if (newPassword.length < 8) {
-            alert("Your new password must contain at least 8 characters.");
+            window.IslaUI.notice("Your new password must contain at least 8 characters.");
             newPasswordInput?.focus();
             return { valid: false };
         }
 
         if (new TextEncoder().encode(newPassword).length > 72) {
-            alert("Your new password must not exceed 72 bytes.");
+            window.IslaUI.notice("Your new password must not exceed 72 bytes.");
             newPasswordInput?.focus();
             return { valid: false };
         }
 
         if (newPassword !== confirmPassword) {
-            alert("Your new password and confirmation do not match.");
+            window.IslaUI.notice("Your new password and confirmation do not match.");
             confirmPasswordInput?.focus();
             return { valid: false };
         }
 
         if (newPassword === currentPassword) {
-            alert("Your new password must be different from your current password.");
+            window.IslaUI.notice("Your new password must be different from your current password.");
             newPasswordInput?.focus();
             return { valid: false };
         }
@@ -548,7 +546,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const newPhone = (phoneInput?.value || "").trim();
         const newLocation = (locationInput?.value || "").trim();
         if (newEmail !== currentEmail) {
-            alert("Your account email cannot be changed from Settings.");
+            window.IslaUI.notice("Your account email cannot be changed from Settings.");
             emailInput?.focus();
             return;
         }
@@ -674,7 +672,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (cancelBtn) {
         cancelBtn.addEventListener("click", () => {
             restoreSnapshot();
-            alert("Unsaved changes have been discarded.");
+            window.IslaUI.notice("Unsaved changes have been discarded.");
         });
     }
 

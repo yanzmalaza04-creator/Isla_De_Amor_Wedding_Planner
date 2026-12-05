@@ -59,6 +59,8 @@ header('Expires: 0');
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- Additional CSS -->
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body>
@@ -267,7 +269,7 @@ header('Expires: 0');
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Logout JavaScript -->
-    <script src="../js/Logout.js?v=20261202-user-theme"></script>
+    <script src="../js/Logout.js?v=20261205-site-dialogs"></script>
 
     <!-- Other JavaScript -->
 </body>

@@ -287,7 +287,7 @@
         }
 
         function showNotice(message) {
-            window.alert(String(message ?? ""));
+            window.IslaUI.notice(String(message ?? ""));
         }
 
                 // ====================================================

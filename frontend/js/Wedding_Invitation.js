@@ -1517,14 +1517,14 @@ if (invitationId) {
                 textarea.remove();
 
                 if (!copied) {
-                    window.prompt("Copy your invitation link:", text);
+                    await window.IslaUI.input("Copy your invitation link:", text, { readOnly: true, select: true, confirmLabel: "Done" });
                     return false;
                 }
             }
 
             return true;
         } catch (error) {
-            window.prompt("Copy your invitation link:", text);
+            await window.IslaUI.input("Copy your invitation link:", text, { readOnly: true, select: true, confirmLabel: "Done" });
             return false;
         }
     }

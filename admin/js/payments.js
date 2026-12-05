@@ -53,9 +53,9 @@
       let receivedAmount;
       if (status === "partially_paid") {
         const row = rows.find((item) => String(item.id) === String(el.dataset.id));
-        receivedAmount = prompt("Enter the amount actually received and verified for this payment (₱):", row?.received_amount ?? "");
+        receivedAmount = await window.IslaUI.input("Enter the amount actually received and verified for this payment (₱):", row?.received_amount ?? "");
         if (receivedAmount === null) { el.value = previous; return; }
-      } else if (status === "paid" && !confirm("Confirm the full record amount was received and verified?")) {
+      } else if (status === "paid" && !await window.IslaUI.confirm("Confirm the full record amount was received and verified?", { confirmLabel: "Confirm", cancelLabel: "Cancel" })) {
         el.value = previous;
         return;
       }
@@ -68,7 +68,7 @@
         await load();
       } catch (e) {
         el.value = previous;
-        alert(e.message);
+        window.IslaUI.notice(e.message);
       }
     }
     body.querySelectorAll(".status-select").forEach((el) => {
@@ -100,7 +100,7 @@
   );
   ["payStatus", "payFrom", "payTo"].forEach((id) =>
     $(id).addEventListener("change", () =>
-      load().catch((e) => alert(e.message)),
+      load().catch((e) => window.IslaUI.notice(e.message)),
     ),
   );
   $("payExport").addEventListener("click", () => {
@@ -150,7 +150,7 @@
           .join("");
       modal.show();
     } catch (e) {
-      alert("Could not load bookings: " + e.message);
+      window.IslaUI.notice("Could not load bookings: " + e.message);
     }
   };
   $("paymentForm").onsubmit = async (e) => {
@@ -167,12 +167,12 @@
           notes: $("paymentNotes").value,
         }),
       });
-      alert(d.message + " Reference: " + d.reference);
+      window.IslaUI.notice(d.message + " Reference: " + d.reference, "success");
       modal.hide();
       e.target.reset();
       await load();
     } catch (err) {
-      alert(err.message);
+      window.IslaUI.notice(err.message);
     }
   };
   load().catch((e) => {

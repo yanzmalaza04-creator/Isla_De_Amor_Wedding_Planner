@@ -276,9 +276,9 @@ function servicesRenderCard(array $service, array $fallbacks): void
 
     <!-- Original Isla De Amor CSS: preserve custom design -->
     <link rel="stylesheet" href="../css/Services.css?v=20261202-search-scroll">
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-ocean-dark-5">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
-    <script src="../js/delete-confirm.js?v=20261201"></script>
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body>
@@ -1365,7 +1365,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
 
     <!-- Isla De Amor Services JavaScript -->
     <script src="../js/catalog-search.js?v=20261202-live-categories"></script>
-    <script src="../js/Services.js?v=20261202-live-categories"></script>
+    <script src="../js/Services.js?v=20261205-site-dialogs"></script>
     <!-- Shared favorites module: syncs service/package hearts with MySQL -->
     <script src="../js/Favorites.js?v=20261202-user-theme-sound"></script>
 </body>

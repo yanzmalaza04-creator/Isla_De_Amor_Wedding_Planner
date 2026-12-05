@@ -124,7 +124,7 @@
         }
 
         function showMessage(message) {
-            window.alert(message);
+            window.IslaUI.notice(message);
         }
 
         function escapeHTML(value) {
@@ -819,7 +819,7 @@
             );
         }
 
-        document.addEventListener("click", function (event) {
+        document.addEventListener("click", async function (event) {
             const target = event.target;
             if (!target?.closest) return;
 
@@ -832,7 +832,7 @@
             if (!isLoggedIn()) {
                 event.preventDefault();
 
-                const goToLogin = window.confirm(
+                const goToLogin = await window.IslaUI.confirm(
                     "Please sign in or register before booking a wedding service. Go to the login page?"
                 );
 
@@ -1174,9 +1174,9 @@
             });
         }
 
-        function selectPackage(option) {
+        async function selectPackage(option) {
             if (!isLoggedIn()) {
-                const goToLogin = window.confirm(
+                const goToLogin = await window.IslaUI.confirm(
                     "Please log in to save your wedding package. Go to the login page?"
                 );
 

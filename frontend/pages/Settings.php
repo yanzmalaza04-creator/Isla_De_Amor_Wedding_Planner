@@ -33,9 +33,9 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- FONT AWESOME -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-account-save-modal">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
-    <script src="../js/delete-confirm.js?v=20261202-admin-notifications-1"></script>
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body>
@@ -703,7 +703,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/Settings.js?v=20261202-account-save-modal"></script>
+    <script src="../js/Settings.js?v=20261205-site-dialogs"></script>
 </body>
 
 </html>

@@ -170,9 +170,9 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
             }
         })();
     </script>
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-ocean-dark-5">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
-    <script src="../js/delete-confirm.js?v=20261201"></script>
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body>
@@ -840,7 +840,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
 
     <!-- Homepage interactions (keeps the existing IDs and storage keys) -->
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Home_page.js?v=20261202-live-categories" defer></script>
+    <script src="../js/Home_page.js?v=20261205-site-dialogs" defer></script>
 </body>
 
 </html>

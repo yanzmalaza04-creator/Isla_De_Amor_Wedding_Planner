@@ -454,8 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ======================================================== */
 
     if (!isLoggedIn || !userEmail) {
-        alert("Please log in first to view your bookings.");
-        window.location.href = "Login.php";
+        window.IslaUI.redirect("Login.php", "Please log in first to view your bookings.", "warning");
         return;
     }
 

@@ -354,13 +354,13 @@ $(function () {
           );
         }
         if (d.emailStatus === "queued") {
-          alert("Booking confirmed. The confirmation email is queued; check the email setup and scheduled email worker.");
+          window.IslaUI.notice("Booking confirmed. The confirmation email is queued; check the email setup and scheduled email worker.", "warning");
         }
         window.IslaAdminNotifications?.refresh();
         return loadBookings();
       })
       .catch((err) => {
-        alert(err.message || "The booking could not be updated.");
+        window.IslaUI.notice(err.message || "The booking could not be updated.");
       });
   }
   $(".booking-nav-btn").on("click", function () {
@@ -422,11 +422,11 @@ $(function () {
         },
       ).catch(() => {});
     });
-  $(document).on("click", ".update-payment-btn", function () {
+  $(document).on("click", ".update-payment-btn", async function () {
     const id = $(this).data("id"),
       status = $("#payment-status-" + id).val(),
       body = new URLSearchParams();
-    if (status === "paid" && !confirm("Confirm the full amount of the latest payment record was received and verified?")) return;
+    if (status === "paid" && !await window.IslaUI.confirm("Confirm the full amount of the latest payment record was received and verified?", { confirmLabel: "Confirm", cancelLabel: "Cancel" })) return;
     body.set("action", "payment_status");
     body.set("id", String(id));
     body.set("payment_status", status);
@@ -449,7 +449,7 @@ $(function () {
         return loadBookings();
       })
       .catch((err) =>
-        alert(err.message || "Payment status could not be updated."),
+        window.IslaUI.notice(err.message || "Payment status could not be updated."),
       );
   });
   $(".add-booking-btn").on("click", () => {

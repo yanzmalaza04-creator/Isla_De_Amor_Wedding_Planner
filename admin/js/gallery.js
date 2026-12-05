@@ -119,7 +119,7 @@ $(function () {
   $input.on("change", async function () {
     const files = Array.from(this.files || []);
     if (!files.length) return;
-    const selectedCategory = prompt(
+    const selectedCategory = await window.IslaUI.input(
       "Choose category: Beach, Garden, or Resort",
       "Beach",
     );
@@ -131,7 +131,7 @@ $(function () {
       (x) => x.toLowerCase() === selectedCategory.trim().toLowerCase(),
     );
     if (!normalized) {
-      alert("Please use Beach, Garden, or Resort.");
+      window.IslaUI.notice("Please use Beach, Garden, or Resort.");
       this.value = "";
       return;
     }
@@ -142,11 +142,11 @@ $(function () {
           file.type,
         )
       ) {
-        alert(file.name + ": only JPG, PNG, GIF, and WEBP images are allowed.");
+        window.IslaUI.notice(file.name + ": only JPG, PNG, GIF, and WEBP images are allowed.");
         continue;
       }
       if (file.size > 4 * 1024 * 1024) {
-        alert(file.name + ": image must be 4 MB or smaller.");
+        window.IslaUI.notice(file.name + ": image must be 4 MB or smaller.");
         continue;
       }
       const form = new FormData();
@@ -166,7 +166,7 @@ $(function () {
         if (!response.ok || !data.ok)
           throw new Error(data.message || "Upload failed.");
       } catch (error) {
-        alert(file.name + ": " + (error.message || "Upload failed."));
+        window.IslaUI.notice(file.name + ": " + (error.message || "Upload failed."));
       }
     }
     this.value = "";

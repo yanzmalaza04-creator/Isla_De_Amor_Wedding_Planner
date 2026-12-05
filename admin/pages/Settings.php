@@ -32,8 +32,8 @@ $themeFontOptions = [
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../css/settings.css?v=20261202-ocean-dark-5">
     <link id="islaThemeStylesheet" rel="stylesheet" href="<?= htmlspecialchars(url('api/theme.css.php'), ENT_QUOTES, 'UTF-8') ?>">
-    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261202-restore-scope-1">
-    <script src="../js/delete-confirm.js?v=20261202-admin-notifications-1"></script>
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
+    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
 <body class="admin-page">
@@ -839,7 +839,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>window.ISLA_HP_CSRF = <?php echo json_encode(admin_csrf_token()); ?>;</script>
-    <script src="../js/settings.js?v=20261202-notification-prefs-1"></script>
+    <script src="../js/settings.js?v=20261205-site-dialogs"></script>
 </body>
 
 </html>

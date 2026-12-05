@@ -535,7 +535,7 @@ if (localStorage.getItem(reminderKey)) {
             return;
         }
 
-alert(
+window.IslaUI.notice(
             `💍 Your wedding is ${daysLeft} day${daysLeft === 1 ? "" : "s"} away!`
         );
 
@@ -791,13 +791,13 @@ const name = (getElement("editName")?.value || "").trim();
             const location = (getElement("editLocation")?.value || "").trim();
 
 if (!name) {
-                alert("Please enter your full name.");
+                window.IslaUI.notice("Please enter your full name.");
                 getElement("editName")?.focus();
                 return;
             }
 
 if (!email) {
-                alert("Please enter your email address.");
+                window.IslaUI.notice("Please enter your email address.");
                 getElement("editEmail")?.focus();
                 return;
             }
@@ -805,7 +805,7 @@ if (!email) {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 if (!emailPattern.test(email)) {
-                alert("Please enter a valid email address.");
+                window.IslaUI.notice("Please enter a valid email address.");
                 getElement("editEmail")?.focus();
                 return;
             }
@@ -813,7 +813,7 @@ if (!emailPattern.test(email)) {
 const oldEmail = getCurrentUserEmail();
 
             if (oldEmail && oldEmail !== email) {
-    alert("Your account email cannot be changed from My Profile.");
+    window.IslaUI.notice("Your account email cannot be changed from My Profile.");
     getElement("editEmail")?.focus();
     return;
             }
@@ -823,10 +823,10 @@ if (saveButton) saveButton.disabled = true;
 try {
     await updateStoredUser({ name, email, phone, location });
     closeEditPanel();
-    alert("Your profile has been updated successfully.");
+    window.IslaUI.notice("Your profile has been updated successfully.", "success");
 } catch (error) {
     console.error("Unable to update profile.", error);
-    alert(error.message || "Your profile could not be saved. Please try again.");
+    window.IslaUI.notice(error.message || "Your profile could not be saved. Please try again.");
 } finally {
     if (saveButton) saveButton.disabled = false;
 }
@@ -850,7 +850,7 @@ if (editPanel) {
                 return;
             }
 
-const name = prompt(
+const name = await window.IslaUI.input(
                 "Enter your full name:",
                 currentUser.name
             );
@@ -859,7 +859,7 @@ if (name === null) {
                 return;
             }
 
-const phone = prompt(
+const phone = await window.IslaUI.input(
                 "Enter your phone number:",
                 currentUser.phone
             );
@@ -869,7 +869,7 @@ if (phone === null) {
             }
 
 if (!name.trim()) {
-                alert("Name cannot be empty.");
+                window.IslaUI.notice("Name cannot be empty.");
                 return;
             }
 
@@ -880,7 +880,7 @@ try {
     });
 } catch (error) {
     console.error("Unable to update profile.", error);
-    alert(error.message || "Your profile could not be saved. Please try again.");
+    window.IslaUI.notice(error.message || "Your profile could not be saved. Please try again.");
 }
         });
     }
@@ -907,8 +907,8 @@ if (changePhotoBtn && profileUpload) {
     profileUpload.addEventListener("change", async event => {
         const file = event.target.files?.[0];
         if (!file) return;
-        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { alert("Please choose a JPG, PNG, or WEBP image."); profileUpload.value=""; return; }
-        if (file.size > 3 * 1024 * 1024) { alert("Please choose an image smaller than 3 MB."); profileUpload.value=""; return; }
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { window.IslaUI.notice("Please choose a JPG, PNG, or WEBP image."); profileUpload.value=""; return; }
+        if (file.size > 3 * 1024 * 1024) { window.IslaUI.notice("Please choose an image smaller than 3 MB."); profileUpload.value=""; return; }
         const body = new FormData(); body.append("action", "photo"); body.append("photo", file);
         try {
             const response = await fetch(PROFILE_API, { method:"POST", credentials:"same-origin", headers:{"X-CSRF-Token":profileCsrfToken}, body });
@@ -916,8 +916,8 @@ if (changePhotoBtn && profileUpload) {
             if (!response.ok || !result.success) throw new Error(result.message || "Photo upload failed.");
             currentUser.photo = result.photo;
             if (profileImage) profileImage.src = result.photo;
-            alert("Profile photo updated successfully.");
-        } catch (error) { console.error(error); alert(error.message || "Unable to update profile photo."); }
+            window.IslaUI.notice("Profile photo updated successfully.", "success");
+        } catch (error) { console.error(error); window.IslaUI.notice(error.message || "Unable to update profile photo."); }
         finally { profileUpload.value=""; }
     });
 }

@@ -117,7 +117,7 @@ $(function () {
     const message =
       error?.responseJSON?.error || fallback || "Something went wrong.";
 
-    alert(message);
+    window.IslaUI.notice(message);
   }
 
   function formatTime(value) {
@@ -209,7 +209,7 @@ $(function () {
     return request("list_threads", {}, "GET")
       .done(function (response) {
         if (!response.success) {
-          alert(response.error || "Unable to load inbox.");
+          window.IslaUI.notice(response.error || "Unable to load inbox.");
           return;
         }
 
@@ -428,7 +428,7 @@ $(function () {
     )
       .done(function (response) {
         if (!response.success) {
-          alert(response.error || "Unable to load messages.");
+          window.IslaUI.notice(response.error || "Unable to load messages.");
           return;
         }
 
@@ -560,7 +560,7 @@ $(function () {
     })
       .done(function (response) {
         if (!response.success) {
-          alert(response.error || "Unable to update reaction.");
+          window.IslaUI.notice(response.error || "Unable to update reaction.");
           return;
         }
 
@@ -630,7 +630,7 @@ $(function () {
     })
       .done(function (response) {
         if (!response.success) {
-          alert(response.error || "Unable to update conversation.");
+          window.IslaUI.notice(response.error || "Unable to update conversation.");
           return;
         }
 
@@ -695,7 +695,7 @@ $(function () {
   });
 
   /* Edit an admin reply. */
-  $(document).on("click", ".edit-message", function () {
+  $(document).on("click", ".edit-message", async function () {
     const messageId = Number($(this).attr("data-message"));
 
     const message = messages.find((item) => Number(item.id) === messageId);
@@ -704,7 +704,7 @@ $(function () {
       return;
     }
 
-    const updated = prompt("Edit your reply:", message.body || "");
+    const updated = await window.IslaUI.input("Edit your reply:", message.body || "", { multiline: true });
 
     if (updated === null) {
       return;
@@ -713,7 +713,7 @@ $(function () {
     const body = updated.trim();
 
     if (!body) {
-      alert("Message cannot be empty.");
+      window.IslaUI.notice("Message cannot be empty.");
       return;
     }
 
@@ -723,7 +723,7 @@ $(function () {
     })
       .done(function (response) {
         if (!response.success) {
-          alert(response.error || "Unable to edit reply.");
+          window.IslaUI.notice(response.error || "Unable to edit reply.");
           return;
         }
 
@@ -780,7 +780,7 @@ $(function () {
     const body = String($("#replyMessage").val() || "").trim();
 
     if (!selectedThread) {
-      alert("Please select a customer conversation first.");
+      window.IslaUI.notice("Please select a customer conversation first.");
       return;
     }
 
@@ -797,7 +797,7 @@ $(function () {
     })
       .done(function (response) {
         if (!response.success) {
-          alert(response.error || "Unable to send reply.");
+          window.IslaUI.notice(response.error || "Unable to send reply.");
           return;
         }
 

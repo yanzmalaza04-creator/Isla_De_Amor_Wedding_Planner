@@ -264,9 +264,10 @@ $(function () {
     loadDashboard();
   });
 
-  $(document).on("click", ".sidebar-menu a.logout", function (event) {
-    if (!window.confirm("Are you sure you want to log out?")) {
-      event.preventDefault();
+  $(document).on("click", ".sidebar-menu a.logout", async function (event) {
+    event.preventDefault();
+    if (await window.IslaUI.confirm("Are you sure you want to log out?", { confirmLabel: "Log out", cancelLabel: "Cancel" })) {
+      window.location.href = this.href;
     }
   });
 });

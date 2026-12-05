@@ -1,3 +1,140 @@
+/* Shared in-page notices and dialogs. */
+(function () {
+  'use strict';
+  if (window.IslaUI) return;
+  const queue = [];
+  let visible = 0;
+  let placementTimer = null;
+  let dialogQueue = Promise.resolve();
+
+  function positionNotices(region) {
+    let bottom = 16;
+    const own = region.getBoundingClientRect();
+    const others = [...document.querySelectorAll('.ida-notif-toast.show, .ida-notif-toast.is-visible, .ida-global-toast.visible')]
+      .map(other => other.getBoundingClientRect())
+      .filter(rect => rect.width && rect.height && rect.left < own.right && rect.right > own.left)
+      .sort((a, b) => b.bottom - a.bottom);
+    others.forEach(rect => {
+      const noticeBottom = window.innerHeight - bottom;
+      if (rect.bottom > noticeBottom - own.height && rect.top < noticeBottom) bottom = window.innerHeight - rect.top + 12;
+    });
+    region.style.bottom = Math.min(bottom, Math.max(16, window.innerHeight - own.height - 16)) + 'px';
+  }
+
+  function renderNotices() {
+    if (!document.body) return;
+    let region = document.querySelector('.ida-ui-notices');
+    if (!region) {
+      region = document.createElement('div');
+      region.className = 'ida-ui-notices';
+      region.setAttribute('aria-live', 'polite');
+      region.setAttribute('aria-relevant', 'additions');
+      document.body.appendChild(region);
+    }
+    positionNotices(region);
+    if (visible && !placementTimer) placementTimer = window.setInterval(() => positionNotices(region), 250);
+    while (visible < 4 && queue.length) {
+      const item = queue.shift();
+      const notice = document.createElement('div');
+      notice.className = 'ida-ui-notice';
+      notice.dataset.type = item.type;
+      notice.setAttribute('role', item.type === 'error' ? 'alert' : 'status');
+      const title = document.createElement('strong');
+      title.textContent = ({ success: 'Success', error: 'Please check', warning: 'Attention', info: 'Notice' })[item.type] || 'Notice';
+      const text = document.createElement('span');
+      text.textContent = item.message;
+      const close = document.createElement('button');
+      close.type = 'button'; close.className = 'ida-ui-notice-close';
+      close.setAttribute('aria-label', 'Dismiss notification'); close.textContent = '×';
+      notice.append(title, text, close);
+      region.appendChild(notice);
+      visible++;
+      if (!placementTimer) placementTimer = window.setInterval(() => positionNotices(region), 250);
+      let closed = false;
+      const dismiss = () => {
+        if (closed) return;
+        closed = true; notice.remove(); visible--;
+        if (!visible && !queue.length && placementTimer) { window.clearInterval(placementTimer); placementTimer = null; }
+        renderNotices();
+      };
+      close.addEventListener('click', dismiss);
+      if (item.type !== 'error' && item.type !== 'warning') window.setTimeout(dismiss, 7000);
+    }
+  }
+  function notice(message, type) {
+    const text = String(message ?? '');
+    const inferred = /\b(error|failed|failure|invalid|unable|cannot|required|could not|please (?:enter|choose|select|use|log in|sign in))\b/i.test(text) ? 'error' : /\b(success|successfully|saved|updated|created|completed)\b/i.test(text) ? 'success' : 'info';
+    queue.push({ message: text, type: type || inferred });
+    if (document.body) renderNotices();
+    else document.addEventListener('DOMContentLoaded', renderNotices, { once: true });
+  }
+  function redirect(url, message, type) {
+    try {
+      sessionStorage.setItem('islaNextNotice', JSON.stringify({ message: String(message), type: type || 'info' }));
+      window.location.href = url;
+    } catch (error) {
+      notice(message, type);
+      window.setTimeout(() => { window.location.href = url; }, 2500);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const saved = sessionStorage.getItem('islaNextNotice');
+      if (saved) { sessionStorage.removeItem('islaNextNotice'); const item = JSON.parse(saved); notice(item.message, item.type); }
+    } catch (error) { /* Storage is optional. */ }
+  });
+
+  function dialog(message, value, options) {
+    options = options || {};
+    const task = () => new Promise(resolve => {
+      const previous = document.activeElement;
+      const box = document.createElement('dialog');
+      box.className = 'ida-ui-dialog';
+      box.setAttribute('aria-labelledby', 'ida-ui-dialog-title');
+      box.setAttribute('aria-describedby', 'ida-ui-dialog-message');
+      box.innerHTML = '<form><h2 id="ida-ui-dialog-title"></h2><p id="ida-ui-dialog-message" class="ida-ui-dialog-message"></p><label class="ida-ui-dialog-label" hidden><span></span></label><div class="ida-ui-dialog-actions"><button type="button" class="ida-ui-dialog-cancel"></button><button type="submit" class="ida-ui-dialog-confirm"></button></div></form>';
+      const form = box.querySelector('form');
+      const isInput = options.input === true;
+      box.querySelector('h2').textContent = options.title || (isInput ? 'Enter details' : 'Please confirm');
+      box.querySelector('.ida-ui-dialog-message').textContent = String(message ?? '');
+      box.querySelector('.ida-ui-dialog-cancel').textContent = options.cancelLabel || (isInput ? 'Cancel' : 'No');
+      box.querySelector('.ida-ui-dialog-confirm').textContent = options.confirmLabel || (isInput ? 'Save' : 'Yes');
+      let field = null;
+      if (isInput) {
+        const label = box.querySelector('.ida-ui-dialog-label'); label.hidden = false;
+        label.querySelector('span').textContent = options.label || 'Your response';
+        field = document.createElement(options.multiline ? 'textarea' : 'input');
+        if (!options.multiline) field.type = options.type || 'text';
+        field.value = String(value ?? '');
+        field.readOnly = Boolean(options.readOnly);
+        field.autocomplete = options.type === 'password' ? 'off' : 'on';
+        label.appendChild(field);
+      }
+      document.body.appendChild(box);
+      box.addEventListener('close', () => {
+        const answer = box.returnValue === 'accept' ? (field ? field.value : true) : (isInput ? null : false);
+        box.remove();
+        if (previous && typeof previous.focus === 'function' && previous.isConnected) previous.focus();
+        resolve(answer);
+      }, { once: true });
+      box.querySelector('.ida-ui-dialog-cancel').addEventListener('click', () => box.close('cancel'));
+      form.addEventListener('submit', event => { event.preventDefault(); box.close('accept'); });
+      box.showModal();
+      if (field) { field.focus(); if (options.select) field.select(); }
+      else box.querySelector('.ida-ui-dialog-cancel').focus();
+    });
+    const result = dialogQueue.then(task, task);
+    dialogQueue = result.catch(() => {});
+    return result;
+  }
+  window.IslaUI = {
+    notice,
+    redirect,
+    confirm: (message, options) => dialog(message, '', options),
+    input: (message, value, options) => dialog(message, value, Object.assign({}, options, { input: true }))
+  };
+})();
+
 (function () {
   'use strict';
   if (window.IslaDeleteConfirm) return;
