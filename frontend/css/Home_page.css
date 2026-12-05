@@ -1801,7 +1801,7 @@ body.dark-mode .stats-section {
     min-height: 210px;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0.8rem;
     overflow: hidden;
 
@@ -1834,12 +1834,34 @@ body.dark-mode .stats-section {
     box-shadow: var(--shadow-hover);
 }
 
-.package-card p {
+.premium-packages .package-card > img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    flex: 0 0 auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+}
+
+.premium-packages .package-card p {
     margin: 0;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.premium-packages .package-card strong {
     color: var(--primary);
     font-family: var(--font-heading);
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-    font-weight: 700;
+    font-size: 1.35rem;
+}
+
+.premium-packages .package-card .service-btn {
+    align-self: center;
+    margin: auto 0 0;
 }
 
 .package-card.featured {

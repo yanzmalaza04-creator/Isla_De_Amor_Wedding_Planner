@@ -139,7 +139,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- MAIN CSS (custom design overrides Bootstrap where needed) -->
-    <link rel="stylesheet" href="../css/Home_page.css?v=20261202-search-scroll">
+    <link rel="stylesheet" href="../css/Home_page.css?v=20261205-package-layout">
 
     <!-- GOOGLE FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -549,7 +549,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
             <div class="package-grid">
                 <?php if ($homePackages): foreach ($homePackages as $index => $package): ?>
                         <article class="package-card<?= !empty($package['is_featured']) || $index === 1 ? ' featured' : '' ?>">
-                            <?php if (!empty($package['image_path'])): ?><img src="<?= htmlspecialchars($homeImage($package['image_path']), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($package['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy"><?php endif; ?>
+                            <img src="<?= htmlspecialchars($homeImage($package['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($package['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy" onerror="this.onerror=null;this.src='../../images/hero/placeholder.svg';">
                             <h3><?= htmlspecialchars($package['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                             <p><?= htmlspecialchars((string)$package['description'], ENT_QUOTES, 'UTF-8') ?></p>
                             <strong>₱<?= number_format((float)$package['price'], 0) ?></strong>
