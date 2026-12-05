@@ -901,7 +901,7 @@
                 let preselectedServiceId = urlParams.get("service");
                 const preselectedPackageParam = urlParams.get("package");
 
-                if (!preselectedServiceId) {
+                if (!urlParams.has("service") && !preselectedPackageParam) {
                     const savedService = getSavedJSON("selectedService", null);
 
                     if (savedService && savedService.id != null) {
@@ -909,16 +909,43 @@
                     }
                 }
 
-                function preselectService() {
+                function preselectService(shouldFocus = false) {
                     if (!preselectedServiceId) return;
 
                     const service = getAdminServices().find(item =>
                         String(item.id) === String(preselectedServiceId)
                     );
 
-                    if (!service) return;
-
                     const summary = getEl("#selectedServiceSummary");
+
+                    // Match the rendered control by catalog ID, including custom categories.
+                    const matchingSelect = getAll(".price-select").find(select =>
+                        Array.from(select.options).some(option =>
+                            String(option.dataset.id || "") === String(preselectedServiceId)
+                        )
+                    );
+                    const matchingCheck = getAll(".price-check").find(check =>
+                        String(check.dataset.id || "") === String(preselectedServiceId)
+                    );
+                    const target = matchingSelect || matchingCheck;
+
+                    if (!service || !target) {
+                        if (shouldFocus && summary) {
+                            summary.textContent = "The selected service is no longer available. Please choose another item below.";
+                        }
+                        return;
+                    }
+
+                    if (matchingSelect) {
+                        matchingSelect.selectedIndex = Array.from(matchingSelect.options).findIndex(option =>
+                            String(option.dataset.id || "") === String(preselectedServiceId)
+                        );
+                    } else {
+                        matchingCheck.checked = true;
+                        // An explicitly chosen item should remain if the package is later removed.
+                        delete matchingCheck.dataset.packageAutoSelected;
+                    }
+                    target.dispatchEvent(new Event("change", { bubbles: true }));
 
                     if (summary) {
                         summary.replaceChildren();
@@ -926,7 +953,7 @@
                         const imagePath = safeText(service.image_path || "").replace(/\\/g, "/");
                         if (imagePath && !imagePath.split("/").includes("..")) {
                             const image = document.createElement("img");
-                            image.src = `../${imagePath}`;
+                            image.src = `../../${imagePath}`;
                             image.alt = safeText(service.name);
                             image.loading = "lazy";
                             image.style.cssText = "width:88px;height:64px;object-fit:cover;border-radius:8px;margin-bottom:8px";
@@ -957,40 +984,6 @@
                         summary.append(title, description, price, note);
                     }
 
-                    const category = normalizeText(service.category);
-
-                    if (["venues", "venue", "gowns", "gown", "suits", "suit"].includes(category)) {
-                        const selectCategory = category.endsWith("s")
-                            ? category
-                            : `${category}s`;
-
-                        const select = getEl(
-                            `select[data-category="${selectCategory}"]`
-                        );
-
-                        if (select) {
-                            const option = Array.from(select.options).find(item =>
-                                String(item.dataset.id || '') === String(preselectedServiceId)
-                            );
-                            if (option) select.value = option.value;
-                        } else {
-                            const index = selectCategory === "venues" ? 0 :
-                                selectCategory === "gowns" ? 1 : 2;
-
-                            const fallback = getAll(".price-select")[index];
-
-                            if (fallback) fallback.value = String(preselectedServiceId);
-                        }
-                    } else if (
-                        ["food", "catering", "services", "other services", "additional services", "additional wedding services", "honeymoon experience", "romantic extras"].includes(category)
-                    ) {
-                        getAll(".price-check").forEach(check => {
-                            if (String(check.dataset.id) === String(preselectedServiceId)) {
-                                check.checked = true;
-                            }
-                        });
-                    }
-
                     writeStorage("selectedService", JSON.stringify({
                         id: service.id,
                         name: service.name,
@@ -998,6 +991,11 @@
                     }));
 
                     calculateTotal();
+                    if (shouldFocus) {
+                        target.focus({ preventScroll: true });
+                        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                        target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+                    }
                 }
 
                 async function loadPublicServices() {
@@ -1007,7 +1005,6 @@
                         }
                         publicServiceCatalog = window.islaBookingCatalog;
                         populateBookingOptions();
-                        preselectService();
                     } catch (error) {
                         console.error('Unable to load the booking service catalog:', error);
                         const summary = getEl('#selectedServiceSummary');
@@ -1017,14 +1014,11 @@
                     }
                 }
 
-                if (Array.isArray(window.islaBookingCatalog) && window.islaBookingCatalog.length > 0) {
-                    publicServiceCatalog = window.islaBookingCatalog;
-                }
-                populateBookingOptions();
-                preselectService();
                 loadPublicServices();
                 window.islaApplyPackageInclusions?.();
                 calculateTotal();
+                // Package restoration also runs on ready; apply the requested service afterwards.
+                window.setTimeout(() => preselectService(Boolean(urlParams.get("service"))), 0);
 
                 $(window).on("storage", event => {
                     if (event.key === "selectedService") preselectService();

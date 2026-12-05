@@ -430,16 +430,24 @@ if (data) {
     // CONFIRM BOOKING SHOULD CARRY THE SERVICE SELECTION
     const bookLink = document.querySelector('.btn-book');
     if (bookLink) {
-        bookLink.href = `Book_Now.php?service=${encodeURIComponent(serviceId)}`;
-        bookLink.addEventListener('click', () => {
-            localStorage.setItem('selectedService', JSON.stringify({
-                id: serviceId,
-                name: data.title,
-                category: data.category,
-                price: data.price,
-                timestamp: Date.now()
-            }));
-        });
+        if (data.category === 'packages' && window.islaDatabaseService) {
+            bookLink.href = `Book_Now.php?package=${encodeURIComponent(data.title)}`;
+        } else {
+            bookLink.href = `Book_Now.php?service=${encodeURIComponent(serviceId)}`;
+            bookLink.addEventListener('click', () => {
+                try {
+                    localStorage.setItem('selectedService', JSON.stringify({
+                        id: serviceId,
+                        name: data.title,
+                        category: data.category,
+                        price: data.price,
+                        timestamp: Date.now()
+                    }));
+                } catch (error) {
+                    // The URL still carries the selection when storage is unavailable.
+                }
+            });
+        }
     }
 
     // IMAGE SLIDER / MORPH GALLERY — uses the selected DB/admin service image array.

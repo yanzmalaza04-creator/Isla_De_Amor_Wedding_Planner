@@ -2012,7 +2012,7 @@ function bookingPackageFeatures(mixed $value): array
     </script>
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Book_Now.js?v=20261205-site-dialogs" defer></script>
+    <script src="../js/Book_Now.js?v=20261205-booking-selection" defer></script>
     <script src="../js/package-inclusions.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/booking-date-availability.js?v=20261209" defer></script>
 </body>

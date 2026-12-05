@@ -1639,7 +1639,7 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
     <script>
         window.islaDatabaseService = <?= json_encode($databaseServiceDetails, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
     </script>
-    <script src="../js/View_Details.js?v=20261202-user-theme-sound"></script>
+    <script src="../js/View_Details.js?v=20261205-booking-selection"></script>
 </body>
 
 </html>
