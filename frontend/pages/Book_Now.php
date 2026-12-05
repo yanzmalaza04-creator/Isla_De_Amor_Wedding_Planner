@@ -375,10 +375,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
            exactly what the customer paid for */
         if ($packageRow !== null) {
             $packagePrice = number_format((float)$packageRow['price'], 2, '.', '');
+            $packageItemName = (string)$packageRow['name'];
+            $packageNameLength = function_exists('mb_strlen') ? mb_strlen($packageItemName) : strlen($packageItemName);
+            if (!preg_match('/\bpackage\s*$/i', $packageItemName) && $packageNameLength <= 172) {
+                $packageItemName .= ' Package';
+            }
             $insertItem->execute([
                 'booking_id' => $bookingId,
                 'service_id' => null,
-                'item_name' => $packageRow['name'] . ' Package',
+                'item_name' => $packageItemName,
                 'category' => 'packages',
                 'unit_price' => $packagePrice,
                 'line_total' => $packagePrice,
