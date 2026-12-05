@@ -1469,7 +1469,7 @@ body.dark-mode .btn-secondary {
 ============================================================ */
 
 .services-shell {
-    width: min(var(--page-width), calc(100% - 48px));
+    width: min(var(--container-width), calc(100% - 48px));
     margin-inline: auto;
 }
 
@@ -1665,10 +1665,12 @@ body.dark-mode .btn-secondary {
 ============================================================ */
 
 .package-container {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --card-gap: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: stretch;
-    gap: 30px;
+    gap: var(--card-gap);
 }
 
 .package-card {
@@ -1677,6 +1679,7 @@ body.dark-mode .btn-secondary {
 
     display: flex;
     flex-direction: column;
+    flex: 0 1 calc((100% - var(--card-gap) - var(--card-gap)) / 3);
 
     min-width: 0;
 
@@ -1705,7 +1708,7 @@ body.dark-mode .btn-secondary {
     position: relative;
     overflow: hidden;
 
-    height: 285px;
+    aspect-ratio: 3 / 2;
     flex-shrink: 0;
 
     background: var(--surface-soft);
@@ -1730,7 +1733,7 @@ body.dark-mode .btn-secondary {
     width: 100%;
     height: 100%;
 
-    object-fit: cover;
+    object-fit: contain;
 
     transition: transform .8s cubic-bezier(.2, .7, .2, 1);
 }
@@ -1769,7 +1772,7 @@ body.dark-mode .btn-secondary {
     flex-direction: column;
     flex: 1;
 
-    padding: clamp(23px, 3vw, 34px);
+    padding: 22px;
 }
 
 .package-label {
@@ -1790,16 +1793,18 @@ body.dark-mode .btn-secondary {
     margin-bottom: 12px;
 
     font-family: var(--font-heading);
-    font-size: clamp(1.6rem, 3vw, 2rem);
+    font-size: 1.5rem;
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .package-description {
-    margin-bottom: 22px;
+    margin-bottom: 16px;
 
     color: var(--muted);
     font-size: .86rem;
-    line-height: 1.85;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
 }
 
 .package-price {
@@ -1819,7 +1824,7 @@ body.dark-mode .btn-secondary {
     color: var(--primary);
 
     font-family: var(--font-heading);
-    font-size: clamp(1.9rem, 3vw, 2.4rem);
+    font-size: 1.6rem;
     font-weight: 700;
 }
 
@@ -1846,9 +1851,9 @@ body.dark-mode .btn-secondary {
 
 .package-features {
     display: grid;
-    gap: 12px;
+    gap: 8px;
 
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
 .package-features li {
@@ -1860,6 +1865,7 @@ body.dark-mode .btn-secondary {
 
     font-size: .81rem;
     line-height: 1.65;
+    overflow-wrap: anywhere;
 }
 
 .package-features li i {
@@ -2064,10 +2070,16 @@ body.dark-mode .package-note i {
 }
 
 .card-container {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --card-gap: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: stretch;
-    gap: 25px;
+    gap: var(--card-gap);
+}
+
+.card-container > .card {
+    flex: 0 1 calc((100% - var(--card-gap) - var(--card-gap) - var(--card-gap)) / 4);
 }
 
 .card {
@@ -2102,7 +2114,7 @@ body.dark-mode .package-note i {
     position: relative;
     overflow: hidden;
 
-    height: 250px;
+    aspect-ratio: 4 / 3;
     flex-shrink: 0;
 
     background: var(--surface-soft);
@@ -2214,15 +2226,16 @@ body.dark-mode .package-note i {
     flex-direction: column;
     flex: 1;
 
-    padding: 23px;
+    padding: 20px;
 }
 
 .card-body h3 {
     margin-bottom: 10px;
 
     font-family: var(--font-heading);
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     font-weight: 600;
+    overflow-wrap: anywhere;
 
     transition: color var(--transition);
 }
@@ -2237,6 +2250,7 @@ body.dark-mode .package-note i {
     color: var(--muted);
     font-size: .82rem;
     line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .price {
@@ -2247,7 +2261,7 @@ body.dark-mode .package-note i {
     color: var(--primary);
 
     font-family: var(--font-heading);
-    font-size: 1.55rem;
+    font-size: 1.35rem;
     font-weight: 700;
 }
 
@@ -3645,7 +3659,7 @@ body :is(img, video, picture) { filter: none !important; }
 }
 .catalog-collection-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
     gap: 1.35rem;
     align-items: stretch;
 }
@@ -3725,6 +3739,12 @@ body.dark-mode .freebies-grid .freebie-card {
     font-size: .88rem;
 }
 .catalog-extra-card .service-freebies ul { margin: 6px 0 0; padding-left: 20px; }
+
+@media (max-width: 1100px) {
+    .card-container > .card {
+        flex-basis: calc((100% - var(--card-gap) - var(--card-gap)) / 3);
+    }
+}
 
 @media (max-width: 991.98px) {
     .services-hero {
@@ -3891,13 +3911,16 @@ body.dark-mode .freebies-grid .freebie-card {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .package-container {
-        gap: 24px;
+    .package-container > .package-card {
+        flex-basis: calc((100% - var(--card-gap)) / 2);
     }
 
-    .card-container,
     .services-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-container > .card {
+        flex-basis: calc((100% - var(--card-gap)) / 2);
     }
 }
 
@@ -3950,25 +3973,20 @@ body.dark-mode .freebies-grid .freebie-card {
     }
 
     .package-container {
-        gap: 20px;
-    }
-
-    .package-image {
-        height: 235px;
+        --card-gap: 20px;
     }
 
     .package-content {
         padding: 24px;
     }
 
-    .card-container,
     .services-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
     }
 
-    .image-wrapper {
-        height: 230px;
+    .card-container {
+        --card-gap: 20px;
     }
 
     .footer-container {
@@ -4155,12 +4173,11 @@ body.dark-mode .freebies-grid .freebie-card {
 
     /* Wedding packages */
     .package-container {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
+        --card-gap: 1.5rem;
     }
 
-    .package-image {
-        height: 245px;
+    .package-container > .package-card {
+        flex-basis: 100%;
     }
 
     .package-content {
@@ -4168,11 +4185,11 @@ body.dark-mode .freebies-grid .freebie-card {
     }
 
     .package-content > h3 {
-        font-size: 1.75rem;
+        font-size: 1.5rem;
     }
 
     .package-price h2 {
-        font-size: 2rem;
+        font-size: 1.6rem;
     }
 
     .popular-badge {
@@ -4188,14 +4205,17 @@ body.dark-mode .freebies-grid .freebie-card {
     }
 
     /* Service cards */
-    .card-container,
     .services-grid {
         grid-template-columns: 1fr;
         gap: 1.25rem;
     }
 
-    .image-wrapper {
-        height: 245px;
+    .card-container {
+        --card-gap: 1.25rem;
+    }
+
+    .card-container > .card {
+        flex-basis: 100%;
     }
 
     .card-body {
