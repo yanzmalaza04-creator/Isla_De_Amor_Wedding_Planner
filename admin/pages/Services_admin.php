@@ -117,12 +117,16 @@ function svcCategoryFolder(string $category): string
         'suits' => 'suits',
         'food' => 'food',
         'packages' => 'packages',
-        'services' => 'services',
-        'honeymoon_experience' => 'services',
-        'romantic_extras' => 'services',
+        'services' => 'services/additional_wedding_services',
+        'honeymoon_experience' => 'services/honeymoon_experience',
+        'romantic_extras' => 'services/special_romantic_extras',
     ];
-    // A separate namespace avoids collisions with uploads/profiles and other folders.
-    return $builtInFolders[$category] ?? 'services/' . $category;
+    if (isset($builtInFolders[$category])) return $builtInFolders[$category];
+    // Preserve a separate folder if a custom category has a built-in folder's label.
+    if (in_array($category, ['additional_wedding_services', 'special_romantic_extras'], true)) {
+        return 'services/' . $category . '__custom';
+    }
+    return 'services/' . $category;
 }
 
 function svcEnsureCategoryFolder(string $category): bool
@@ -374,9 +378,9 @@ if ($isApi) {
                 $retained
             )));
 
-            // The category exists when a service is saved, even without an image.
-            // Built-in categories keep their existing upload locations.
-            if (!in_array($category, $reservedCategories, true) && !svcEnsureCategoryFolder($category)) {
+            // Create category folders even when the service has no image yet.
+            $separateServiceFolders = ['services', 'honeymoon_experience', 'romantic_extras'];
+            if ((!in_array($category, $reservedCategories, true) || in_array($category, $separateServiceFolders, true)) && !svcEnsureCategoryFolder($category)) {
                 svcJson(503, ['success' => false, 'message' => 'Unable to create the category image folder. Check uploads folder permissions.']);
             }
 
@@ -616,6 +620,12 @@ if ($isApi) {
    No Services_admin.html dependency.
 ------------------------------------------------------------ */
 $admin = admin_require_login();
+// Empty directories cannot be tracked by Git. Create them for the admin on first visit.
+foreach (['services', 'honeymoon_experience', 'romantic_extras'] as $category) {
+    if (!svcEnsureCategoryFolder($category)) {
+        error_log('Unable to create service category folder: ' . $category);
+    }
+}
 $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
