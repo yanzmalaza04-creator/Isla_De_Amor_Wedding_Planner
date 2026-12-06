@@ -1852,6 +1852,11 @@ body :is(img, video, picture) { filter: none !important; }
         padding: 17px 10px 32px;
     }
 
+    /* Keep Bootstrap's negative grid margins within the narrow shell padding. */
+    body.invitation-editor-view .editor-shell > .row {
+        --bs-gutter-x: 14px;
+    }
+
     .editor-panel,
     .preview-panel,
     .rsvp-card,
