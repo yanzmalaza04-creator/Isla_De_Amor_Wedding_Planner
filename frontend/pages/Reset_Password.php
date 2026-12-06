@@ -14,7 +14,7 @@ header("Content-Security-Policy: default-src 'self'; form-action 'self'; base-ur
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
     <title>Reset Password | Isla De Amor</title>
-    <link rel="stylesheet" href="../css/Reset_Password.css?v=20261204">
+    <link rel="stylesheet" href="../css/Reset_Password.css?v=20261206-tv">
     <script src="../js/Reset_Password.js?v=20261204" defer></script>
 </head>
 <body>

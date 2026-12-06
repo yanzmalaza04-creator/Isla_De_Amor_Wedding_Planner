@@ -160,6 +160,12 @@ echo 'body.admin-page{' . $declarations($palette('admin', 'light')) . '}';
 echo 'body.admin-page.dark-mode{' . $declarations($palette('admin', 'dark')) . '}';
 ?>
 
+/* Enlarge the established desktop layout on high-resolution displays. */
+@supports (zoom: 1) {
+  @media screen and (min-width: 2560px) { html { zoom: 1.5; } }
+  @media screen and (min-width: 3400px) { html { zoom: 2; } }
+}
+
 html,body{font-family:var(--theme-font-body)!important}
 body:not(.admin-page){background-color:var(--theme-background)!important;color:var(--theme-text)!important}
 body.admin-page{background-color:var(--theme-background)!important;color:var(--theme-text)!important}
