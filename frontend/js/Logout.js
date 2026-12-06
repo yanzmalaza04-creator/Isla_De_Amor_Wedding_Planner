@@ -291,7 +291,7 @@ $(document).ready(function () {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -45px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -45px 0px' });
     candidates.forEach(el => observer.observe(el));
   }
 

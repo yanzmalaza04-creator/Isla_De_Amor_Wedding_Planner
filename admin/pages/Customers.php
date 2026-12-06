@@ -814,7 +814,7 @@ $islaAdminSession = admin_require_login();
     <script>
         window.ISLA_ADMIN_CSRF = <?php echo json_encode(admin_csrf_token()); ?>;
     </script>
-    <script src="../js/customers.js?v=20261205-site-dialogs"></script>
+    <script src="../js/customers.js?v=20261206-reveal"></script>
 </body>
 
 </html>

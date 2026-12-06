@@ -269,7 +269,7 @@ header('Expires: 0');
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Logout JavaScript -->
-    <script src="../js/Logout.js?v=logout-theme-1"></script>
+    <script src="../js/Logout.js?v=20261206-reveal"></script>
 
     <!-- Other JavaScript -->
 </body>

@@ -839,7 +839,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>window.ISLA_HP_CSRF = <?php echo json_encode(admin_csrf_token()); ?>;</script>
-    <script src="../js/settings.js?v=20261205-site-dialogs"></script>
+    <script src="../js/settings.js?v=20261206-reveal"></script>
 </body>
 
 </html>

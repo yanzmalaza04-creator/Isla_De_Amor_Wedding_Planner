@@ -747,7 +747,7 @@ $admin = admin_require_login(true);
         </main>
     </div>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="../js/logout.js?v=20261127-theme-unified"></script>
+    <script src="../js/logout.js?v=20261206-reveal"></script>
 </body>
 
 </html>

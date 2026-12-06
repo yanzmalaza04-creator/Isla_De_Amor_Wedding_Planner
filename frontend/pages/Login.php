@@ -682,7 +682,7 @@ if ($sessionUser !== null) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- LOGIN SYSTEM -->
-    <script src="../js/Login.js?v=auth-theme-1"></script>
+    <script src="../js/Login.js?v=20261206-reveal"></script>
 
     <!-- FRONTEND POLISH -->
 </body>

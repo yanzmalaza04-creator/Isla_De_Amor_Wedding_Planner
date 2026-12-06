@@ -1365,9 +1365,9 @@ function servicesRenderCard(array $service, array $fallbacks): void
 
     <!-- Isla De Amor Services JavaScript -->
     <script src="../js/catalog-search.js?v=20261202-live-categories"></script>
-    <script src="../js/Services.js?v=20261205-site-dialogs"></script>
+    <script src="../js/Services.js?v=20261206-reveal"></script>
     <!-- Shared favorites module: syncs service/package hearts with MySQL -->
-    <script src="../js/Favorites.js?v=20261202-user-theme-sound"></script>
+    <script src="../js/Favorites.js?v=20261206-reveal"></script>
 <?php app_analytics_controls(''); ?>
 </body>
 

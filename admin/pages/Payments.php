@@ -825,7 +825,7 @@ $admin = admin_require_login();
         window.ISLA_ADMIN_CSRF = <?= json_encode(admin_csrf_token()) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/payments.js?v=20261205-refunds"></script>
+    <script src="../js/payments.js?v=20261206-reveal"></script>
 </body>
 
 </html>

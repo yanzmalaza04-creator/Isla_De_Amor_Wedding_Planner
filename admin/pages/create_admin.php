@@ -1052,7 +1052,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$adminExists && $pdo instanceof PD
             }
           });
         }, {
-          threshold: 0.12,
+          threshold: 0,
           rootMargin: '0px 0px -45px 0px'
         });
         candidates.forEach(el => observer.observe(el));
@@ -1736,7 +1736,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$adminExists && $pdo instanceof PD
             }
           });
         }, {
-          threshold: 0.12,
+          threshold: 0,
           rootMargin: '0px 0px -45px 0px'
         });
         candidates.forEach(el => observer.observe(el));

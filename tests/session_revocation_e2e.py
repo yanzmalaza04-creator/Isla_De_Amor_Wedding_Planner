@@ -109,6 +109,10 @@ try:
     assert not signed_in(browser) and bell(admin_bell)
     c1=customer_login(); c2=customer_login()
     assert signed_in(c1) is True
+    status, landing = request(client(), '/index.php')
+    assert status == 200 and 'Siargao Wedding Planner' in landing, 'guest Home did not open the public landing'
+    status, active_home = request(c1, '/index.php')
+    assert status == 200 and 'Luxury Island Wedding Planner' in active_home and signed_in(c1), 'active customer Home lost its session'
     admin=admin_login()
     _, admin_data=request(admin,'/api/admin_bookings.php?list=1')
     admin_csrf=json.loads(admin_data)['csrf_token']
@@ -119,6 +123,8 @@ try:
     assert signed_in(c1) is True and signed_in(c2) is True, 'VIP transition revoked existing sessions'
     vip=customer_login()
     assert signed_in(vip) is True, 'VIP could not log in'
+    status, index_home = request(vip, '/index.php')
+    assert status == 200 and 'Luxury Island Wedding Planner' in index_home and signed_in(vip), 'VIP Home link lost its session'
     assert request(vip,'/frontend/pages/Home_page.php')[0] == 200
     code, redirected=request(vip,'/frontend/pages/Login.php')
     assert code == 200 and 'Login &amp; Signup' not in redirected, 'VIP session was not redirected to home'

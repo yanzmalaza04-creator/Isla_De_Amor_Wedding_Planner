@@ -250,7 +250,7 @@ if (empty($_SESSION['csrf_token'])) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- My Favorites JavaScript -->
-    <script src="../js/Favorites.js?v=20261202-user-theme-sound"></script>
+    <script src="../js/Favorites.js?v=20261206-reveal"></script>
 </body>
 
 </html>
