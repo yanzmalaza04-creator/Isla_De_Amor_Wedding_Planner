@@ -7,7 +7,7 @@ declare(strict_types=1);
    connection, one place to change the credentials. */
 require_once __DIR__ . '/database.php';
 
-require_once dirname(__DIR__) . '/config/session.php';
+require_once dirname(__DIR__) . (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? '/config/admin.php' : '/config/session.php');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
 

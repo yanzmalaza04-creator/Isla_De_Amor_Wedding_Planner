@@ -14,7 +14,8 @@ require_once __DIR__ . '/app.php';
 if (session_status() === PHP_SESSION_NONE) {
     $https = app_is_https();
 
-    session_name(SESSION_NAME);
+    // Independent IDs also keep CSRF tokens, session rotation and logout local to each area.
+    session_name(SESSION_NAME . (defined('ISLA_ADMIN_SESSION') && ISLA_ADMIN_SESSION ? '_ADMIN' : '_CUSTOMER'));
 
     session_set_cookie_params([
         'lifetime' => 0,          // browser session cookie; "remember me" is token-based

@@ -12,7 +12,7 @@ declare(strict_types=1);
    POST action=delete   -> mark a user inactive
  ============================================================ */
 
-require_once dirname(__DIR__) . '/config/session.php';
+require_once dirname(__DIR__) . '/config/admin.php';
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

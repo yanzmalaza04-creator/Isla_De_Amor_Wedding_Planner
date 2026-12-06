@@ -4,7 +4,22 @@
  * Isla De Amor — Customer and Admin Messaging API
  */
 
-require_once dirname(__DIR__) . '/config/session.php';
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$input = $method === 'POST' ? messageInput() : $_GET;
+$action = trim((string)($input['action'] ?? ''));
+$adminActions = [
+    'list_threads',
+    'get_messages',
+    'send_reply',
+    'mark_read',
+    'react_message',
+    'archive_thread',
+    'delete_thread',
+    'delete_message',
+    'edit_message'
+];
+$isAdminAction = in_array($action, $adminActions, true);
+require_once dirname(__DIR__) . ($isAdminAction ? '/config/admin.php' : '/config/session.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -330,10 +345,6 @@ function messageCustomerThread(PDO $pdo, bool $required = true): ?array
 try {
     $pdo = app_db();
 
-    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-    $input = $method === 'POST' ? messageInput() : $_GET;
-    $action = trim((string)($input['action'] ?? ''));
-
     /* =====================================================
        CUSTOMER — SUBMIT CONTACT MESSAGE
     ===================================================== */
@@ -499,19 +510,7 @@ try {
        ADMIN — ADMIN ACTIONS
     ===================================================== */
 
-    $adminActions = [
-        'list_threads',
-        'get_messages',
-        'send_reply',
-        'mark_read',
-        'react_message',
-        'archive_thread',
-        'delete_thread',
-        'delete_message',
-        'edit_message'
-    ];
-
-    if (in_array($action, $adminActions, true)) {
+    if ($isAdminAction) {
         messageRequireAdmin();
         if (($_SESSION['admin']['role'] ?? $_SESSION['user']['role'] ?? '') === 'staff'
             && !in_array($action, ['list_threads', 'get_messages', 'send_reply', 'mark_read'], true)) {

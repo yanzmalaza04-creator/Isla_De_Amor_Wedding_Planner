@@ -8,7 +8,7 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 */
 
-require_once dirname(__DIR__) . '/config/session.php';
+require_once dirname(__DIR__) . '/config/admin.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');

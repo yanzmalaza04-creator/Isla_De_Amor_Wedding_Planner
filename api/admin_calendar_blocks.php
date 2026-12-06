@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__) . '/config/session.php';
+require_once dirname(__DIR__) . '/config/admin.php';
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/calendar_blocks_store.php';
 header('Content-Type: application/json; charset=utf-8');

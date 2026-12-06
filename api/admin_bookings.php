@@ -13,7 +13,7 @@ declare(strict_types=1);
    POST action=delete  -> remove a booking (and its items)
 ============================================================ */
 
-require_once dirname(__DIR__) . '/config/session.php';
+require_once dirname(__DIR__) . '/config/admin.php';
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -64,7 +64,6 @@ try {
 
     if ($admin['role'] === 'staff') {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') abJson(403, ['success'=>false, 'message'=>'Staff may only view bookings.']);
-        require_once dirname(__DIR__) . '/config/admin.php';
         $rows = admin_staff_bookings($pdo, (int)($_GET['page'] ?? 1));
         abJson(200, ['success'=>true, 'bookings'=>array_slice($rows,0,25), 'has_more'=>count($rows)>25, 'csrf_token'=>$_SESSION['csrf_token']]);
     }

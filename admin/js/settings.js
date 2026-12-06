@@ -444,7 +444,7 @@ $(function () {
   }
   async function load() {
     try {
-      const r = await fetch(endpoint, {
+      const r = await fetch(endpoint + "?view=editor", {
         credentials: "same-origin",
         cache: "no-store",
       });

@@ -157,11 +157,11 @@ try:
     staff_id = int(sql("SELECT id FROM admin_users WHERE email='refund-staff@example.test'"))
     staff_session = secrets.token_hex(16)
     staff_csrf = 'a' * 64
-    staff_php = ("session_name('ISLADEAMOR_SESSID');session_id('" + staff_session + "');session_start();"
+    staff_php = ("session_name('ISLADEAMOR_SESSID_ADMIN');session_id('" + staff_session + "');session_start();"
                  "$_SESSION=['admin'=>['id'=>" + str(staff_id) + ", 'role'=>'staff'], 'csrf_token'=>'" + staff_csrf + "'];session_write_close();")
     subprocess.run(['php', '-d', 'session.save_path=' + session_dir.name, '-r', staff_php], check=True)
     staff = client()
-    staff.addheaders.append(('Cookie', 'ISLADEAMOR_SESSID=' + staff_session))
+    staff.addheaders.append(('Cookie', 'ISLADEAMOR_SESSID_ADMIN=' + staff_session))
     assert read_json(staff, base, '/api/admin_bookings.php?list=1')[0] == 200
     own = customer_login(base, 'refund-customer@example.test')
     other = customer_login(base, 'refund-other@example.test')

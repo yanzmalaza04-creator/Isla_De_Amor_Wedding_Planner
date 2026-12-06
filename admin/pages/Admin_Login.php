@@ -12,7 +12,7 @@
 // ------------------------------------------------------------
 // SHARED APPLICATION + SESSION CONFIGURATION
 // ------------------------------------------------------------
-require_once dirname(__DIR__, 2) . '/config/session.php';
+require_once dirname(__DIR__, 2) . '/config/admin.php';
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/api/login_limits.php';
 

@@ -29,16 +29,16 @@ def signed_in(c):
     status, body = request(c, '/api/bookings.php?list=1')
     assert status == 200
     return json.loads(body)['signed_in']
-def customer_login():
-    c = client(); status, page = request(c, '/frontend/pages/Login.php')
+def customer_login(c=None):
+    c = c or client(); status, page = request(c, '/frontend/pages/Login.php')
     assert status == 200
     csrf = re.search(r'name="csrf-token"\s+content="([^"]+)', page).group(1)
     payload = json.dumps({'action':'login', 'email':'session-customer@example.test', 'password':'SyntheticPassword123'}).encode()
     status, body = request(c, '/api/auth.php', payload, {'Content-Type':'application/json', 'X-CSRF-Token':csrf})
     assert status == 200 and json.loads(body)['success'], (status, body)
     return c
-def admin_login():
-    c = client(); status, page = request(c, '/admin/pages/Admin_Login.php'); assert status == 200
+def admin_login(c=None):
+    c = c or client(); status, page = request(c, '/admin/pages/Admin_Login.php'); assert status == 200
     csrf = re.search(r'name="csrf_token"\s+value="([^"]+)', page).group(1)
     payload = urllib.parse.urlencode({'email':'session-admin@example.test', 'password':'SyntheticPassword123', 'csrf_token':csrf}).encode()
     status, _ = request(c, '/admin/pages/Admin_Login.php', payload)
@@ -62,6 +62,51 @@ try:
         try: request(client(),'/frontend/pages/Login.php'); break
         except (OSError, urllib.error.URLError): time.sleep(.05)
     else: raise RuntimeError('PHP test server did not become ready')
+    # Two tabs share one cookie jar. Exercise both login orders and both logout directions.
+    browser = customer_login()
+    admin_login(browser)
+    assert signed_in(browser), 'admin login evicted the customer'
+    aid = sql("SELECT id FROM admin_users WHERE email='session-admin@example.test'")
+    uid = sql("SELECT id FROM users WHERE email='session-customer@example.test'")
+    customer_bell = '/api/notifications.php'
+    admin_bell = '/api/admin_notifications.php'
+    def bell(path):
+        status, body = request(browser, path)
+        assert status == 200
+        data = json.loads(body)
+        assert data['success']
+        return data
+    for own, other in [(admin_bell, customer_bell), (customer_bell, admin_bell)]:
+        sql(f"INSERT INTO notifications(user_id,title) VALUES ({uid},'Customer bell'); INSERT INTO admin_notifications(admin_id,title) VALUES ({aid},'Admin bell')")
+        before = bell(other)
+        own_token = bell(own)['csrf_token']
+        assert own_token != before['csrf_token'] and before['unread'] > 0
+        assert request(browser, own, b'action=read_all', {'X-CSRF-Token':own_token})[0] == 200
+        assert bell(own)['unread'] == 0 and bell(own)['notifications']
+        assert bell(other)['notifications'] == before['notifications'] and bell(other)['unread'] == before['unread']
+    for page, title in [('/frontend/pages/My_profile.php', 'My Profile'), ('/admin/pages/Home_admin.php', 'Dashboard')]:
+        status, body = request(browser, page, headers={'Cache-Control':'no-cache'})
+        assert status == 200 and '<title>' + title + ' |' in body
+    # Shared APIs must choose the correct login even when both cookies are present.
+    message = urllib.parse.urlencode({'action':'contact_submit','name':'Synthetic Customer',
+        'email':'session-customer@example.test','message':'Both tabs are open'}).encode()
+    code,body = request(browser, '/api/contact.php', message, {'X-CSRF-Token':bell(customer_bell)['csrf_token']})
+    assert code == 201 and sql(f"SELECT COUNT(*) FROM message_threads WHERE user_id={uid}") == '1'
+    assert request(browser, '/api/contact.php?action=list_threads')[0] == 200
+    sql("INSERT INTO testimonials(couple_names,quote_text,is_published) VALUES ('Synthetic draft','Private preview',0)")
+    for query, visible in [('', False), ('?view=editor', True)]:
+        code, body = request(browser, '/api/homepage_content.php' + query)
+        assert code == 200 and ('Synthetic draft' in body) == visible
+    gid = sql("INSERT INTO gallery_images(title,image_url) VALUES ('Synthetic gallery','test-session-image.jpg'); SELECT LAST_INSERT_ID()")
+    code,body = request(browser, '/api/gallery.php', f'action=unpublish&id={gid}'.encode(), {'X-CSRF-Token':bell(admin_bell)['csrf_token']})
+    assert code == 200 and sql(f"SELECT is_published FROM gallery_images WHERE id={gid}") == '0'
+    request(browser, '/admin/pages/Admin_Logout.php')
+    assert signed_in(browser) and request(browser, admin_bell)[0] == 401
+    browser = admin_login()
+    customer_login(browser)
+    assert bell(admin_bell) and signed_in(browser), 'customer login evicted the admin'
+    assert request(browser, '/api/auth.php', b'action=logout', {'X-CSRF-Token':bell(customer_bell)['csrf_token']})[0] == 200
+    assert not signed_in(browser) and bell(admin_bell)
     c1=customer_login(); c2=customer_login()
     assert signed_in(c1) is True
     admin=admin_login()

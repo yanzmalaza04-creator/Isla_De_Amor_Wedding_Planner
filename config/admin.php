@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 /** Shared bootstrap for every protected admin page and admin API. */
+const ISLA_ADMIN_SESSION = true;
 require_once __DIR__ . '/session.php';
 
 function admin_current_user(): ?array
