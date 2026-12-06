@@ -650,3 +650,8 @@ html[data-theme="dark"] .calendar-block-action {
 @media (max-width: 575px) {
   .ida-notif-panel, .ida-notif-toast { max-width: calc(100% - 28px); box-sizing: border-box; }
 }
+
+/* Use the same entrance as the other admin screens (bookings.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .calendar-main { animation: admRise .65s var(--adm-ease); }
+}

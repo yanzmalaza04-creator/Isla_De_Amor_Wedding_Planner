@@ -1198,7 +1198,7 @@ transform: rotate(-90deg);
     stroke-linecap: round;
 
 stroke-dasharray: 314.16;
-    stroke-dashoffset: 62.83;
+    stroke-dashoffset: 314.16;
 
 transition: stroke-dashoffset 1.2s ease;
 

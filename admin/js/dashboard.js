@@ -36,7 +36,7 @@ $(function () {
 
     $(".admin-profile-name").text(name);
     $(".admin-profile-email").text(email);
-    $(".welcome-admin-name").text(name.split(/\s+/)[0]);
+    $(".welcome-admin-name").text(name);
 
     const initial = name.match(/[A-Za-z0-9]/);
 

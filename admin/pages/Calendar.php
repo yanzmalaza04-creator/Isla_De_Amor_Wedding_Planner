@@ -20,7 +20,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../css/bookings.css">
     <link rel="stylesheet" href="../../api/theme.css.php">
-    <link rel="stylesheet" href="../css/calendar.css?v=20261211-notifications">
+    <link rel="stylesheet" href="../css/calendar.css?v=20261206-page-motion">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>

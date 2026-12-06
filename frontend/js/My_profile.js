@@ -49,6 +49,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let profileCsrfToken = "";
     let profileLoadPromise = null;
     let databaseBookings = [];
+    let profileLoaded = false;
+    let bookingsLoaded = false;
 
     function syncProfileFromDatabase() {
         return fetch(PROFILE_API + "?load=1", {
@@ -64,6 +66,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 profileCsrfToken = data.csrf_token || "";
 
                 const profile = data.profile;
+                profileLoaded = true;
+                setText("messageCount", String(profile.messagesSent));
+                setText("replyCount", String(profile.adminReplies));
 
                 localStorage.setItem("userName", profile.name || "");
                 localStorage.setItem("userEmail", profile.email || "");
@@ -126,21 +131,6 @@ const $$ = (selector, parent = document) =>
 
 const getElement = id =>
         document.getElementById(id);
-
-const readStorage = (key, fallback = null) => {
-        try {
-            const value = localStorage.getItem(key);
-
-if (value === null) {
-                return fallback;
-            }
-
-return JSON.parse(value);
-        } catch (error) {
-            console.warn(`Unable to read "${key}" from storage.`, error);
-            return fallback;
-        }
-    };
 
 const saveStorage = (key, value) => {
         try {
@@ -363,6 +353,7 @@ function getCurrentUserBookings() {
             }
 
             const currentUserId = localStorage.getItem("currentUserId") || "";
+            bookingsLoaded = true;
             databaseBookings = Array.isArray(data.bookings)
                 ? data.bookings.map(booking => ({
                     ...booking,
@@ -586,32 +577,28 @@ bookingList.appendChild(item);
     ======================================================== */
 
 function renderProfileCompletion() {
-        let completion = 0;
-
-if (String(currentUser.name || "").trim()) {
-            completion += 25;
+        if (profileLoaded) {
+            const fields = [currentUser.name, currentUser.email, currentUser.phone, currentUser.location];
+            const percent = fields.filter(value => String(value || "").trim()).length * 25;
+            setText("completionPercent", percent + "%");
+            const ring = document.querySelector(".progress-circle-fill");
+            if (ring) ring.style.strokeDashoffset = String(314.16 * (1 - percent / 100));
         }
-
-if (String(currentUser.email || "").trim()) {
-            completion += 25;
-        }
-
-if (String(currentUser.phone || "").trim()) {
-            completion += 25;
-        }
-
-if (getCurrentUserBookings().length > 0) {
-            completion += 25;
-        }
-
-setText("completionPercent", `${completion}%`);
-        setText("progressText", `${completion}% Complete`);
-
-const progressFill = getElement("progressFill");
-
-if (progressFill) {
-            progressFill.style.width = `${completion}%`;
-            progressFill.setAttribute("aria-valuenow", String(completion));
+        if (!bookingsLoaded) return;
+        // Show the current reservation first, even when an older wedding is completed.
+        const active = sortBookingsByDate(databaseBookings).filter(b =>
+            ["pending", "confirmed", "completed"].includes(normalizeStatus(b.status)));
+        const booking = active.find(b => normalizeStatus(b.status) !== "completed") || active[0];
+        const milestones = {pending: [33, "Booking submitted"], confirmed: [67, "Booking confirmed"],
+            completed: [100, "Wedding completed"]};
+        const [percent, label] = booking ? milestones[normalizeStatus(booking.status)] : [0, "No active booking"];
+        setText("progressText", percent + "% Complete");
+        setText("journeyStage", label);
+        const fill = getElement("progressFill");
+        if (fill) {
+            fill.style.width = percent + "%";
+            fill.setAttribute("aria-valuenow", String(percent));
+            fill.setAttribute("aria-valuetext", label);
         }
     }
 
@@ -828,91 +815,6 @@ loadSavedProfilePhoto();
        12. MESSAGES AND ADMIN REPLIES
     ======================================================== */
 
-function getUserOwnedItems(storageKey) {
-        const raw = readStorage(storageKey, []);
-
-if (Array.isArray(raw)) {
-            return raw.filter(item => {
-                if (!item || typeof item !== "object") {
-                    return false;
-                }
-
-const ownerEmail = String(
-                    item.userEmail ||
-                    item.email ||
-                    item.customerEmail ||
-                    ""
-                ).trim().toLowerCase();
-
-const ownerId = String(
-                    item.userId ||
-                    item.customerId ||
-                    ""
-                ).trim();
-
-const currentUserId = String(
-                    localStorage.getItem("currentUserId") || ""
-                ).trim();
-
-// If an owner is recorded, only count this user's items.
-                if (ownerEmail) {
-                    return ownerEmail === getCurrentUserEmail();
-                }
-
-if (ownerId) {
-                    return Boolean(currentUserId) &&
-                        ownerId === currentUserId;
-                }
-
-// Legacy records without ownership can only be counted
-                // when the entire stored collection belongs to one user.
-                return false;
-            });
-        }
-
-if (raw && typeof raw === "object") {
-            return Object.entries(raw).flatMap(([key, value]) => {
-                const items = Array.isArray(value)
-                    ? value
-                    : value && typeof value === "object"
-                        ? [value]
-                        : [];
-
-const keyMatches = key.toLowerCase() ===
-                    getCurrentUserEmail();
-
-return items.filter(item => {
-                    if (!item || typeof item !== "object") {
-                        return false;
-                    }
-
-const ownerEmail = String(
-                        item.userEmail ||
-                        item.email ||
-                        item.customerEmail ||
-                        ""
-                    ).trim().toLowerCase();
-
-if (ownerEmail) {
-                        return ownerEmail === getCurrentUserEmail();
-                    }
-
-return keyMatches;
-                });
-            });
-        }
-
-return [];
-    }
-
-function renderMessageCounts() {
-        const messages = getUserOwnedItems("messages");
-        const replies = getUserOwnedItems("adminReplies");
-
-setText("messageCount", String(messages.length));
-        setText("replyCount", String(replies.length));
-    }
-
 /* ========================================================
        13. NAVIGATION — BOOK NOW / MY BOOKINGS / SERVICES
     ======================================================== */
@@ -1006,7 +908,6 @@ navigateTo(url.href);
 
 renderProfile();
     renderBookingSummary();
-    renderMessageCounts();
     renderProfileCompletion();
     loadSavedProfilePhoto();
 
@@ -1016,33 +917,13 @@ renderProfile();
     ======================================================== */
 
 window.addEventListener("storage", event => {
-        if (
-            event.key === "bookings" ||
-            event.key === "userName" ||
-            event.key === "userEmail" ||
-            event.key === "userPhone" ||
-            event.key === "userLocation" ||
-            event.key === "messages" ||
-            event.key === "adminReplies" ||
-            event.key === "userProfilePhoto"
-        ) {
-            if (event.key === "bookings") {
-                syncBookingsFromDatabase();
-            }
-            currentUser = {
-                name: localStorage.getItem("userName") || "",
-                email: localStorage.getItem("userEmail") || "",
-                phone: localStorage.getItem("userPhone") || "",
-                location: localStorage.getItem("userLocation") || "",
-                photo: currentUser.photo || ""
-            };
-
-renderProfile();
-            renderBookingSummary();
-            renderMessageCounts();
-            renderProfileCompletion();
-            loadSavedProfilePhoto();
+        if (["userName", "userEmail", "userPhone", "userLocation", "userProfilePhoto"].includes(event.key)) {
+            profileLoadPromise = syncProfileFromDatabase();
         }
+    });
+    window.addEventListener("focus", () => {
+        profileLoadPromise = syncProfileFromDatabase();
+        syncBookingsFromDatabase();
     });
 
     /* pull the authoritative profile from MySQL on load */

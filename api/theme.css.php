@@ -269,3 +269,9 @@ body:not(.admin-page) #recipientInvitationCover .recipient-cover-card small{colo
 body:not(.admin-page) #recipientInvitationCover .recipient-cover-open{color:#fff!important}
 body.dark-mode:not(.admin-page) .back-to-top{background:linear-gradient(135deg,#e1bd79,#c49a52)!important;color:#172b35!important}
 body.dark-mode:not(.admin-page) .back-to-top :is(i,svg){color:#172b35!important}
+
+/* A shape keeps the active sidebar marker identical regardless of document encoding. */
+body.admin-page .sidebar-menu a[aria-current="page"] .nav-current {
+    display:inline-block; flex:0 0 .5rem; width:.5rem; height:.5rem;
+    border-radius:50%; background:currentColor; font-size:0; overflow:hidden;
+}

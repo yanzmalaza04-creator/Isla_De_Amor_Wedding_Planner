@@ -78,7 +78,7 @@ $currentUser = $sessionUser;
     <!-- PROFILE CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet"
-        href="../css/My_profile.css?v=20261202-ocean-dark-7">
+        href="../css/My_profile.css?v=20261206-profile-metrics">
 
     <!-- GOOGLE FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap"
@@ -541,14 +541,13 @@ $currentUser = $sessionUser;
                                 </svg>
 
                                 <span id="completionPercent">
-                                    80%
+                                    —
                                 </span>
 
                             </div>
 
                             <p>
-                                Complete your personal information
-                                to make your profile more complete.
+                                Add your name, email, phone and location to complete your profile.
                             </p>
 
                         </div>
@@ -590,7 +589,7 @@ $currentUser = $sessionUser;
                         <div class="progress-bar">
 
                             <div class="progress-fill"
-                                id="progressFill">
+                                id="progressFill" role="progressbar" aria-label="Wedding planning progress" aria-valuemin="0" aria-valuemax="100">
                             </div>
 
                         </div>
@@ -598,11 +597,11 @@ $currentUser = $sessionUser;
                         <div class="progress-labels">
 
                             <span id="progressText">
-                                0% Complete
+                                —
                             </span>
 
-                            <span>
-                                Dream Wedding Journey
+                            <span id="journeyStage">
+                                Booking milestones
                             </span>
 
                         </div>
@@ -636,7 +635,7 @@ $currentUser = $sessionUser;
                             </div>
 
                             <h2 id="messageCount">
-                                0
+                                —
                             </h2>
 
                             <p>
@@ -652,7 +651,7 @@ $currentUser = $sessionUser;
                             </div>
 
                             <h2 id="replyCount">
-                                0
+                                —
                             </h2>
 
                             <p>
@@ -821,7 +820,7 @@ $currentUser = $sessionUser;
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_profile.js?v=20261205-site-dialogs"></script>
+    <script src="../js/My_profile.js?v=20261206-profile-metrics"></script>
 
     <script src="../js/Home_page.js?v=20261205-site-dialogs"></script>
 </body>

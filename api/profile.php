@@ -93,6 +93,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $preferences[$prefRow['setting_key']] = json_decode((string)$prefRow['setting_value'], true) ?: [];
         }
 
+        $counts = $pdo->prepare(
+            "SELECT COUNT(CASE WHEN m.sender_type = 'customer' THEN 1 END) AS sent,
+                    COUNT(CASE WHEN m.sender_type = 'admin' THEN 1 END) AS replies
+             FROM message_threads t JOIN messages m ON m.thread_id = t.id
+             WHERE t.user_id = ?"
+        );
+        $counts->execute([(int)$user['id']]);
+        $activity = $counts->fetch();
         pfJson(200, [
             'success'   => true,
             'signed_in' => true,
@@ -105,6 +113,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 'location' => $address,
                 'photo'    => !empty($row['profile_image']) ? BASE_URL . ltrim((string)$row['profile_image'], '/') : '',
                 'joined'   => (string)($row['created_at'] ?? ''),
+                'messagesSent' => (int)$activity['sent'],
+                'adminReplies' => (int)$activity['replies'],
                 'notifications' => array_merge([
                     'emailNotifications' => true,
                     'smsNotifications' => false,
