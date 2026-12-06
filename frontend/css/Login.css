@@ -2367,7 +2367,7 @@ body.light-mode { color: #46343d; }
 body.light-mode :is(.card, .service-card, .booking-card, .profile-card, .settings-card, .content-card, .details-card, .payment-card, .favorite-card, .invitation-card, .panel, .modal-content, .dropdown-menu, .table-container) {
   background-color: var(--ida-panel-light); border-color: var(--ida-panel-border-light); box-shadow: var(--ida-panel-shadow-light);
 }
-body.dark-mode :is(.card, .service-card, .booking-card, .profile-card, .settings-card, .form-card, .content-card, .details-card, .payment-card, .favorite-card, .invitation-card, .panel, .modal-content, .dropdown-menu, .table-container) {
+body.dark-mode :is(.card, .service-card, .booking-card, .profile-card, .settings-card, .content-card, .details-card, .payment-card, .favorite-card, .invitation-card, .panel, .modal-content, .dropdown-menu, .table-container) {
   background-color: var(--ida-panel-dark); border-color: var(--ida-panel-border-dark); box-shadow: var(--ida-panel-shadow-dark); color: #e6eaf2;
 }
 body.dark-mode :is(h1, h2, h3, h4, h5, h6, .title, .section-title, .card-title, label, th) { color: #f4eaf2; }
@@ -2744,7 +2744,7 @@ body.dark-mode main { background-color: transparent !important; }
 body.dark-mode :is(h1,h2,h3,h4,h5,h6,.page-title,.section-title,.card-title) { color: #f2e9d8 !important; }
 body.dark-mode :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text) { color: #d0e0e8 !important; }
 body.dark-mode :is(.text-muted,.muted,.subtitle,.form-help,.helper-text) { color: #a0bac8 !important; }
-body.dark-mode :is(.card,.panel,.box,.info-box,.stat-card,.feature-card,.service-card,.package-card,.booking-card,.favorite-card,.gallery-card,.modal-content,.dropdown-menu,.popover,.accordion-item,.list-group-item,.settings-card,.profile-card,.message-card,.rsvp-card,.invitation-card,.booking-modal-content,.cancel-modal-content,.form-card,.table-container,.table-wrapper,.contacts-panel,.chat-panel,.dashboard-card,.admin-card,.content-box) { background-color: #102d40 !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; box-shadow: 0 12px 35px rgba(0,0,0,.22) !important; }
+body.dark-mode :is(.card,.panel,.box,.info-box,.stat-card,.feature-card,.service-card,.package-card,.booking-card,.favorite-card,.gallery-card,.modal-content,.dropdown-menu,.popover,.accordion-item,.list-group-item,.settings-card,.profile-card,.message-card,.rsvp-card,.invitation-card,.booking-modal-content,.cancel-modal-content,.table-container,.table-wrapper,.contacts-panel,.chat-panel,.dashboard-card,.admin-card,.content-box) { background-color: #102d40 !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; box-shadow: 0 12px 35px rgba(0,0,0,.22) !important; }
 body.dark-mode :is(.card-header,.card-footer,.panel-body,.panel-heading,.box-content,.modal-header,.modal-body,.modal-footer) { background-color: transparent !important; color: #d0e0e8 !important; border-color: rgba(101,184,203,.2) !important; }
 body.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select) { background-color: #12374a !important; color: #d0e0e8 !important; border-color: #587181 !important; }
 body.dark-mode :is(input,textarea,.form-control)::placeholder { color: #a0bac8 !important; opacity: 1; }

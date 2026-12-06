@@ -166,12 +166,12 @@ body.admin-page{background-color:var(--theme-background)!important;color:var(--t
 body :is(h1,h2,h3,h4,h5,h6){font-family:var(--theme-font-heading)!important}
 body:not(.admin-page) :is(h1,h2,h3,h4,h5,h6){color:var(--theme-heading)!important}
 body.admin-page :is(h1,h2,h3,h4,h5,h6){color:var(--theme-heading)!important}
-body.dark-mode:not(.admin-page) :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text){color:var(--theme-text)!important}
+body.dark-mode:not(.admin-page) :is(p,label,li,dt,dd,td,th,small,span:not(.badge):not([class*="status"]),strong,em,.description,.form-text):not(:where(.landing-cta-section *, .contact-cta *)){color:var(--theme-text)!important}
 body.dark-mode:not(.admin-page) :is(.text-muted,.muted,.subtitle,.form-help,.helper-text){color:var(--theme-text)!important;opacity:.78}
 body :is(.btn-primary,.save-btn,.primary-btn,.primary-link,.service-btn,.submit-btn,.contact-submit-btn,.booking-submit-btn,.add-btn,.add-booking-btn,.btn-rose,.auth-btn,.login-button){background:var(--theme-primary)!important;border-color:var(--theme-primary)!important;color:var(--theme-primary-contrast)!important}
 body :is(.btn-primary,.save-btn,.primary-btn,.primary-link,.service-btn,.submit-btn,.contact-submit-btn,.booking-submit-btn,.add-btn,.add-booking-btn,.btn-rose,.auth-btn,.login-button):hover{filter:brightness(.94)}
 body:not(.admin-page) :is(.card,.service-card,.contact-card,.contact-form,.booking-card,.testimonial-card,.package-card,.feature-card){background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important;color:var(--theme-text)}
-body.dark-mode:not(.admin-page) :is(.card,.panel,.box,.info-box,.stat-card,.feature-card,.service-card,.package-card,.booking-card,.favorite-card,.gallery-card,.modal-content,.dropdown-menu,.popover,.accordion-item,.list-group-item,.settings-card,.profile-card,.message-card,.rsvp-card,.invitation-card,.booking-modal-content,.cancel-modal-content,.form-card,.table-container,.table-wrapper,.contacts-panel,.chat-panel,.dashboard-card,.admin-card,.content-box){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
+body.dark-mode:not(.admin-page) :is(.card,.panel,.box,.info-box,.stat-card,.feature-card,.service-card,.package-card,.booking-card,.favorite-card,.gallery-card,.modal-content,.dropdown-menu,.popover,.accordion-item,.list-group-item,.settings-card,.profile-card,.message-card,.rsvp-card,.invitation-card,.booking-modal-content,.cancel-modal-content,.form-card:not(:where(.auth-page .form-card)),.table-container,.table-wrapper,.contacts-panel,.chat-panel,.dashboard-card,.admin-card,.content-box){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
 body.dark-mode:not(.admin-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
 body.admin-page :is(.card,.settings-card,.dashboard-card,.stat-card,.overview-card,.dashboard-panel,.chart-card,.recent-bookings,.dashboard-table,.contacts-panel,.chat-panel,.service-card,.gallery-card,.table-wrapper){background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important;color:var(--theme-text)!important}
 body.admin-page.dark-mode .admin-page-content :is(.card,.panel,.box,.info-box,.stat-card,.summary-card,.dashboard-card,.dashboard-panel,.table-card,.table-wrapper,.table-responsive,.settings-card,.profile-card,.customer-card,.booking-card,.message-card,.service-card,.gallery-card,.contacts-panel,.chat-panel,.pay-panel,.backup-history,.content-box,.empty-state,.loading-state,.error-state){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
@@ -201,6 +201,11 @@ body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content :is(.hero-
 body:not(.admin-page) .auth-page .hero-side h1{color:#fff!important}
 body:not(.admin-page) .auth-page .hero-side h1 span{color:#f1d9a6!important}
 body:not(.admin-page) .auth-page .hero-side :is(p,.hero-copy){color:rgba(255,255,255,.88)!important}
+
+/* Both calls to action sit on dark backgrounds in either theme. */
+body:not(.admin-page) main :is(.landing-cta-section,.contact-cta) h2,
+body:not(.admin-page) main :is(.landing-cta-section,.contact-cta) p:not(.eyebrow){color:#fff!important}
+body:not(.admin-page) main :is(.landing-cta-section,.contact-cta) :is(h2 span,.section-eyebrow,.eyebrow){color:#f1d9a6!important}
 
 /* The admin login has a dark brand panel and a light/dark form panel. */
 body.admin-login-page .brand-panel .brand-main h1{color:#fff!important}

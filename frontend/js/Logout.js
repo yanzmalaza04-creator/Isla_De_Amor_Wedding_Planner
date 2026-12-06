@@ -12,9 +12,8 @@ $(document).ready(function () {
 
     const csrf = $('meta[name="csrf-token"]').attr("content") || "";
 
-    // Exact project homepage
-    const HOME_URL =
-        "/Isla_De_Amor_Wedding_Planner/index.php";
+    // Resolve the homepage relative to this page for root or subdirectory installs.
+    const HOME_URL = new URL("../../index.php", window.location.href).href;
 
     // Allowed pages for Stay Logged In
     const allowedPages = [
@@ -84,6 +83,13 @@ $(document).ready(function () {
                     return;
                 }
 
+                // The public landing page uses the guest theme after sign-out.
+                try {
+                    localStorage.setItem("islaTheme:user-guest", document.body.dataset.theme);
+                } catch (error) {
+                    // Storage may be disabled; signing out still works.
+                }
+
                 // Clear frontend login data
                 const storageKeys = [
                     "isLoggedIn",
@@ -96,8 +102,8 @@ $(document).ready(function () {
                 ];
 
                 storageKeys.forEach(function (key) {
-                    localStorage.removeItem(key);
-                    sessionStorage.removeItem(key);
+                    try { localStorage.removeItem(key); } catch (error) {}
+                    try { sessionStorage.removeItem(key); } catch (error) {}
                 });
 
                 // Always redirect to the project root homepage
@@ -332,7 +338,9 @@ $(document).ready(function () {
 /* Apply the shared saved theme on authentication/exit screens (no separate theme system). */
 (function () {
   try {
-    var saved = localStorage.getItem('islaTheme:user-' + (localStorage.getItem('currentUserId') || 'guest')) === 'dark' ? 'dark' : 'light';
+    var userId = document.body.dataset.themeUserId;
+    var key = 'islaTheme:user-' + (userId !== '0' ? userId : 'guest');
+    var saved = localStorage.getItem(key) === 'dark' ? 'dark' : 'light';
     document.body.classList.toggle('dark-mode', saved === 'dark');
     document.body.classList.toggle('light-mode', saved !== 'dark');
     document.body.setAttribute('data-theme', saved);

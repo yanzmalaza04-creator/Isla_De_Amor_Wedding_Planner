@@ -1290,7 +1290,7 @@ console.info(
 /* Apply the shared saved theme on authentication/exit screens (no separate theme system). */
 (function () {
   try {
-    var saved = localStorage.getItem('islaTheme:user-' + (localStorage.getItem('currentUserId') || 'guest')) === 'dark' ? 'dark' : 'light';
+    var saved = localStorage.getItem('islaTheme:user-guest') === 'dark' ? 'dark' : 'light';
     document.body.classList.toggle('dark-mode', saved === 'dark');
     document.body.classList.toggle('light-mode', saved !== 'dark');
     document.body.setAttribute('data-theme', saved);

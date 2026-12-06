@@ -63,7 +63,7 @@ header('Expires: 0');
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
-<body>
+<body data-theme-user-id="<?= (int) ($_SESSION['user']['id'] ?? 0) ?>">
 
     <!-- Background -->
     <div class="grid-scan-background" aria-hidden="true">
@@ -269,7 +269,7 @@ header('Expires: 0');
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Logout JavaScript -->
-    <script src="../js/Logout.js?v=20261205-site-dialogs"></script>
+    <script src="../js/Logout.js?v=logout-theme-1"></script>
 
     <!-- Other JavaScript -->
 </body>

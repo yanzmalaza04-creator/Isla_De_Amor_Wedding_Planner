@@ -80,14 +80,6 @@
             }
         }
 
-        function removeStorage(key) {
-            try {
-                localStorage.removeItem(key);
-            } catch (error) {
-                console.warn("Unable to remove storage:", key, error);
-            }
-        }
-
         function readJSON(key, fallback = []) {
             try {
                 const raw = readStorage(key, null);
@@ -489,14 +481,6 @@
             if (!logoutLink) return;
 
             event.preventDefault();
-
-            removeStorage("isLoggedIn");
-            removeStorage("userName");
-            removeStorage("userEmail");
-            removeStorage("currentUserId");
-
-            // Intentionally preserve:
-            // bookings, allUsers, adminServices, islaTheme and favorites.
 
             window.location.href = "Logout.php";
         });
