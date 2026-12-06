@@ -1298,7 +1298,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
 
 <!-- DASHBOARD AND ADMIN SHELL -->
 <script
-    src="../js/dashboard.js?v=20261206-full-name"
+    src="../js/dashboard.js?v=20261206-reveal"
 ></script>
 
 </body>

@@ -575,7 +575,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
     </main>
 
     <!-- ADMIN LOGIN JAVASCRIPT -->
-    <script src="../js/admin-login.js?v=20261127-theme-unified"></script>
+    <script src="../js/admin-login.js?v=20261206-reveal"></script>
 </body>
 
 </html>

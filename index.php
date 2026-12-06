@@ -121,7 +121,7 @@ function islaIndexCurrentUser(PDO $pdo): ?array
 
     if (
         !$user ||
-        strtolower((string) $user['status']) !== 'active'
+        !customer_can_access(strtolower((string) $user['status']))
     ) {
         unset($_SESSION['user'], $_SESSION['user_id']);
 
@@ -1135,7 +1135,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- LANDING PAGE JAVASCRIPT -->
-    <script src="frontend/js/Index.js?v=20261202-user-theme"></script>
+    <script src="frontend/js/Index.js?v=20261206-reveal"></script>
 <?php app_analytics_controls('homepage_visit'); ?>
 </body>
 </html>

@@ -840,7 +840,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
 
     <!-- Homepage interactions (keeps the existing IDs and storage keys) -->
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Home_page.js?v=logout-theme-1" defer></script>
+    <script src="../js/Home_page.js?v=20261206-reveal" defer></script>
 <?php app_analytics_controls('homepage_visit'); ?>
 </body>
 
