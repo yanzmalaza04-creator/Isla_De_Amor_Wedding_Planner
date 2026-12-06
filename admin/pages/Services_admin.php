@@ -108,8 +108,38 @@ function svcRow(array $row): array
     ];
 }
 
+/** Return the storage folder for a validated catalog category. */
+function svcCategoryFolder(string $category): string
+{
+    $builtInFolders = [
+        'venues' => 'venues',
+        'gowns' => 'gowns',
+        'suits' => 'suits',
+        'food' => 'food',
+        'packages' => 'packages',
+        'services' => 'services',
+        'honeymoon_experience' => 'services',
+        'romantic_extras' => 'services',
+    ];
+    // A separate namespace avoids collisions with uploads/profiles and other folders.
+    return $builtInFolders[$category] ?? 'services/' . $category;
+}
+
+function svcEnsureCategoryFolder(string $category): bool
+{
+    $folder = svcCategoryFolder($category);
+    $root = UPLOADS_PATH;
+    $dir = $root . '/' . $folder;
+    // Never follow a category directory symlink outside the uploads tree.
+    if (!is_dir($root) || is_link($root)) return false;
+    if (str_starts_with($folder, 'services/') && is_link($root . '/services')) return false;
+    if (is_link($dir)) return false;
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) return false;
+    return is_dir($dir) && is_writable($dir);
+}
+
 /** Store one uploaded image, returning its project-relative path. */
-function svcStoreUpload(array $file): ?string
+function svcStoreUpload(array $file, string $category): ?string
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         return null;
@@ -132,33 +162,13 @@ function svcStoreUpload(array $file): ?string
 
     $info = @getimagesize($file['tmp_name']);
     $mime = $info['mime'] ?? '';
-    if (!isset($allowed[$mime])) {
+    if (!isset($allowed[$mime]) || !svcEnsureCategoryFolder($category)) {
         return null;
     }
 
-    // Category is validated by the save action before this helper is called.
-    $category = (string)($GLOBALS['svcUploadCategory'] ?? 'services');
-    $folders = [
-        'venues' => 'venues',
-        'gowns' => 'gowns',
-        'suits' => 'suits',
-        'food' => 'food',
-        'packages' => 'packages',
-        'services' => 'services',
-        'additional_services' => 'services',
-        'honeymoon_experience' => 'services',
-        'romantic_extras' => 'services',
-    ];
-    // New admin-created categories use the shared services upload folder.
-    // They remain separate categories in the database; only storage is shared.
-    $folder = $folders[$category] ?? 'services';
-    $dir = dirname(__DIR__, 2) . '/uploads/' . $folder;
-    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
-        return null;
-    }
-
-    $name = $folder . '-' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
-    if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+    $folder = svcCategoryFolder($category);
+    $name = basename($folder) . '-' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
+    if (!move_uploaded_file($file['tmp_name'], UPLOADS_PATH . '/' . $folder . '/' . $name)) {
         return null;
     }
 
@@ -338,6 +348,16 @@ if ($isApi) {
 
             $price = number_format((float)$priceRaw, 2, '.', '');
 
+            $previousService = null;
+            if ($id !== false && $id !== null) {
+                $previousLookup = $pdo->prepare('SELECT service_key, category, extra_data FROM services WHERE id = :id');
+                $previousLookup->execute(['id' => (int)$id]);
+                $previousService = $previousLookup->fetch(PDO::FETCH_ASSOC);
+                if (!$previousService) {
+                    svcJson(404, ['success' => false, 'message' => 'That service no longer exists.']);
+                }
+            }
+
             /* retained images sent by the editor */
             $retained = json_decode((string)($_POST['existing_images'] ?? '[]'), true);
             if (!is_array($retained)) {
@@ -354,8 +374,14 @@ if ($isApi) {
                 $retained
             )));
 
+            // The category exists when a service is saved, even without an image.
+            // Built-in categories keep their existing upload locations.
+            if (!in_array($category, $reservedCategories, true) && !svcEnsureCategoryFolder($category)) {
+                svcJson(503, ['success' => false, 'message' => 'Unable to create the category image folder. Check uploads folder permissions.']);
+            }
+
             /* New uploads are routed by the selected catalog category. */
-            $GLOBALS['svcUploadCategory'] = $category;
+            $createdUploads = [];
             if (!empty($_FILES['images']['name'][0])) {
                 $count = count($_FILES['images']['name']);
                 for ($i = 0; $i < $count && $i < 5; $i++) {
@@ -365,10 +391,13 @@ if ($isApi) {
                         'tmp_name' => $_FILES['images']['tmp_name'][$i],
                         'error'    => $_FILES['images']['error'][$i],
                         'size'     => $_FILES['images']['size'][$i],
-                    ]);
-                    if ($stored !== null) {
-                        $retained[] = $stored;
+                    ], $category);
+                    if ($stored === null) {
+                        foreach ($createdUploads as $created) @unlink(APP_ROOT . '/' . $created);
+                        svcJson(422, ['success' => false, 'message' => 'The image could not be uploaded. Choose a valid image of up to 4 MB and try again.']);
                     }
+                    $createdUploads[] = $stored;
+                    $retained[] = $stored;
                 }
             }
 
@@ -378,16 +407,6 @@ if ($isApi) {
             $freebiesJson = $freebies !== ''
                 ? json_encode(array_values(array_filter(array_map('trim', preg_split('/[,\r\n|]+/', $freebies) ?: []))), JSON_UNESCAPED_UNICODE)
                 : null;
-
-            $previousService = null;
-            if ($id !== false && $id !== null) {
-                $previousLookup = $pdo->prepare('SELECT service_key, category, extra_data FROM services WHERE id = :id');
-                $previousLookup->execute(['id' => (int)$id]);
-                $previousService = $previousLookup->fetch(PDO::FETCH_ASSOC);
-                if (!$previousService) {
-                    svcJson(404, ['success' => false, 'message' => 'That service no longer exists.']);
-                }
-            }
 
             $extraData = [];
             if ($previousService && !empty($previousService['extra_data'])) {
@@ -583,6 +602,7 @@ if ($isApi) {
         if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
             $pdo->rollBack();
         }
+        foreach ($createdUploads ?? [] as $created) @unlink(APP_ROOT . '/' . $created);
         error_log('Isla De Amor admin services write error: ' . $error->getMessage());
         svcJson(503, [
             'success' => false,
