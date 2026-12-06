@@ -68,7 +68,7 @@ $adminSession = $_SESSION['admin'] ?? null;
     $isAdminSession = is_array($adminSession)
         && !empty($adminSession['id'])
         && in_array(($adminSession['role'] ?? ''), ['owner', 'admin'], true);
-    $legacyAdminSession = !empty($_SESSION['user']['is_admin']);
+    $legacyAdminSession = !empty($_SESSION['user']['is_admin']) && in_array($_SESSION['user']['role'] ?? '', ['owner','admin'], true);
     if (!$isAdminSession && !$legacyAdminSession) {
         galleryResponse(403, ['ok' => false, 'message' => 'Admin login required.']);
     }

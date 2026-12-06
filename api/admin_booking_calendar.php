@@ -8,7 +8,7 @@ header('Cache-Control: no-store, private');
 $admin = $_SESSION['admin'] ?? null;
 $adminId = (int)(is_array($admin) ? ($admin['id'] ?? 0) : 0);
 $role = strtolower((string)(is_array($admin) ? ($admin['role'] ?? '') : ''));
-if ($adminId < 1 || !in_array($role, ['owner', 'admin', 'staff'], true)) {
+if ($adminId < 1 || !in_array($role, ['owner', 'admin'], true)) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Admin authentication required.']);
     exit;

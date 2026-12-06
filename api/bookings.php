@@ -26,6 +26,7 @@ if (empty($_SESSION['csrf_token'])) {
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/payment_accounting.php';
 require_once __DIR__ . '/booking_availability.php';
+require_once __DIR__ . '/package_inclusions.php';
 
 function bkJson(int $status, array $payload): void
 {
@@ -86,48 +87,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
     if ($guestCount === false || $guestCount === null) {
         bkJson(422, ['success' => false, 'message' => 'Please enter a valid guest count.']);
     }
-    if (!is_array($items)) {
-        $items = [];
+    if (!is_array($items) || !array_is_list($items) || count($items) > 200) {
+        bkJson(422, ['success' => false, 'message' => 'Please review the selected services.']);
     }
 
     $bookingCode = 'IDA-' . strtoupper(bin2hex(random_bytes(4)));
-
-    $itemPrices = [];
-
-    /* ---------- Server-side price calculation (browser prices are never trusted) ---------- */
     $pdo = islaDatabase();
     $subtotal = 0.0;
-
-    if ($packageId !== false && $packageId !== null) {
-        $pkgStmt = $pdo->prepare('SELECT price FROM packages WHERE id = :id AND is_active = 1 LIMIT 1');
-        $pkgStmt->execute(['id' => (int)$packageId]);
-        $pkgRow = $pkgStmt->fetch();
-        if ($pkgRow) {
-            $subtotal += (float)$pkgRow['price'];
+    $lines = [];
+    $quantities = [];
+    foreach ($items as $item) {
+        $name = is_array($item) ? ($item['name'] ?? $item['item_name'] ?? '') : '';
+        $qty = filter_var($item['quantity'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
+        $key = is_string($name) ? strtolower(trim($name)) : '';
+        if ($key === '' || !$qty || isset($quantities[$key])) {
+            bkJson(422, ['success' => false, 'message' => 'Choose each service once and enter a valid quantity.']);
         }
+        $quantities[$key] = $qty;
     }
-
-    if (is_array($items)) {
-        $itemNames = array_map(static fn($it) => trim((string)($it['name'] ?? $it['item_name'] ?? '')), $items);
-        $itemNames = array_filter($itemNames, static fn($n) => $n !== '');
-        if ($itemNames) {
-            $placeholders = implode(',', array_fill(0, count($itemNames), '?'));
-            $itemStmt = $pdo->prepare(
-                "SELECT name, price FROM services WHERE name IN ($placeholders) AND status = 'published' AND is_available = 1"
-            );
-            $itemStmt->execute($itemNames);
-            foreach ($itemStmt->fetchAll() as $row) {
-                $itemPrices[strtolower(trim((string)$row['name']))] = (float)$row['price'];
-            }
-            foreach ($items as $item) {
-                $itemName = strtolower(trim((string)($item['name'] ?? $item['item_name'] ?? '')));
-                if ($itemName === '' || !isset($itemPrices[$itemName])) {
-                    continue;
-                }
-                $itemQty = filter_var($item['quantity'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-                $subtotal += $itemPrices[$itemName] * $itemQty;
-            }
+    if ($quantities || !empty($_POST['package_id'])) {
+        $catalog = $pdo->query("SELECT id,name,category,price FROM services WHERE status = 'published' AND is_available = 1")->fetchAll();
+        $included = [];
+        if (!empty($_POST['package_id'])) {
+            $pkg = $pdo->prepare('SELECT name,price,inclusions FROM packages WHERE id = ? AND is_active = 1');
+            $pkg->execute([$packageId ?: 0]);
+            if (!($row = $pkg->fetch())) bkJson(422, ['success' => false, 'message' => 'This package is unavailable.']);
+            $packageName = $row['name'];
+            $subtotal = (float)$row['price'];
+            $lines[] = [null, $packageName, 'packages', 1, $subtotal, $subtotal];
+            $included = array_flip(packageIncludedServiceIds($row['inclusions'], $catalog));
         }
+        foreach ($catalog as $row) {
+            $key = strtolower(trim($row['name']));
+            $covered = isset($included[(int)$row['id']]);
+            if (!$covered && !isset($quantities[$key])) continue;
+            $qty = $quantities[$key] ?? 1;
+            if ($covered && $qty !== 1) bkJson(422, ['success' => false, 'message' => 'A package includes one of each listed service.']);
+            $price = $covered ? 0.0 : (float)$row['price'];
+            $lines[] = [(int)$row['id'], $row['name'], $row['category'], $qty, $price, $qty * $price];
+            $subtotal += $qty * $price;
+            unset($quantities[$key]);
+        }
+        if ($quantities) bkJson(422, ['success' => false, 'message' => 'A selected service is no longer available.']);
     }
     $totalAmount = $subtotal;
 
@@ -164,34 +165,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
         ]);
         $bookingId = (int)$pdo->lastInsertId();
 
-        foreach ($items as $item) {
-            $itemName     = trim((string)($item['name'] ?? $item['item_name'] ?? ''));
-            $itemCategory = trim((string)($item['category'] ?? ''));
-            $itemQty      = filter_var($item['quantity'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-            $itemKey      = strtolower($itemName);
-
-            if ($itemName === '' || !isset($itemPrices[$itemKey])) {
-                continue;
-            }
-
-            $itemPrice = $itemPrices[$itemKey];
-            $itemTotal = $itemPrice * $itemQty;
-
-            $insertItem = $pdo->prepare(
-                "INSERT INTO booking_items
-                    (booking_id, item_name, category, quantity, unit_price, line_total)
-                 VALUES
-                    (:booking_id, :item_name, :category, :quantity, :unit_price, :line_total)"
-            );
-            $insertItem->execute([
-                'booking_id' => $bookingId,
-                'item_name'  => $itemName,
-                'category'   => $itemCategory,
-                'quantity'   => (int)$itemQty,
-                'unit_price' => $itemPrice,
-                'line_total' => $itemTotal,
-            ]);
-        }
+        $insertItem = $pdo->prepare('INSERT INTO booking_items
+            (booking_id, service_id, item_name, category, quantity, unit_price, line_total)
+            VALUES (?, ?, ?, ?, ?, ?, ?)');
+        foreach ($lines as $line) $insertItem->execute(array_merge([$bookingId], $line));
 
         $adminNotice = $pdo->prepare("INSERT INTO admin_notifications (title,body,type,booking_id,booking_code,link) VALUES ('New Booking Submitted',:body,'booking',:booking_id,:code,'../pages/Bookings_admin.php')");
         $adminNotice->execute(['body'=>$clientName.' submitted a wedding booking request.','booking_id'=>$bookingId,'code'=>$bookingCode]);
@@ -257,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     package_name, wedding_date, wedding_type, event_time,
                     venue_name, gown_name, suit_name, theme, guest_count,
                     special_requests, subtotal, total_amount, status, venue_address, extra_data,
-                    customer_notes, admin_notes, created_at, updated_at,
+                    customer_notes, created_at, updated_at,
                     (SELECT p.payment_method FROM payments p WHERE p.booking_id = bookings.id ORDER BY p.id DESC LIMIT 1) AS payment_method,
                     (SELECT p.status FROM payments p WHERE p.booking_id = bookings.id ORDER BY p.id DESC LIMIT 1) AS payment_status,
                     (SELECT COALESCE(SUM($verifiedExpression),0) FROM payments p WHERE p.booking_id = bookings.id) AS verified_total,
@@ -359,7 +336,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 'verifiedPaymentTotal' => $verifiedTotal,
                 'paymentBalance' => $unknownPayments || in_array($row['status'], ['cancelled', 'rejected'], true) ? null : max(0, round($bookingTotal - $verifiedTotal, 2)),
                 'customerNotes'    => (string)($row['customer_notes'] ?? ''),
-                'adminNotes'       => (string)($row['admin_notes'] ?? ''),
                 'createdAt'        => (string)$row['created_at'],
                 'updatedAt'        => (string)$row['updated_at'],
                 'items'            => $bookingItems,

@@ -62,6 +62,12 @@ $dateLock = null;
 try {
     $pdo = islaDatabase();
 
+    if ($admin['role'] === 'staff') {
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') abJson(403, ['success'=>false, 'message'=>'Staff may only view bookings.']);
+        require_once dirname(__DIR__) . '/config/admin.php';
+        $rows = admin_staff_bookings($pdo, (int)($_GET['page'] ?? 1));
+        abJson(200, ['success'=>true, 'bookings'=>array_slice($rows,0,25), 'has_more'=>count($rows)>25, 'csrf_token'=>$_SESSION['csrf_token']]);
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $emailStatusSql = bookingEmailSchemaAvailable($pdo)
             ? "(SELECT j.status FROM booking_email_jobs j WHERE j.booking_id=b.id AND j.kind='confirmation' ORDER BY j.id DESC LIMIT 1)"
@@ -82,14 +88,16 @@ try {
         );
 
         $bookings = [];
-        foreach ($stmt->fetchAll() as $row) {
+        $rows = $stmt->fetchAll();
+        $itemsByBooking = [];
+        if ($rows) {
+            $itemRows = $pdo->query("SELECT booking_id, service_id, item_name, category, unit_price, quantity, line_total
+                FROM booking_items ORDER BY booking_id, id");
+            foreach ($itemRows as $item) $itemsByBooking[(int)$item['booking_id']][] = $item;
+        }
+        foreach ($rows as $row) {
             $items = [];
-            $itemStmt = $pdo->prepare(
-                "SELECT service_id, item_name, category, unit_price, quantity, line_total
-                 FROM booking_items WHERE booking_id = :id ORDER BY id"
-            );
-            $itemStmt->execute(['id' => (int)$row['id']]);
-            foreach ($itemStmt->fetchAll() as $item) {
+            foreach ($itemsByBooking[(int)$row['id']] ?? [] as $item) {
                 $items[] = [
                     'service_id' => $item['service_id'] !== null ? (int)$item['service_id'] : null,
                     'name'     => (string)$item['item_name'],

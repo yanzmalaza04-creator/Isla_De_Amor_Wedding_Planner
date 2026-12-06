@@ -153,8 +153,7 @@ try:
     base, base2 = servers[0][1], servers[1][1]
     admin, csrf = admin_login(base)
     admin2, csrf2 = admin_login(base2)
-    # Staff cannot log in through the admin-only form. Create a synthetic session
-    # to verify the API still rejects that role, including legacy staff sessions.
+    # Use a synthetic staff session to verify the API independently of the login form.
     staff_id = int(sql("SELECT id FROM admin_users WHERE email='refund-staff@example.test'"))
     staff_session = secrets.token_hex(16)
     staff_csrf = 'a' * 64
@@ -216,7 +215,7 @@ try:
     assert all(int(row['id']) != first for row in read_json(other, base, '/api/customer_payments.php')[1]['payments'])
     assert post(admin, base, '/api/admin_payments.php', {'action':'status','id':first,'status':'paid'}, csrf)[0] == 409
     assert post(admin, base, '/api/admin_bookings.php', {'action':'payment_status','id':booking_id,'payment_status':'paid'}, csrf, True)[0] == 409
-    assert post(staff, base, '/api/admin_bookings.php', {'action':'payment_status','id':booking_id,'payment_status':'paid'}, staff_csrf, True)[0] == 409
+    assert post(staff, base, '/api/admin_bookings.php', {'action':'payment_status','id':booking_id,'payment_status':'paid'}, staff_csrf, True)[0] == 403
     assert post(admin, base, '/api/admin_bookings.php', {'action':'payment_status','id':booking_id,'payment_status':'refunded'}, csrf, True)[0] == 422
     full = dict(payload, amount='69999.75', request_key='c'*32)
     assert post(admin, base, '/api/admin_payments.php', full, csrf)[0] == 200

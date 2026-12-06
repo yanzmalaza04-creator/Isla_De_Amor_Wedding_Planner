@@ -83,9 +83,18 @@ Para sa existing database na may customer o booking data, mag-export muna ng bac
 
 Sa InfinityFree import SQL, walang admin o customer account na naka-seed.
 
-1. Pagkatapos mag-upload at mag-configure ng production database, buksan ang `https://YOUR-DOMAIN/admin/pages/create_admin.php`.
-2. Gumawa ng unang admin account gamit ang malakas at unique na password (10 characters minimum ayon sa form).
-3. Pagkatapos gumawa ng unang admin, ang setup page ay dapat mag-redirect sa admin login dahil may existing admin na.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1ac0fb3694783e6e6c6808ad6da7313359af7a9f78e892782f6ff80f00c90920 -->
+
+1. Sa staging host, itakda ang `APP_ENV=production`, database credentials at `APP_PUBLIC_URL` sa eksaktong public HTTPS root ng installation (kasama ang subfolder kung mayroon). Parehong URL ang ginagamit para sa SEO at email links.
+2. Para lang sa unang owner, gumawa sa password manager ng random secret na hindi bababa sa 32 characters. Ilagay ito bilang private server environment variable na `APP_OWNER_SETUP_KEY`. Buksan ang `admin/pages/create_admin.php` sa HTTPS, ilagay ang setup key at gumawa ng unique na owner password. Alisin ang setup key sa server matapos mag-login. Sa production, sarado ang setup page kapag walang key o walang HTTPS.
+3. Gamitin ang HTTPS redirect ng hosting para kasama ang images at static files. Kapag gumagana na ang certificate, puwedeng idagdag ang `APP_FORCE_HTTPS=1` para sa PHP routes. Kung may reverse proxy, itakda lang ang `APP_TRUSTED_PROXIES` sa eksaktong IP ng mga pinagkakatiwalaang immediate proxy na nagpapatunay at nagre-replace ng forwarded protocol; huwag hulaan ito. I-test sa mismong hosting ang redirect, secure cookie, reset link, `robots.txt`, `sitemap.xml`, at missing page.
+4. Staff: makita ang booking reference, pangalan, petsa at status; basahin at sagutin ang inquiries. Owner/admin: full admin workflows. Walang access ang staff sa payments, settings, backups o pagbabago ng booking status.
+5. Para sa email, gumamit ng private server SMTP settings na mababasa rin ng PHP CLI. I-schedule ang `scripts/send_booking_emails.php` bawat 15 minuto sa hosting. Ihiwalay ang test customer/mailbox at tiyaking hindi sabay ang dalawang worker sa parehong production database. I-schedule ang backups at mag-test ng restore sa disposable database.
+6. Naka-off ang optional statistics. Sa existing database, kunin lamang ang `CREATE TABLE IF NOT EXISTS analytics_daily` statement sa dulo ng installer, i-test sa staging, at saka itakda ang `APP_ANALYTICS=1` kung kailangan. Walang external analytics key. Huwag muling mag-import ng buong installer sa database na may customer records.
+
+<!-- /coderabbit-ai-generated:v1 -->
 4. Mag-login at i-review ang admin profile, services, packages, contact details, homepage content, payment details, at mga policy pages bago magbukas ng customer signups.
 5. Gumawa ng hiwalay na customer account sa customer registration flow at gamitin iyon sa staging tests.
 
@@ -139,7 +148,13 @@ Pagkatapos makagawa ng owner/admin account, alisin ang `admin/pages/create_admin
 ### 5. First admin setup at smoke test
 
 1. Buksan ang `https://YOUR-DOMAIN/api/health.php`; tiyaking matagumpay ang database connection. Huwag mag-publish ng verbose diagnostics kung may sensitibong detalye.
-2. Gumawa ng unang admin sa `https://YOUR-DOMAIN/admin/pages/create_admin.php` at pagkatapos ay i-remove o i-restrict ang setup file.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a2b4802f1de65eab19a9f256438a94a63d5b9dac7ff81a5dc2a25a9a058b9cb -->
+
+2. Sundin ang setup key at HTTPS steps sa itaas para sa unang owner; pagkatapos ay alisin ang setup key sa hosting.
+
+<!-- /coderabbit-ai-generated:v1 -->
 3. Mag-login bilang admin at i-configure ang site content at catalog.
 4. Gumawa ng disposable customer account at subukan ang login/logout, booking, profile, at invitation.
 5. Gumawa ng dalawang customer test accounts. Mag-save ng magkahiwalay na invitation sa bawat isa; tiyaking ang bawat customer ay sariling invitation lamang ang nakakakita. Subukan din ang public invitation link at RSVP.

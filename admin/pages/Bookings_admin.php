@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/config/admin.php';
-$islaAdminSession = admin_require_login();
+$islaAdminSession = admin_require_login(true);
 ?>
 <!DOCTYPE html>
 
@@ -30,6 +30,18 @@ $islaAdminSession = admin_require_login();
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
+<?php if ($islaAdminSession['role'] === 'staff'):
+    require_once dirname(__DIR__, 2) . '/config/database.php';
+    $page = max(1, min(1000000, (int)($_GET['page'] ?? 1)));
+    $rows = admin_staff_bookings(app_db(), $page);
+?>
+<body class="admin-page"><main class="container py-4"><h1>Bookings</h1>
+<nav><a href="Message.php">Customer inquiries</a> · <a href="Admin_Logout.php">Sign out</a></nav>
+<div class="table-responsive"><table class="table"><caption>Wedding reservations</caption><thead><tr><th>Reference</th><th>Customer</th><th>Date</th><th>Status</th></tr></thead><tbody>
+<?php foreach (array_slice($rows, 0, 25) as $row): ?><tr><?php foreach ($row as $value): ?><td><?= htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8') ?></td><?php endforeach; ?></tr><?php endforeach; ?>
+<?php if (!$rows): ?><tr><td colspan="4">No bookings on this page.</td></tr><?php endif; ?></tbody></table></div>
+<?php if ($page > 1): ?><a href="?page=<?= $page-1 ?>">Previous</a><?php endif; ?>
+<?php if (count($rows)>25): ?><a href="?page=<?= $page+1 ?>">Next</a><?php endif; ?></main></body></html><?php return; endif; ?>
 <body class="admin-page">
 
     <div class="admin-container">

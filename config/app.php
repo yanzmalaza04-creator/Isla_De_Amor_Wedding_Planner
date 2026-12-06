@@ -94,7 +94,44 @@ function app_path(string $path = ''): string
 function app_is_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        || (in_array($_SERVER['REMOTE_ADDR'] ?? '-', array_filter(array_map('trim', explode(',', getenv('APP_TRUSTED_PROXIES') ?: ''))), true)
+            && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+}
+
+/** Canonical installation URL supplied by the operator, never by a request header. */
+function app_public_url(): string
+{
+    $url = rtrim((string)getenv('APP_PUBLIC_URL'), '/');
+    $parts = parse_url($url);
+    if (!$parts || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
+        || isset($parts['query']) || isset($parts['fragment']) || !filter_var($url, FILTER_VALIDATE_URL)) return '';
+    if (($parts['scheme'] ?? '') === 'https') return $url;
+    return APP_ENV === 'development' && ($parts['scheme'] ?? '') === 'http'
+        && in_array($parts['host'], ['localhost','127.0.0.1'], true) ? $url : '';
+}
+
+if (PHP_SAPI !== 'cli' && APP_ENV === 'production' && getenv('APP_FORCE_HTTPS') === '1' && !app_is_https()) {
+    $base = app_public_url();
+    if ($base === '') { http_response_code(503); exit('Secure site configuration required.'); }
+    $parts = parse_url($base);
+    $origin = 'https://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    header('Location: ' . $origin . '/' . ltrim($_SERVER['REQUEST_URI'] ?? '/', '/'), true, 307);
+    exit;
+}
+
+function app_public_meta(string $title, string $description, string $path): void
+{
+    $escape = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $title = $escape($title . ' | ' . app_site_name());
+    $desc = $escape($description);
+    echo "<title>{$title}</title>", '<meta name="description" content="', $desc, '">',
+         '<meta property="og:type" content="website"><meta property="og:title" content="', $title, '">',
+         '<meta property="og:description" content="', $desc, '">';
+    if ($base = app_public_url()) {
+        $url = $escape($base . '/' . ltrim($path, '/'));
+        echo '<link rel="canonical" href="', $url, '"><meta property="og:url" content="', $url, '">',
+             '<meta property="og:image" content="', $escape($base . '/' . app_site_logo_path()), '">';
+    }
 }
 
 /** Public URL for an uploaded file stored under /uploads. */
@@ -238,3 +275,25 @@ define('LOGIN_WINDOW_SECONDS', 900);          // 15 minutes
 
 // ---------------------------------------------------------------------- flags
 define('DEFAULT_THEME', 'light');
+
+/** Render the optional counter controls only on the pages that measure events. */
+function app_analytics_controls(string $event = ''): void
+{
+    if (getenv('APP_ANALYTICS') !== '1') return;
+    $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
+    $choice = !isset($_SESSION['analytics_allowed']) ? '' : ($_SESSION['analytics_allowed'] ? 'accept' : 'reject');
+    ?><aside data-analytics-choice><button type="button" data-settings>Privacy settings</button>
+    <dialog aria-label="Optional website statistics" style="max-width:min(90vw,28rem);position:fixed;bottom:1rem;top:auto;z-index:9999;background:#fffaf7;color:#34272d;border:1px solid #713d53;border-radius:.7rem;padding:1rem">
+    <strong>Optional website statistics</strong><p>May we count visits and booking actions? We store daily totals without names or contact details. Your choice lasts for this session.</p>
+    <button type="button" data-value="accept">Accept</button> <button type="button" data-value="reject">Reject</button><span role="status"></span></dialog></aside>
+    <script src="<?= htmlspecialchars(url('frontend/js/analytics.js'), ENT_QUOTES) ?>" data-token="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES) ?>" data-choice="<?= $choice ?>" data-event="<?= htmlspecialchars($event, ENT_QUOTES) ?>" data-endpoint="<?= htmlspecialchars(url('api/analytics.php'), ENT_QUOTES) ?>"></script><?php
+}
+
+function app_not_found(): never
+{
+    http_response_code(404);
+    header('X-Robots-Tag: noindex');
+    ?><!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | Isla De Amor</title>
+    <main style="max-width:38rem;margin:12vh auto;padding:2rem;font:1.1rem/1.6 system-ui;color:#4d2838;background:#fffaf7"><p>Isla De Amor · 404</p><h1>Page not found</h1><p>This wedding page may have moved.</p>
+    <a style="background:#643248;color:white;padding:.6em 1em" href="<?= htmlspecialchars(BASE_PATH, ENT_QUOTES) ?>">Return to homepage</a></main></html><?php exit;
+}

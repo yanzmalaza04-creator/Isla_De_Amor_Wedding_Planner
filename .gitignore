@@ -2,3 +2,8 @@
 /storage/private_backups/
 
 /config/mail.php
+
+/config/production.php
+.env
+.env.*
+!.env.example

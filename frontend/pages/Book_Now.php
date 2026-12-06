@@ -607,8 +607,6 @@ function bookingPackageFeatures(mixed $value): array
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description"
-        content="<?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> - Luxury island wedding planning, romantic venues, wedding packages, and personalized wedding services.">
 
     <meta name="theme-color" content="#fffaf7">
     <meta name="csrf-token" content="<?= bookingCatalogEscape($bookingCsrfToken) ?>">
@@ -619,7 +617,7 @@ function bookingPackageFeatures(mixed $value): array
         window.islaCurrentUser = <?= json_encode($currentUser, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?: 'null' ?>;
     </script>
 
-    <title><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> | Luxury Island Wedding Planner</title>
+    <?php app_public_meta('Book Your Dream Wedding', 'Choose your wedding date, compare package inclusions and request a reservation.', 'frontend/pages/Book_Now.php'); ?>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -2004,25 +2002,13 @@ function bookingPackageFeatures(mixed $value): array
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Isla De Amor booking interactions (jQuery-enabled) -->
-    <script>
-        window.islaBookingCatalog = <?= json_encode(
-                                        $bookingServiceCatalog,
-                                        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
-                                    ) ?: '[]' ?>;
-        window.islaPackages = <?= json_encode(
-                                    $bookingPackages,
-                                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
-                                ) ?: '[]' ?>;
-        window.islaCurrentUser = <?= json_encode(
-                                        $currentUser,
-                                        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
-                                    ) ?: 'null' ?>;
-    </script>
+
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
     <script src="../js/Book_Now.js?v=20261205-explicit-package" defer></script>
     <script src="../js/package-inclusions.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/booking-date-availability.js?v=20261209" defer></script>
+<?php app_analytics_controls(''); ?>
 </body>
 
 </html>

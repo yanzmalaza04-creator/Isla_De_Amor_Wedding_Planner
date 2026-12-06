@@ -367,16 +367,16 @@ function normalizeAdminService(service) {
         flowers: service.flowers || '',
         features: Array.isArray(service.inclusions) ? service.inclusions : (service.features || []),
         specs: service.specs || [],
-        freebies: freebies.map(name => ({ name, img: images[0] || '' }))
+        freebies: freebies.filter(name => typeof name === 'string').map(name => ({ name, img: images[0] || '' }))
     };
 }
 
 // GET SERVICE ID FROM URL
 const urlParams = new URLSearchParams(window.location.search);
-const serviceId = urlParams.get('id');
+const serviceId = window.islaDatabaseService?.id;
 const data = window.islaDatabaseService
-    ? normalizeAdminService(window.islaDatabaseService)
-    : serviceData[serviceId];
+    ? normalizeAdminService({...serviceData[urlParams.get('id')], ...window.islaDatabaseService})
+    : null;
 
 if (data) {
     // SET BASIC INFO
@@ -409,10 +409,9 @@ if (data) {
         const div = document.createElement('div');
         div.className = "free-item";
         div.onclick = () => showFreebie(item.name, item.img);
-        div.innerHTML = `
-            <i class="fas ${item.name.includes('Wine') ? 'fa-wine-glass' : 'fa-birthday-cake'}"></i>
-            ${item.name}
-        `;
+        const icon = document.createElement('i');
+        icon.className = 'fas ' + (item.name.includes('Wine') ? 'fa-wine-glass' : 'fa-birthday-cake');
+        div.append(icon, document.createTextNode(' ' + item.name));
         freebiesContainer.appendChild(div);
     });
 
@@ -421,10 +420,14 @@ if (data) {
     if (data.specs && specsContainer) {
         specsContainer.innerHTML = `
             <div class="spec-head"><strong>Detail Specs</strong></div>
-            <div class="spec-grid">
-                ${data.specs.map(spec => `<div class="spec-item">${spec}</div>`).join('')}
-            </div>
-        `;
+            <div class="spec-grid"></div>`;
+        const grid = specsContainer.querySelector('.spec-grid');
+        for (const spec of data.specs) {
+            const cell = document.createElement('div');
+            cell.className = 'spec-item';
+            cell.textContent = spec;
+            grid.append(cell);
+        }
     }
 
     // CONFIRM BOOKING SHOULD CARRY THE SERVICE SELECTION

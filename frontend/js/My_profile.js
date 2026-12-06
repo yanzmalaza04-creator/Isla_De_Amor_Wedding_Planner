@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const BOOKINGS_API = "../../api/bookings.php";
     let profileCsrfToken = "";
     let profileLoadPromise = null;
-    let databaseBookings = null;
+    let databaseBookings = [];
 
     function syncProfileFromDatabase() {
         return fetch(PROFILE_API + "?load=1", {
@@ -342,102 +342,8 @@ if (infoBoxes[0]) infoBoxes[0].textContent = name;
        5. BOOKING STORAGE NORMALIZATION
     ======================================================== */
 
-function getAllStoredBookings() {
-        const raw = readStorage("bookings", []);
-
-if (Array.isArray(raw)) {
-            return raw
-                .filter(item => item && typeof item === "object")
-                .map((booking, index) => ({
-                    ...booking,
-                    id: getBookingId(booking) || `booking-${index + 1}`
-                }));
-        }
-
-if (raw && typeof raw === "object") {
-            const normalized = [];
-
-Object.entries(raw).forEach(([key, value]) => {
-                if (Array.isArray(value)) {
-                    value.forEach((booking, index) => {
-                        if (booking && typeof booking === "object") {
-                            normalized.push({
-                                ...booking,
-                                userEmail:
-                                    booking.userEmail ||
-                                    booking.email ||
-                                    key,
-                                id:
-                                    getBookingId(booking) ||
-                                    `${key}-booking-${index + 1}`
-                            });
-                        }
-                    });
-
-return;
-                }
-
-if (value && typeof value === "object") {
-                    normalized.push({
-                        ...value,
-                        userEmail:
-                            value.userEmail ||
-                            value.email ||
-                            key,
-                        id: getBookingId(value) || key
-                    });
-                }
-            });
-
-return normalized;
-        }
-
-return [];
-    }
-
-function bookingBelongsToCurrentUser(booking) {
-        const currentEmail = getCurrentUserEmail();
-
-const bookingEmail = String(
-            booking.userEmail ||
-            booking.email ||
-            booking.customerEmail ||
-            ""
-        ).trim().toLowerCase();
-
-const currentUserId = String(
-            localStorage.getItem("currentUserId") || ""
-        ).trim();
-
-const bookingUserId = String(
-            booking.userId ||
-            booking.customerId ||
-            booking.ownerId ||
-            ""
-        ).trim();
-
-// Prefer email matching when an email is available.
-        if (currentEmail && bookingEmail) {
-            return currentEmail === bookingEmail;
-        }
-
-// Otherwise, match a saved user ID.
-        if (currentUserId && bookingUserId) {
-            return currentUserId === bookingUserId;
-        }
-
-// Do not show unowned bookings to an unidentified user.
-        return false;
-    }
-
 function getCurrentUserBookings() {
-        const bookings = Array.isArray(databaseBookings)
-            ? databaseBookings
-            : getAllStoredBookings();
-
-        return bookings
-            .filter(bookingBelongsToCurrentUser)
-            .filter(booking => !isCancelled(booking));
+        return databaseBookings.filter(booking => !isCancelled(booking));
     }
 
     async function syncBookingsFromDatabase() {
@@ -464,11 +370,6 @@ function getCurrentUserBookings() {
                     userId: String(booking.userId || currentUserId)
                 }))
                 : [];
-            try {
-                localStorage.setItem("bookings", JSON.stringify(databaseBookings));
-            } catch (error) {
-                console.warn("Bookings loaded, but the browser cache could not be updated.", error);
-            }
             renderBookingSummary();
         } catch (error) {
             console.warn("Bookings could not be synced from the database:", error);

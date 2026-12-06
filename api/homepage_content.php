@@ -110,7 +110,8 @@ try {
       $settings[$key]=$path;
       $imageUrls[$key]=url($path);
     }
-    $stmt=$pdo->query('SELECT id,couple_names,quote_text,is_published,sort_order FROM testimonials ORDER BY sort_order,id');
+    $visibility = admin_is_authorized() ? '' : ' WHERE is_published = 1';
+    $stmt=$pdo->query('SELECT id,couple_names,quote_text,is_published,sort_order FROM testimonials' . $visibility . ' ORDER BY sort_order,id');
     hpJson(200,['success'=>true,'settings'=>$settings,'image_urls'=>$imageUrls,'logo_url'=>app_site_logo_url(),'testimonials'=>$stmt->fetchAll()]);
   }
   if ($_SERVER['REQUEST_METHOD'] !== 'POST') hpJson(405,['success'=>false,'message'=>'Method not allowed.']);
@@ -206,10 +207,10 @@ try {
     }
   }
   $pdo->beginTransaction();
-  foreach($allowed as $key){if($key==='site_name'&&!array_key_exists('site_name',$input['settings']??[]))continue;$value=trim((string)($input['settings'][$key]??'')); if(mb_strlen($value)>1000) throw new RuntimeException('A homepage field is too long.'); $s=$pdo->prepare('INSERT INTO homepage_content(content_key,content_value) VALUES(?,?) ON DUPLICATE KEY UPDATE content_value=VALUES(content_value)');$s->execute([$key,$value]);}
+  foreach($allowed as $key){if(!array_key_exists($key,$input['settings']??[]))continue;$value=trim((string)($input['settings'][$key]??'')); if(mb_strlen($value)>1000) throw new InvalidArgumentException('A homepage field is too long.'); $s=$pdo->prepare('INSERT INTO homepage_content(content_key,content_value) VALUES(?,?) ON DUPLICATE KEY UPDATE content_value=VALUES(content_value)');$s->execute([$key,$value]);}
   if(isset($input['testimonials'])&&is_array($input['testimonials'])){
-    $seen=[]; foreach($input['testimonials'] as $i=>$t){ if(!is_array($t)) continue; $id=(int)($t['id']??0);$name=trim((string)($t['couple_names']??''));$quote=trim((string)($t['quote_text']??''));$published=!empty($t['is_published'])?1:0; if($name===''||$quote==='') continue; if(mb_strlen($name)>180||mb_strlen($quote)>1000) throw new RuntimeException('A testimonial is too long.'); if($id>0){$s=$pdo->prepare('UPDATE testimonials SET couple_names=?,quote_text=?,is_published=?,sort_order=? WHERE id=?');$s->execute([$name,$quote,$published,($i+1)*10,$id]);$seen[]=$id;}else{$s=$pdo->prepare('INSERT INTO testimonials(couple_names,quote_text,is_published,sort_order) VALUES(?,?,?,?)');$s->execute([$name,$quote,$published,($i+1)*10]);$seen[]=(int)$pdo->lastInsertId();}}
+    $seen=[]; foreach($input['testimonials'] as $i=>$t){ if(!is_array($t)) continue; $id=(int)($t['id']??0);$name=trim((string)($t['couple_names']??''));$quote=trim((string)($t['quote_text']??''));$published=!empty($t['is_published'])?1:0; if($name===''||$quote==='') continue; if(mb_strlen($name)>180||mb_strlen($quote)>1000) throw new InvalidArgumentException('A testimonial is too long.'); if($id>0){$s=$pdo->prepare('UPDATE testimonials SET couple_names=?,quote_text=?,is_published=?,sort_order=? WHERE id=?');$s->execute([$name,$quote,$published,($i+1)*10,$id]);$seen[]=$id;}else{$s=$pdo->prepare('INSERT INTO testimonials(couple_names,quote_text,is_published,sort_order) VALUES(?,?,?,?)');$s->execute([$name,$quote,$published,($i+1)*10]);$seen[]=(int)$pdo->lastInsertId();}}
     if(isset($input['delete_ids'])&&is_array($input['delete_ids'])&&count($input['delete_ids'])>0&&trim((string)($input['confirm_word']??''))!=='DELETE'){http_response_code(422);echo json_encode(['success'=>false,'message'=>'Deletion confirmation is required.']);exit;}if(isset($input['delete_ids'])&&is_array($input['delete_ids'])){foreach($input['delete_ids'] as $id){$s=$pdo->prepare('DELETE FROM testimonials WHERE id=?');$s->execute([(int)$id]);}}
   }
   $pdo->commit(); hpJson(200,['success'=>true,'message'=>'Homepage content saved.']);
-} catch(Throwable $e){if(isset($pdo)&&$pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();error_log('[homepage_content] '.$e->getMessage());hpJson(500,['success'=>false,'message'=>$e instanceof RuntimeException?$e->getMessage():'Unable to save homepage content. Check that the homepage_content migration has been imported.']);}
+} catch(Throwable $e){if(isset($pdo)&&$pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();error_log('[homepage_content] '.$e->getMessage());hpJson($e instanceof InvalidArgumentException ? 422 : 500,['success'=>false,'message'=>$e instanceof InvalidArgumentException?$e->getMessage():'Homepage content is temporarily unavailable.']);}

@@ -80,12 +80,10 @@ if (empty($_SESSION['csrf_token'])) {
     <meta name="csrf-token"
         content="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
-    <meta name="description"
-        content="<?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> - Luxury island wedding planning, romantic venues, wedding packages, and personalized wedding services.">
 
     <meta name="theme-color" content="#fffaf7">
 
-    <title><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> | Luxury Island Wedding Planner</title>
+    <?php app_public_meta('Contact Our Wedding Team', 'Ask our Siargao wedding team about venues, wedding packages and your reservation.', 'frontend/pages/Contact_Us.php'); ?>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -903,6 +901,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
     <script src="../js/Contact.js?v=20261202-live-categories" defer></script>
+<?php app_analytics_controls(''); ?>
 </body>
 
 </html>

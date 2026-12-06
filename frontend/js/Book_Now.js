@@ -1353,96 +1353,6 @@
                 // 14. SAVE BOOKING — PRESERVE EXISTING BOOKINGS
                 // ====================================================
 
-                function getBookings() {
-                    const savedBookings = getSavedJSON("bookings", []);
-
-                    if (Array.isArray(savedBookings)) {
-                        return savedBookings;
-                    }
-
-                    // Support legacy bookings grouped by email.
-                    if (savedBookings && typeof savedBookings === "object") {
-                        return Object.entries(savedBookings).flatMap(
-                            ([email, userBookings]) => {
-                                if (!Array.isArray(userBookings)) return [];
-
-                                return userBookings.map(booking => ({
-                                    ...booking,
-                                    userEmail: booking.userEmail || email
-                                }));
-                            }
-                        );
-                    }
-
-                    return [];
-                }
-
-                function saveBooking(newBooking) {
-                    const bookings = getBookings();
-                    const currentEmail = getCurrentEmail();
-
-                    const booking = {
-                        id: newBooking.bookingId || Date.now(),
-                        userEmail: currentEmail,
-
-                        clientName: newBooking.clientName,
-                        email: newBooking.email,
-                        phone: newBooking.phone,
-                        location: newBooking.location,
-
-                        guests: newBooking.guests,
-                        weddingDate: newBooking.weddingDate,
-                        weddingTheme: newBooking.weddingTheme,
-
-                        venue: newBooking.venue,
-                        gown: newBooking.gown,
-                        suit: newBooking.suit,
-
-                        foodPackages: newBooking.foodPackages || [],
-                        otherServices: newBooking.otherServices || [],
-                        honeymoonExperience: newBooking.honeymoonExperience || [],
-                        romanticExtras: newBooking.romanticExtras || [],
-                        selectedServiceDetails: newBooking.selectedServiceDetails || [],
-                        exclusiveFreebies: newBooking.exclusiveFreebies || [],
-                        packageFreebies: newBooking.packageFreebies || [],
-                        loveMeter: Number(newBooking.loveMeter) || 0,
-                        paymentMethod: newBooking.paymentMethod || '',
-
-                        loveStory: newBooking.loveStory || "No story provided",
-                        notes: newBooking.notes || "No notes provided",
-
-                        packageName: newBooking.packageName || "",
-                        packageServiceId: newBooking.packageServiceId || "",
-                        serviceIds: newBooking.serviceIds || [],
-                        total: Number(newBooking.total) || 0,
-
-                        status: "Pending",
-                        createdAt: new Date().toISOString()
-                    };
-
-                    // Append; do not clear previous records.
-                    bookings.push(booking);
-
-                    writeStorage("bookings", JSON.stringify(bookings));
-                    writeStorage("hasNewBooking", "true");
-
-                    if (currentEmail) {
-                        if (selectedPackage) {
-                            writeStorage(`package_${currentEmail}`, selectedPackage);
-                        }
-
-                        if (newBooking.weddingDate) {
-                            writeStorage(
-                                `expoDate_${currentEmail}`,
-                                newBooking.weddingDate
-                            );
-                        }
-                    }
-
-                    return booking;
-                }
-
-                
         /* =========================================================
         ISLA DE AMOR — BOOKING DASHBOARD
         Connected to Book-Now.js localStorage key: "bookings"
@@ -2155,17 +2065,12 @@
                             if (!response.ok || !result.success) {
                                 throw new Error(result.message || "Your booking could not be saved.");
                             }
+                            document.dispatchEvent(new Event('isla:booking-saved'));
                             if (result.bookingSubmissionToken) {
                                 const tokenMeta = document.querySelector('meta[name="booking-submission-token"]');
                                 if (tokenMeta) tokenMeta.content = result.bookingSubmissionToken;
                             }
                             window.IslaGlobalNotifications?.refresh();
-                            saveBooking({
-                                ...bookingData,
-                                bookingId: result.bookingId,
-                                total: Number(result.total),
-                                loveMeter: Number(result.loveMeter ?? bookingData.loveMeter)
-                            });
                             removeStorage("selectedService");
                             hideBookingLoader();
                             launchConfetti();

@@ -9,6 +9,7 @@ require_once dirname(__DIR__) . '/config/session.php';
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/login_limits.php';
 
 /* ---------------------------------------------------------
    RESPONSE / INPUT HELPERS
@@ -61,7 +62,7 @@ function messageRequireCsrf()
 
     if (
         !$sessionToken ||
-        !$provided ||
+        !is_string($provided) || $provided === '' ||
         !hash_equals($sessionToken, $provided)
     ) {
         messageResponse(false, [
@@ -79,6 +80,7 @@ function messageCurrentUserId()
 {
     $user = messageCurrentUser();
 
+    if (!empty($user['is_admin']) || in_array($user['role'] ?? '', ['owner', 'admin', 'staff'], true)) return null;
     $id = $user['id'] ?? $user['user_id'] ?? null;
 
     return filter_var($id, FILTER_VALIDATE_INT) ?: null;
@@ -302,95 +304,23 @@ function messageToggleReaction(
     ];
 }
 
-/**
- * A customer can only access the conversation whose ID was
- * assigned to their current PHP session after contact_submit.
- */
+/** Match the current principal on every conversation request. */
 function messageCustomerThread(PDO $pdo, bool $required = true): ?array
 {
-    $threadId = filter_var(
-        $_SESSION['contact_thread_id'] ?? null,
-        FILTER_VALIDATE_INT
-    );
-
-    // Restore a logged-in customer's existing thread after a new browser
-    // session. Guest conversations remain tied to their PHP session key.
-    if (!$threadId || $threadId < 1) {
-        $currentUserId = messageCurrentUserId();
-
-        if ($currentUserId) {
-            $restore = $pdo->prepare(
-                'SELECT id FROM message_threads
-                 WHERE user_id = ?
-                 ORDER BY COALESCE(last_message_at, created_at) DESC, id DESC
-                 LIMIT 1'
-            );
-            $restore->execute([$currentUserId]);
-            $restoredId = $restore->fetchColumn();
-            if ($restoredId) {
-                $threadId = (int)$restoredId;
-                $_SESSION['contact_thread_id'] = $threadId;
-            }
-        } elseif (!empty($_SESSION['contact_guest_key'])) {
-            $guestKey = 'guest:' . hash('sha256', (string)$_SESSION['contact_guest_key']);
-            $restore = $pdo->prepare(
-                'SELECT id FROM message_threads WHERE thread_key = ? LIMIT 1'
-            );
-            $restore->execute([$guestKey]);
-            $restoredId = $restore->fetchColumn();
-            if ($restoredId) {
-                $threadId = (int)$restoredId;
-                $_SESSION['contact_thread_id'] = $threadId;
-            }
-        }
+    $select = 'SELECT id, user_id, customer_name, customer_email, status FROM message_threads ';
+    $userId = messageCurrentUserId();
+    $thread = false;
+    if ($userId) {
+        $stmt = $pdo->prepare($select . 'WHERE user_id = ? ORDER BY COALESCE(last_message_at, created_at) DESC, id DESC LIMIT 1');
+        $stmt->execute([$userId]);
+        $thread = $stmt->fetch(PDO::FETCH_ASSOC);
+    } elseif (!empty($_SESSION['contact_guest_key'])) {
+        $stmt = $pdo->prepare($select . 'WHERE user_id IS NULL AND thread_key = ? LIMIT 1');
+        $stmt->execute(['guest:' . hash('sha256', $_SESSION['contact_guest_key'])]);
+        $thread = $stmt->fetch(PDO::FETCH_ASSOC);
     }
-
-    if (!$threadId || $threadId < 1) {
-        if (!$required) {
-            return null;
-        }
-
-        messageResponse(false, [
-            'error' => 'No customer conversation is linked to this session.'
-        ], 401);
-    }
-
-    $stmt = $pdo->prepare(
-        'SELECT id, user_id, customer_name, customer_email, status
-         FROM message_threads
-         WHERE id = ?
-         LIMIT 1'
-    );
-
-    $stmt->execute([$threadId]);
-    $thread = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$thread) {
-        unset($_SESSION['contact_thread_id']);
-
-        if (!$required) {
-            return null;
-        }
-
-        messageResponse(false, [
-            'error' => 'Conversation not found.'
-        ], 404);
-    }
-
-    // If the session belongs to a logged-in account, verify ownership.
-    $currentUserId = messageCurrentUserId();
-
-    if (
-        $currentUserId &&
-        $thread['user_id'] !== null &&
-        (int)$thread['user_id'] !== (int)$currentUserId
-    ) {
-        messageResponse(false, [
-            'error' => 'You are not allowed to access this conversation.'
-        ], 403);
-    }
-
-    return $thread;
+    if (!$thread && $required) messageResponse(false, ['error' => 'No conversation is linked to this session.'], 401);
+    return $thread ?: null;
 }
 
 /* ---------------------------------------------------------
@@ -456,16 +386,10 @@ try {
             }
 
             $userId = (int)$account['id'];
-        } else {
-            // Link an existing account only when the email matches.
-            $userStmt = $pdo->prepare(
-                'SELECT id FROM users WHERE email = ? LIMIT 1'
-            );
-
-            $userStmt->execute([$email]);
-            $account = $userStmt->fetch(PDO::FETCH_ASSOC);
-
-            $userId = $account ? (int)$account['id'] : null;
+            $email = (string)$account['email'];
+        }
+        if (!loginAttemptAllowed($pdo, 'inquiry', $email, $_SERVER['REMOTE_ADDR'] ?? '')) {
+            messageResponse(false, ['error' => 'Too many inquiries. Please try again in 15 minutes.'], 429);
         }
 
         /*
@@ -589,6 +513,10 @@ try {
 
     if (in_array($action, $adminActions, true)) {
         messageRequireAdmin();
+        if (($_SESSION['admin']['role'] ?? $_SESSION['user']['role'] ?? '') === 'staff'
+            && !in_array($action, ['list_threads', 'get_messages', 'send_reply', 'mark_read'], true)) {
+            messageResponse(false, ['error' => 'This action requires an administrator.'], 403);
+        }
 
         if ($method === 'GET' && $action === 'list_threads') {
             $stmt = $pdo->query(

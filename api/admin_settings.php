@@ -36,7 +36,7 @@ function stAdmin(): ?array
         return null;
     }
     $role = strtolower((string)($admin['role'] ?? ''));
-    if (!in_array($role, ['owner', 'admin', 'staff'], true)) {
+    if (!in_array($role, ['owner', 'admin'], true)) {
         return null;
     }
     return $admin;

@@ -8,16 +8,18 @@ if (empty($_SESSION['csrf_token'])) {
 
 require_once dirname(__DIR__, 2) . '/api/database.php';
 $databaseServiceDetails = null;
-$requestedServiceId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-if ($requestedServiceId !== false && $requestedServiceId !== null) {
+$serviceKey = is_string($_GET['id'] ?? null) ? trim($_GET['id']) : '';
+$requestedServiceId = filter_var($serviceKey, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
     try {
+        $column = $requestedServiceId !== false ? 'id' : 'service_key';
         $detailStatement = islaDatabase()->prepare(
-            "SELECT id, name, description, category, price, image_path, gallery_images, freebies, extra_data
+            "SELECT id, service_key, name, description, category, price, image_path, gallery_images, freebies, extra_data
              FROM services
-             WHERE id = :id AND status = 'published' AND is_available = 1
+             WHERE $column = :id AND status = 'published' AND is_available = 1
              LIMIT 1"
         );
-        $detailStatement->execute(['id' => $requestedServiceId]);
+        $detailStatement->execute(['id' => $serviceKey]);
         $serviceRow = $detailStatement->fetch();
         if ($serviceRow) {
             $images = json_decode((string)($serviceRow['gallery_images'] ?? ''), true);
@@ -59,6 +61,7 @@ if ($requestedServiceId !== false && $requestedServiceId !== null) {
             }
             $databaseServiceDetails = [
                 'id' => (string)$serviceRow['id'],
+                'serviceKey' => $serviceRow['service_key'],
                 'name' => $serviceRow['name'],
                 'desc' => $serviceRow['description'] ?? '',
                 'category' => $categoryLabels[$serviceRow['category']] ?? $serviceRow['category'],
@@ -69,10 +72,11 @@ if ($requestedServiceId !== false && $requestedServiceId !== null) {
             ];
         }
     } catch (Throwable $error) {
+        http_response_code(503);
         error_log('Isla De Amor service details error: ' . $error->getMessage());
     }
 }
-$requestedPackageCode = trim((string)($_GET['package'] ?? ''));
+$requestedPackageCode = (is_string($_GET['package'] ?? null) ? trim($_GET['package']) : '');
 if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
     try {
         $packageStatement = islaDatabase()->prepare(
@@ -105,8 +109,13 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
             ];
         }
     } catch (Throwable $error) {
+        http_response_code(503);
         error_log('Isla De Amor package details error: ' . $error->getMessage());
     }
+}
+if ($databaseServiceDetails === null) {
+    if (http_response_code() === 503) exit('Catalog temporarily unavailable.');
+    app_not_found();
 }
 ?>
 <!DOCTYPE html>
@@ -118,12 +127,10 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description"
-        content="Explore detailed wedding packages and luxury services at <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?>.">
 
     <meta name="theme-color" content="#123c5a">
 
-    <title>Service Details | <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></title>
+    <?php app_public_meta($databaseServiceDetails['name'] ?? 'Wedding Service Details', ($databaseServiceDetails['desc'] ?? '') ?: 'Explore this wedding service and its inclusions.', 'frontend/pages/View_Details.php' . ($databaseServiceDetails ? (($databaseServiceDetails['category'] === 'packages' && $requestedPackageCode !== '') ? '?package=' . rawurlencode($requestedPackageCode) : '?id=' . (int)$databaseServiceDetails['id']) : '')); ?>
     <link rel="icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="shortcut icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="apple-touch-icon" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
@@ -1640,6 +1647,7 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
         window.islaDatabaseService = <?= json_encode($databaseServiceDetails, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
     </script>
     <script src="../js/View_Details.js?v=20261205-booking-selection"></script>
+<?php app_analytics_controls($databaseServiceDetails ? ($databaseServiceDetails['category'] === 'packages' ? 'package_view' : 'service_view') : ''); ?>
 </body>
 
 </html>

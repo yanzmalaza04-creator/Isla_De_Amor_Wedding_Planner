@@ -23,7 +23,8 @@ try {
     $pdo = islaDatabase();
     $pdo->query('SELECT 1'); // tunay na connection check
 
-$packages = serviceTableCount($pdo, 'packages');
+if (APP_ENV === 'production') { echo json_encode(['ok' => true]); exit; }
+    $packages = serviceTableCount($pdo, 'packages');
     $services = serviceTableCount($pdo, 'services');
     $contacts = serviceTableCount($pdo, 'message_threads');
 

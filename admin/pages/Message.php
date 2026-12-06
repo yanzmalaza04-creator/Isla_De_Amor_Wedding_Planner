@@ -6,7 +6,7 @@
  */
 
 require_once dirname(__DIR__, 2) . '/config/admin.php';
-$islaAdminSession = admin_require_login();
+$islaAdminSession = admin_require_login(true);
 $csrfToken = admin_csrf_token();
 
 ?>
@@ -70,13 +70,16 @@ $csrfToken = admin_csrf_token();
         <button class="sidebar-backdrop" type="button" aria-label="Close admin navigation" hidden></button>
         <aside class="sidebar" id="adminSidebar" aria-label="Admin navigation">
             <div class="logo-section">
-                <a class="brand-lockup" href="Home_admin.php">
+                <a class="brand-lockup" href="<?= $islaAdminSession['role'] === 'staff' ? 'Bookings_admin.php' : 'Home_admin.php' ?>">
                     <img src="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>" alt="" data-electric-logo="true">
                     <span><strong><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></strong><small>WEDDING ADMIN</small></span>
                 </a>
             </div>
             <p class="sidebar-label">WORKSPACE</p>
-            <nav class="sidebar-menu" aria-label="Workspace">
+            <?php if ($islaAdminSession['role'] === 'staff'): ?>
+            <nav class="sidebar-menu"><a href="Bookings_admin.php">Bookings</a><a href="Message.php" aria-current="page">Inquiries</a><a href="Admin_Logout.php">Sign out</a></nav>
+            <style>.thread-archive,.thread-delete,.message-reaction,.edit-message,.delete-message,.ida-notif-bell{display:none!important}</style>
+            <?php else: ?><nav class="sidebar-menu" aria-label="Workspace">
                 <a href="Home_admin.php" <?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
                 <a href="Bookings_admin.php" <?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
                 <a href="Calendar.php"<?= $isAdminPage('Calendar.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Booking Calendar<?= $isAdminPage('Calendar.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
@@ -94,7 +97,7 @@ $csrfToken = admin_csrf_token();
                 <a href="Backup.php" <?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
                 <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>" <?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
             </nav>
-            <div class="sidebar-footer">
+            <?php endif; ?><div class="sidebar-footer">
                 <span class="status-dot" aria-hidden="true"></span>
                 <span><strong>Workspace active</strong><small><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> Â· Siargao</small></span>
             </div>
@@ -449,6 +452,7 @@ $csrfToken = admin_csrf_token();
         </style>
         <script>
             (() => {
+                if (<?= $islaAdminSession['role'] === 'staff' ? 'true' : 'false' ?>) return;
                 const badges = [...document.querySelectorAll('[data-sidebar-count]')];
                 const api = '../../api/admin_notifications.php';
                 let csrf = '';

@@ -65,7 +65,8 @@ $contrastColor = static function (string $hex): string {
     $luminance = 0.2126 * $channel(substr($hex, 1, 2))
         + 0.7152 * $channel(substr($hex, 3, 2))
         + 0.0722 * $channel(substr($hex, 5, 2));
-    return $luminance > 0.179 ? '#30242a' : '#ffffff';
+    // Choose the higher contrast of black and white for every admin-defined primary color.
+    return ($luminance + 0.05) / 0.05 >= 1.05 / ($luminance + 0.05) ? '#000000' : '#ffffff';
 };
 $palette = static function (string $scope, string $mode) use ($getColor, $getFont, $contrastColor): array {
     $prefix = 'theme_' . $scope . '_' . $mode;

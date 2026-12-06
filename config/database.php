@@ -17,6 +17,8 @@
  * ---------------------------------------------------------------------------
  */
 
+require_once __DIR__ . '/app.php';
+
 if (!function_exists('app_db')) {
     function app_db(): PDO
     {
@@ -32,10 +34,7 @@ if (!function_exists('app_db')) {
         $productionConfig = [];
         if ($environment === 'production') {
             $productionConfigPath = __DIR__ . '/production.php';
-            if (!is_file($productionConfigPath)) {
-                throw new RuntimeException('Production database configuration file is missing.');
-            }
-            $productionConfig = require $productionConfigPath;
+            $productionConfig = is_file($productionConfigPath) ? require $productionConfigPath : [];
             if (!is_array($productionConfig)) {
                 throw new RuntimeException('Production database configuration is invalid.');
             }
@@ -81,7 +80,7 @@ if (!function_exists('app_db')) {
             // Fall back to the local unix socket (socket-auth MariaDB/MySQL).
             $socket = getenv('DB_SOCKET') ?: '/run/mysqld/mysqld.sock';
 
-            if (file_exists($socket)) {
+            if ($environment !== 'production' && file_exists($socket)) {
                 try {
                     $socketDsn = "mysql:unix_socket={$socket};dbname={$dbname};charset=utf8mb4";
                     $pdo = new PDO($socketDsn, $username, $password, $options);

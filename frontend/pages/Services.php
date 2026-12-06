@@ -254,12 +254,10 @@ function servicesRenderCard(array $service, array $fallbacks): void
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description"
-        content="<?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> - Luxury island wedding planning, romantic venues, wedding packages, and personalized wedding services.">
 
     <meta name="theme-color" content="#fffaf7">
 
-    <title><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> | Luxury Island Wedding Planner</title>
+    <?php app_public_meta('Wedding Packages & Services', 'Explore island wedding packages, bridal gowns, venues, catering and photography for your Siargao celebration.', 'frontend/pages/Services.php'); ?>
 
     <!-- Bootstrap 5 CSS -->
     <link
@@ -1370,6 +1368,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
     <script src="../js/Services.js?v=20261205-site-dialogs"></script>
     <!-- Shared favorites module: syncs service/package hearts with MySQL -->
     <script src="../js/Favorites.js?v=20261202-user-theme-sound"></script>
+<?php app_analytics_controls(''); ?>
 </body>
 
 </html>

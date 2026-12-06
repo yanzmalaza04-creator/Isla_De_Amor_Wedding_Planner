@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/config/session.php';
+if (empty($_SESSION['user']['id']) && empty($_SESSION['user_id'])) {
+    header('Location: Login.php');
+    exit;
+}
+header('Cache-Control: no-store, private');
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }

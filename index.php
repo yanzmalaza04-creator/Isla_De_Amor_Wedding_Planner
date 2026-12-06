@@ -17,6 +17,34 @@
    1. SESSION
 ============================================================ */
 
+require_once __DIR__ . '/config/app.php';
+// Apache routes these public resources here at both the domain root and a subdirectory.
+$resource = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if ($resource === url('robots.txt')) {
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "User-agent: *\n";
+    foreach (['admin/', 'api/', 'config/', 'database/', 'scripts/', 'storage/', 'tests/', 'uploads/profiles/', 'frontend/pages/Login.php', 'frontend/pages/My_', 'frontend/pages/Reset_Password.php', 'frontend/pages/Settings.php', 'frontend/pages/Wedding_Invitation.php', 'frontend/pages/Favorites.php', 'frontend/pages/Book_Now.php', 'frontend/pages/Logout.php'] as $private) echo 'Disallow: ', url($private), "\n";
+    if ($base = app_public_url()) echo 'Sitemap: ', $base, "/sitemap.xml\n";
+    exit;
+}
+if ($resource === url('sitemap.xml')) {
+    $base = app_public_url();
+    if (!$base) { http_response_code(503); exit('Public site URL is not configured.'); }
+    require_once __DIR__ . '/config/database.php';
+    $paths = ['', 'frontend/pages/Services.php','frontend/pages/Contact_Us.php','frontend/pages/Booking_Information.php'];
+    try {
+        foreach (app_db()->query("SELECT id FROM services WHERE status='published' AND is_available=1 ORDER BY id") as $row) $paths[] = 'frontend/pages/View_Details.php?id=' . (int)$row['id'];
+        foreach (app_db()->query("SELECT package_code FROM packages WHERE is_active=1 ORDER BY id") as $row) $paths[] = 'frontend/pages/View_Details.php?package=' . rawurlencode($row['package_code']);
+    } catch (Throwable $error) { http_response_code(503); exit('Catalog temporarily unavailable.'); }
+    header('Content-Type: application/xml; charset=utf-8');
+    echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    foreach ($paths as $path) echo '<url><loc>', htmlspecialchars($base . '/' . $path, ENT_XML1, 'UTF-8'), '</loc></url>';
+    echo '</urlset>';
+    exit;
+}
+if (!in_array($resource, [BASE_PATH, url('index.php')], true)) {
+    app_not_found();
+}
 require_once __DIR__ . '/config/session.php';
 
 /* ============================================================
@@ -208,15 +236,14 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
     <meta name="csrf-token"
         content="<?= $csrfToken ?>">
 
-    <meta name="description"
-        content="<?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> — Discover extraordinary island weddings, curated celebrations, and unforgettable moments in paradise.">
+
 
     <meta name="keywords"
         content="Luxury Wedding Planner, Island Wedding, Destination Wedding, Siargao Wedding">
 
     <meta name="author" content="<?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?>">
 
-    <title><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> | Where Forever Begins</title>
+    <?php app_public_meta('Siargao Wedding Planner', 'Plan a destination wedding in Siargao. Explore island wedding packages, venues and celebrations with Isla De Amor.', ''); ?>
     <link rel="icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="shortcut icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="apple-touch-icon" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
@@ -482,7 +509,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                             href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>#signup"
                             class="btn btn-gold btn-lg rb-magnet">
 
-                            Discover Your Wedding
+                            Start Planning Your Wedding
 
                             <i class="bi bi-arrow-up-right"></i>
 
@@ -712,7 +739,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                     <div class="intro-image rb-reveal">
 
-                        <img
+                        <img loading="lazy" decoding="async"
                             src="<?= $landingImage('experience_image', 'images/nuptials1.jpg') ?>"
                             alt="Romantic wedding reception decorated with elegant flowers">
 
@@ -773,7 +800,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                             <div class="feature-image">
 
-                                <img
+                                <img loading="lazy" decoding="async"
                                     src="<?= $landingImage('isla_image_1', 'images/garden_estate1.jpg') ?>"
                                     alt="Elegant tropical beach wedding venue">
 
@@ -817,7 +844,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                             <div class="feature-image">
 
-                                <img
+                                <img loading="lazy" decoding="async"
                                     src="<?= $landingImage('isla_image_2', 'images/premium_buffet1.jpg') ?>"
                                     alt="Luxury wedding reception table styling">
 
@@ -861,7 +888,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                             <div class="feature-image">
 
-                                <img
+                                <img loading="lazy" decoding="async"
                                     src="<?= $landingImage('isla_image_3', 'images/on_the_day_coordination1.jpg') ?>"
                                     alt="Wedding planner arranging elegant floral details">
 
@@ -913,7 +940,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                     <div class="story-image rb-reveal">
 
-                        <img
+                        <img loading="lazy" decoding="async"
                             src="<?= $landingImage('promise_image', 'images/bride_and_groom_outdoors.jpg') ?>"
                             alt="Romantic sunset wedding celebration by the sea">
 
@@ -1043,6 +1070,12 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                     <a href="#services">Services</a>
 
                     <a href="#about">Our Story</a>
+                    <a href="frontend/pages/Book_Now.php">Book Your Dream Wedding</a>
+                    <a href="frontend/pages/Services.php#packagesTitle">Explore Wedding Packages</a>
+                    <a href="frontend/pages/Services.php">View Our Services</a>
+                    <a href="frontend/pages/Contact_Us.php">Contact Us</a>
+                    <a href="frontend/pages/Booking_Information.php#booking-title">Booking Terms</a>
+                    <a href="frontend/pages/Booking_Information.php#privacy-title">Privacy Policy</a>
 
                     <a href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">
                         Log In
@@ -1103,5 +1136,6 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
     <!-- LANDING PAGE JAVASCRIPT -->
     <script src="frontend/js/Index.js?v=20261202-user-theme"></script>
+<?php app_analytics_controls('homepage_visit'); ?>
 </body>
 </html>

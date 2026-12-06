@@ -646,3 +646,11 @@ CREATE TABLE IF NOT EXISTS booking_email_jobs (
   KEY idx_booking_email_booking (booking_id, kind),
   CONSTRAINT fk_booking_email_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Optional consent-based counters (no customer records or identifiers).
+CREATE TABLE IF NOT EXISTS analytics_daily (
+    event_day DATE NOT NULL,
+    event_name VARCHAR(32) NOT NULL,
+    total BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (event_day, event_name)
+) ENGINE=InnoDB;

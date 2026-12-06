@@ -21,7 +21,7 @@ require_once dirname(__DIR__, 2) . '/api/login_limits.php';
 // ------------------------------------------------------------
 
 if (!empty($_SESSION['admin']['id'])) {
-    header('Location: Home_admin.php');
+    header('Location: ' . (($_SESSION['admin']['role'] ?? '') === 'staff' ? 'Bookings_admin.php' : 'Home_admin.php'));
     exit;
 }
 
@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = 'Invalid email address or password. Please try again.';
                 } elseif (!in_array(
                     $admin['role'],
-                    ['owner', 'admin'],
+                    ['owner', 'admin', 'staff'],
                     true
                 )) {
 
@@ -149,6 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // STORE ADMIN SESSION
                     // ------------------------------------------------
 
+                    unset($_SESSION['user'], $_SESSION['user_id'], $_SESSION['id'], $_SESSION['contact_guest_key'], $_SESSION['contact_thread_id']);
                     $_SESSION['admin'] = [
                         'id' => (int) $admin['id'],
                         'full_name' => $admin['full_name'],
@@ -182,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // REDIRECT TO ADMIN DASHBOARD
                     // ------------------------------------------------
 
-                    header('Location: Home_admin.php');
+                    header('Location: ' . (($_SESSION['admin']['role'] ?? '') === 'staff' ? 'Bookings_admin.php' : 'Home_admin.php'));
                     exit;
                 }
             }

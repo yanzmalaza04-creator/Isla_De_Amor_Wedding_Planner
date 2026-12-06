@@ -8,7 +8,7 @@ RewriteEngine On
 
 # Keep implementation, schema/install files, and command-line scripts out of
 # the public web surface. PHP includes continue to work through the filesystem.
-RewriteRule ^(?:config|database|scripts|includes)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:config|database|scripts|includes|storage|tests)(?:/|$) - [F,L,NC]
 
 # Never serve project-local environment, database, log, or backup files.
 <FilesMatch "(?i)\.(?:sql|sqlite|db|env|log|ini|bak|backup)$">
@@ -19,4 +19,16 @@ RewriteRule ^(?:config|database|scripts|includes)(?:/|$) - [F,L,NC]
 RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
 
 # Redirect incorrect index.html URL to the project homepage
-RewriteRule ^index\.html/?$ /Isla_De_Amor_Wedding_Planner/ [R=302,L,NC]
+RewriteCond %{REQUEST_URI} ^(.*)/index\.html/?$ [NC]
+RewriteRule ^index\.html/?$ %1/ [R=302,L,NC,NE]
+
+RewriteRule ^(?:robots\.txt|sitemap\.xml)$ index.php [END]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [END]
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Robots-Tag "noindex, noarchive" "expr=%{REQUEST_URI} =~ m#/(admin/|api/|uploads/profiles/|frontend/pages/(Login|Logout|My_bookings|My_profile|Wedding_Invitation|Favorites|Settings|Reset_Password|Book_Now)\.php)#"
+</IfModule>

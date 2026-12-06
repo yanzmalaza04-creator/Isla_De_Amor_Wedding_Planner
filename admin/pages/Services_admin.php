@@ -177,7 +177,7 @@ if ($isApi) {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $scope = ($_GET['catalog'] ?? '') === 'admin' ? 'admin' : 'public';
 
-        if ($scope === 'admin' && $admin === null) {
+        if ($scope === 'admin' && !$canManage) {
             svcJson(401, [
                 'success' => false,
                 'message' => 'Administrator authentication required.',

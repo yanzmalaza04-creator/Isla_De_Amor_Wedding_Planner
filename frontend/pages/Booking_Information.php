@@ -9,8 +9,8 @@ $siteName = htmlspecialchars(app_site_name(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Booking, cancellation, payment and privacy information for <?= $siteName ?>.">
-    <title>Booking &amp; Privacy Information | <?= $siteName ?></title>
+
+    <?php app_public_meta('Booking Terms & Privacy Policy', 'Read our reservation, cancellation, payment and refund terms and how we use your information.', 'frontend/pages/Booking_Information.php'); ?>
     <link rel="icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
     <style>
         :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: #fffaf7; color: #34272d; }
@@ -48,7 +48,8 @@ $siteName = htmlspecialchars(app_site_name(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-
 </header>
 <main class="wrap">
     <section aria-labelledby="booking-title">
-        <h2 id="booking-title">Booking and cancellation</h2>
+        <h2 id="booking-title">Booking terms and cancellation</h2>
+        <p>Please give accurate contact details, review the date, inclusions and extras before submitting, and contact the team promptly about any changes. Keep your booking and payment references private.</p>
         <ul>
             <li>A booking request is pending until the administrator approves or rejects it. Pending and approved bookings reserve the wedding date.</li>
             <li>You can cancel your own pending or approved booking from My Bookings. Once cancelled, the date may become available for another reservation.</li>
@@ -66,10 +67,11 @@ $siteName = htmlspecialchars(app_site_name(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-
         </ul>
     </section>
     <section aria-labelledby="privacy-title">
-        <h2 id="privacy-title">Your information</h2>
+        <h2 id="privacy-title">Privacy policy</h2>
         <p>When you use the website, the information you provide can include your name and contact details, booking and payment details, messages, and invitation or RSVP information. The team uses these records to manage accounts, reservations, payments and inquiries.</p>
-        <p>The website uses a session cookie for sign-in and can save preferences on your device. Information may also be stored in backups. When you publish an invitation, anyone with its link can view the invitation details.</p>
-        <p>For questions or requests about your information, please <a href="Contact_Us.php">contact our team</a>.</p>
+        <p>The website uses a session cookie for sign-in and can save preferences on your device. If optional statistics are enabled, you can accept or reject them and change your choice under Privacy settings. Only daily event counts are stored. Information may also be stored in backups. When you publish an invitation, anyone with its link can view the invitation details.</p>
+        <p>Account and booking records are stored in the site database. Passwords are stored as hashes. Authorized team members review the records needed for their work. Our email provider processes messages for confirmations, reminders and password resets. External font and design providers receive connection information when your browser loads their resources.</p>
+        <p>To ask for access, correction or deletion of your information, or for details about retention, please <a href="Contact_Us.php">contact our team</a>.</p>
     </section>
 </main>
 </body>

@@ -350,6 +350,10 @@ try {
             ]);
         }
 
+        if (!loginAttemptAllowed($pdo, 'signup', $email, $_SERVER['REMOTE_ADDR'] ?? '')) {
+            authResponse(429, ['success' => false, 'ok' => false, 'message' => 'Too many registrations. Please try again in 15 minutes.']);
+        }
+
         // Prevent customer registration with an admin email.
         $adminCheck = $pdo->prepare(
             'SELECT id

@@ -1386,7 +1386,8 @@
                     "success"
                 );
 
-                contactForm.reset();
+                document.dispatchEvent(new Event('isla:inquiry-sent'));
+                            contactForm.reset();
 
                 if (isLoggedIn()) {
                     if (nameInput) nameInput.value = name;

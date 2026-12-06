@@ -16,6 +16,8 @@ require_once dirname(__DIR__, 2) . '/config/database.php';
 // INITIALIZE VARIABLES
 // ------------------------------------------------------------
 
+$setupKey = (string)getenv('APP_OWNER_SETUP_KEY');
+if (APP_ENV === 'production' && (strlen($setupKey) < 32 || !app_is_https())) { http_response_code(404); exit; }
 $error = '';
 $success = '';
 $adminExists = false;
@@ -73,6 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$adminExists && $pdo instanceof PD
   ) {
 
     $error = 'Invalid security token. Please refresh the page.';
+  } elseif (APP_ENV === 'production' && (!is_string($_POST['setup_key'] ?? null) || !hash_equals($setupKey, $_POST['setup_key']))) {
+    $error = 'Invalid setup key.';
   } else {
 
     // Retrieve form values.
@@ -820,6 +824,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$adminExists && $pdo instanceof PD
     <?php elseif ($pdo instanceof PDO && $error !== 'Unable to connect to the database. Please check your database configuration.'): ?>
 
       <form method="POST" action="">
+        <?php if (APP_ENV === 'production'): ?><label>Private owner setup key<input type="password" name="setup_key" required autocomplete="off"></label><?php endif; ?>
 
         <input
           type="hidden"

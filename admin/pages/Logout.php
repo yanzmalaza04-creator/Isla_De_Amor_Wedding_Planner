@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/config/admin.php';
-$admin = admin_require_login();
+$admin = admin_require_login(true);
 ?>
 <!doctype html>
 <html lang="en">
