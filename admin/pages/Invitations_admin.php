@@ -35,7 +35,18 @@ function h(mixed $value): string
       font-family: Arial, sans-serif
     }
 
+    .admin-topography-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100% !important;
+      height: 100% !important;
+      pointer-events: none;
+    }
+
     .wrap {
+      position: relative;
+      z-index: 1;
       max-width: 1200px;
       margin: 36px auto;
       padding: 0 18px

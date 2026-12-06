@@ -13,6 +13,12 @@ $siteName = htmlspecialchars(app_site_name(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-
     <?php app_public_meta('Booking Terms & Privacy Policy', 'Read our reservation, cancellation, payment and refund terms and how we use your information.', 'frontend/pages/Booking_Information.php'); ?>
     <link rel="icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
     <style>
+        /* Enlarge the established desktop layout on high-resolution displays. */
+        @supports (zoom: 1) {
+          @media screen and (min-width: 2560px) { html { zoom: 1.5; } }
+          @media screen and (min-width: 3400px) { html { zoom: 2; } }
+        }
+
         :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: #fffaf7; color: #34272d; }
         * { box-sizing: border-box; }
         body { margin: 0; line-height: 1.65; }
