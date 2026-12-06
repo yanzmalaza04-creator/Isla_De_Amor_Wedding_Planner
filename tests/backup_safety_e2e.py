@@ -67,7 +67,7 @@ try:
             z.writestr('manifest.json', '{"type":"database"}')
         (root / 'router.php').write_text('''<?php
 if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/__test_session') {
- require __DIR__ . '/config/session.php';
+ require __DIR__ . '/config/admin.php';
  $_SESSION['admin'] = ['id' => 1, 'role' => 'admin'];
  $_SESSION['csrf_token'] = 'synthetic-test-token';
  header('Content-Type: application/json'); echo json_encode(['csrf' => $_SESSION['csrf_token']]); return true;
