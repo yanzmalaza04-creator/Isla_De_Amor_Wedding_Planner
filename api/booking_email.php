@@ -128,7 +128,7 @@ function deliverBookingEmail(PDO $pdo, int $jobId): string
             }
             $mail->AltBody = "Hello " . $job['client_name'] . ",\n\n" . $message
                 . "\nBooking reference: " . $job['booking_code'] . "\nWedding date: " . $date
-                . "\n\n" . $closing . "\n";
+                . "\n\n" . $closing . "\n\nWebsite: " . $config['url'] . "/\n";
             $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $logo = '';
             $logoPath = app_path(app_site_logo_path());
@@ -142,9 +142,10 @@ function deliverBookingEmail(PDO $pdo, int $jobId): string
                 }
             }
             $mail->isHTML(true);
-            $mail->Body = '<!doctype html><html><body style="margin:0;padding:24px;background:#f7f2ef;font-family:Arial,sans-serif;color:#302b2b;">'
-                . '<div style="max-width:560px;margin:0 auto;padding:28px;background:#ffffff;border-radius:12px;">'
-                . '<div style="text-align:center;">' . $logo . '<p style="font-size:20px;font-weight:bold;">' . $escape($siteName) . '</p></div>'
+            $mail->Body = '<!doctype html><html><body style="margin:0;padding:24px;background:#f7f2ef;color:#302b2b;">'
+                . '<div style="max-width:560px;margin:0 auto;padding:28px;background:#ffffff;border-radius:12px;font-family:Georgia,serif;font-size:15px;line-height:1.65;color:#302b2b;">'
+                . '<div style="text-align:center;"><a href="' . $escape($config['url'] . '/') . '" style="color:#49313a;text-decoration:none;">'
+                . $logo . '<p style="font-family:Georgia,serif;font-size:26px;font-weight:normal;letter-spacing:1px;">' . $escape($siteName) . '</p></a></div>'
                 . '<p>Hello ' . $escape((string)$job['client_name']) . ',</p><p>' . $escape($message) . '</p>'
                 . '<p><strong>Booking reference:</strong> ' . $escape((string)$job['booking_code'])
                 . '<br><strong>Wedding date:</strong> ' . $escape((string)$date) . '</p>'

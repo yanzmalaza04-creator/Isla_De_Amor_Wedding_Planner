@@ -1,6 +1,7 @@
 """Booking email tests. Run only with a disposable DB and local test SMTP."""
 import concurrent.futures, datetime, email, email.policy, email.utils, http.cookiejar, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
 
 base=os.environ.get('ISLA_EMAIL_TEST_URL','').rstrip('/')
@@ -56,6 +57,18 @@ def check_brand(name,image,subject_text):
     html=msg.get_body(preferencelist=('html',)).get_content()
     assert 'Synthetic Client' in plain and 'Synthetic Client' in html
     assert 'cid:site-logo' in html
+    class LogoLinkParser(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.href=None; self.logo_links=[]
+        def handle_starttag(self,tag,attrs):
+            attrs=dict(attrs)
+            if tag=='a': self.href=attrs.get('href')
+            if tag=='img' and attrs.get('src')=='cid:site-logo': self.logo_links.append(self.href)
+        def handle_endtag(self,tag):
+            if tag=='a': self.href=None
+    parser=LogoLinkParser(); parser.feed(html)
+    assert parser.logo_links==[base+'/'],parser.logo_links
+    assert base+'/' in plain
     images=[part for part in msg.walk() if part.get('Content-ID')=='<site-logo>']
     assert len(images)==1 and images[0].get_payload(decode=True)==image
     return html
