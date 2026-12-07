@@ -112,19 +112,43 @@ function deliverBookingEmail(PDO $pdo, int $jobId): string
         try {
             $config = resetMailConfig();
             $mail = configuredMailer($config);
+            $siteName = app_site_name();
+            // Booking messages follow the website's administrator-managed identity.
+            $mail->setFrom($config['from'], $siteName);
             $mail->addAddress((string)$job['client_email']);
             $date = $job['booking_date'] ?: 'To be arranged';
             if ($job['kind'] === 'confirmation') {
-                $mail->Subject = 'Your Isla De Amor booking is confirmed';
-                $mail->Body = "Hello " . $job['client_name'] . ",\n\nYour wedding booking has been confirmed by our team.\n"
-                    . "Booking reference: " . $job['booking_code'] . "\nWedding date: " . $date
-                    . "\n\nPlease sign in to Isla De Amor to view your booking details.\n";
+                $mail->Subject = 'Your ' . $siteName . ' booking is confirmed';
+                $message = 'Your wedding booking has been confirmed by our team.';
+                $closing = 'Please sign in to ' . $siteName . ' to view your booking details.';
             } else {
-                $mail->Subject = 'Your Isla De Amor wedding reminder';
-                $mail->Body = "Hello " . $job['client_name'] . ",\n\nThis is a reminder of your confirmed wedding booking.\n"
-                    . "Booking reference: " . $job['booking_code'] . "\nWedding date: " . $date
-                    . "\n\nPlease contact our team if you need assistance.\n";
+                $mail->Subject = 'Your ' . $siteName . ' wedding reminder';
+                $message = 'This is a reminder of your confirmed wedding booking.';
+                $closing = 'Please contact our team if you need assistance.';
             }
+            $mail->AltBody = "Hello " . $job['client_name'] . ",\n\n" . $message
+                . "\nBooking reference: " . $job['booking_code'] . "\nWedding date: " . $date
+                . "\n\n" . $closing . "\n";
+            $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $logo = '';
+            $logoPath = app_path(app_site_logo_path());
+            if (is_readable($logoPath)) {
+                try {
+                    if ($mail->addEmbeddedImage($logoPath, 'site-logo', '', 'base64', app_site_logo_mime_type())) {
+                        $logo = '<img src="cid:site-logo" alt="' . $escape($siteName) . ' logo" style="max-width:180px;max-height:100px;width:auto;height:auto;">';
+                    }
+                } catch (Throwable $error) {
+                    error_log('Booking email logo could not be attached.');
+                }
+            }
+            $mail->isHTML(true);
+            $mail->Body = '<!doctype html><html><body style="margin:0;padding:24px;background:#f7f2ef;font-family:Arial,sans-serif;color:#302b2b;">'
+                . '<div style="max-width:560px;margin:0 auto;padding:28px;background:#ffffff;border-radius:12px;">'
+                . '<div style="text-align:center;">' . $logo . '<p style="font-size:20px;font-weight:bold;">' . $escape($siteName) . '</p></div>'
+                . '<p>Hello ' . $escape((string)$job['client_name']) . ',</p><p>' . $escape($message) . '</p>'
+                . '<p><strong>Booking reference:</strong> ' . $escape((string)$job['booking_code'])
+                . '<br><strong>Wedding date:</strong> ' . $escape((string)$date) . '</p>'
+                . '<p>' . $escape($closing) . '</p></div></body></html>';
             $mail->send();
             $pdo->prepare("UPDATE booking_email_jobs SET status='sent',sent_at=UTC_TIMESTAMP(),next_attempt_at=NULL WHERE id=? AND status='sending'")->execute([$jobId]);
             $pdo->commit();

@@ -1,5 +1,5 @@
 """Booking email tests. Run only with a disposable DB and local test SMTP."""
-import concurrent.futures, datetime, email, http.cookiejar, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures, datetime, email, email.policy, email.utils, http.cookiejar, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -36,8 +36,29 @@ def worker():
         'APP_PUBLIC_URL':base,'SMTP_HOST':'127.0.0.1','SMTP_PORT':str(smtp_port),'SMTP_ENCRYPTION':'none','SMTP_FROM':'reset@example.test','BOOKING_REMINDER_DAYS':'7,1'})
     return subprocess.check_output(['php','scripts/send_booking_emails.php'],env=env,text=True).strip()
 def contents():
-    msg=email.message_from_bytes(mailbox.read_bytes())
-    return str(msg.get('Subject','')),msg.get_payload(decode=True).decode('utf-8')
+    msg=email.message_from_bytes(mailbox.read_bytes(),policy=email.policy.default)
+    return str(msg.get('Subject','')),msg.get_body(preferencelist=('plain',)).get_content()
+def set_brand(c,csrf,name,image):
+    payload=json.dumps({'settings':{'site_name':name}}).encode()
+    req=urllib.request.Request(base+'/api/homepage_content.php',data=payload,headers={'Content-Type':'application/json','X-CSRF-Token':csrf})
+    assert json.load(c.open(req))['success']
+    boundary='isla-branding-test-boundary'
+    data=(f'--{boundary}\r\nContent-Disposition: form-data; name="action"\r\n\r\nupload_logo\r\n'
+          f'--{boundary}\r\nContent-Disposition: form-data; name="logo"; filename="logo.png"\r\nContent-Type: image/png\r\n\r\n').encode()+image+f'\r\n--{boundary}--\r\n'.encode()
+    req=urllib.request.Request(base+'/api/homepage_content.php',data=data,headers={'Content-Type':'multipart/form-data; boundary='+boundary,'X-CSRF-Token':csrf})
+    result=json.load(c.open(req)); assert result['success'],result
+    return result['logo_path']
+def check_brand(name,image,subject_text):
+    msg=email.message_from_bytes(mailbox.read_bytes(),policy=email.policy.default)
+    assert str(msg['Subject'])=='Your '+name+' '+subject_text
+    assert email.utils.parseaddr(str(msg['From']))[0]==name
+    plain=msg.get_body(preferencelist=('plain',)).get_content()
+    html=msg.get_body(preferencelist=('html',)).get_content()
+    assert 'Synthetic Client' in plain and 'Synthetic Client' in html
+    assert 'cid:site-logo' in html
+    images=[part for part in msg.walk() if part.get('Content-ID')=='<site-logo>']
+    assert len(images)==1 and images[0].get_payload(decode=True)==image
+    return html
 def create(c,csrf,date,address):
     code,result=request(c,base,'/api/admin_bookings.php',{'action':'create','client_name':'Synthetic Client','client_email':address,'wedding_date':date,'guest_count':'20','total_amount':'1000'},csrf)
     assert code==201,result
@@ -49,6 +70,7 @@ today=datetime.datetime.now(ZoneInfo('Asia/Manila')).date()
 seven=(today+datetime.timedelta(days=7)).isoformat(); one=(today+datetime.timedelta(days=1)).isoformat(); later=(today+datetime.timedelta(days=30)).isoformat(); lockdate=(today+datetime.timedelta(days=40)).isoformat()
 cleanup="DELETE FROM bookings WHERE client_email LIKE 'mail-test-%@example.test'; DELETE FROM admin_users WHERE email='mail-test-admin@example.test';"
 sql(cleanup)
+uploaded=[]
 try:
     pwd=subprocess.check_output(['php','-r',"echo password_hash('SyntheticAdmin123', PASSWORD_DEFAULT);"],text=True)
     sql("INSERT INTO admin_users(full_name,email,password_hash,role,status) VALUES ('Synthetic Admin','mail-test-admin@example.test','"+pwd+"','admin','active')")
@@ -58,15 +80,21 @@ try:
     code,data=request(c,base,'/api/admin_bookings.php?list=1'); assert code==200,data; csrf=data['csrf_token']
     html=page(client(),base,'/frontend/pages/Book_Now.php')
     assert 'Your booking request has been received.' in html and 'Your Wedding Booking is Confirmed!' not in html
+    first_image=Path('images/logo/isla_de_amor.png').read_bytes()
+    uploaded.append(set_brand(c,csrf,'Test Garden & <Joy>',first_image))
     pending=create(c,csrf,seven,'mail-test-7@example.test')
     assert sql('SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id='+str(pending))=='0'
     worker(); assert sql('SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id='+str(pending))=='0'
     code,result=status(c,csrf,pending,'confirmed'); assert code==200 and result['emailStatus']=='sent',result
     subject,body=contents(); assert 'booking is confirmed' in subject and seven in body
+    assert 'Test Garden &amp; &lt;Joy&gt;' in check_brand('Test Garden & <Joy>',first_image,'booking is confirmed')
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='confirmation' AND status='sent'")=='1'
     assert status(c,csrf,pending,'confirmed')[0]==200
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='confirmation'")=='1'
+    second_image=Path('images/logo/logo.png').read_bytes()
+    uploaded.append(set_brand(c,csrf,'New Wedding Name',second_image))
     worker(); subject,body=contents(); assert 'reminder' in subject and seven in body
+    assert 'New Wedding Name' in check_brand('New Wedding Name',second_image,'wedding reminder')
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='reminder' AND status='sent' AND reminder_days=7")=='1'
     worker(); assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='reminder'")=='1'
     # Two workers must not deliver the same pending job twice.
@@ -133,6 +161,8 @@ try:
         locker.terminate(); locker.wait(timeout=5)
     _,bookings=request(c,base,'/api/admin_bookings.php?list=1')
     row=next(x for x in bookings['bookings'] if int(x['id'])==cancelled); assert row['confirmationEmailStatus']=='sent',row
-    print('Passed: pending text, confirmation, reminders, retry, cancellation, re-confirmation and deduplication.')
+    print('Passed: branded confirmation and reminders, admin name and logo changes, retries, cancellation, re-confirmation and deduplication.')
 finally:
     sql(cleanup)
+    for path in uploaded:
+        if re.fullmatch(r'images/logo/site-logo-[a-f0-9]{24}\.png',path): Path(path).unlink(missing_ok=True)
