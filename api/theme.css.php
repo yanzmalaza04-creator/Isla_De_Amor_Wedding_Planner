@@ -217,12 +217,32 @@ body.admin-page.dark-mode .admin-page-content :is(h1,h2,h3,h4,h5,h6,.page-title,
 body.admin-page.dark-mode .admin-page-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select,.form-control,.form-select){background-color:var(--theme-surface)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}
 body.admin-page.dark-mode{background-color:var(--theme-background)!important;color:var(--theme-text)!important}
 body.admin-page .sidebar{background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important}
+body.admin-page:not(.dark-mode) .sidebar :is(.sidebar-label,.sidebar-footer small){color:var(--theme-text)!important}
 body.admin-page .sidebar-menu a{color:var(--theme-text)!important}
 body.admin-page .sidebar-menu a.active{background-color:var(--theme-background)!important;color:var(--theme-primary)!important}
 body.admin-page :is(input,select,textarea,.form-control,.form-select){background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important;color:var(--theme-text)!important}
 body:not(.admin-page) .main-footer{color:var(--theme-text)!important}
 body:not(.admin-page) .main-footer :is(p,small,li,.footer-bottom-links,.footer-bottom span,.footer-column a,.footer-contact a){color:var(--theme-text)!important}
+/* The light footer uses the configured light background, so its text and
+   newsletter field must not retain the old white-on-dark footer colors. */
+body:not(.admin-page):not(.dark-mode) .main-footer :is(.footer-bottom strong,.footer-bottom-links a,.footer-contact .contact-item p span,.footer-logo span,.newsletter-input input){color:var(--theme-text)!important}
+body:not(.admin-page):not(.dark-mode) .main-footer .newsletter-input{background-color:var(--theme-surface)!important;border-color:var(--theme-border)!important}
+body:not(.admin-page):not(.dark-mode) .main-footer .newsletter-input input::placeholder{color:var(--theme-text)!important;opacity:.8}
 body:not(.admin-page) .main-footer :is(.footer-column a,.footer-contact a,.footer-bottom-links a):hover{color:var(--theme-primary)!important}
+/* Keep small labels legible on light cards and over service photographs. */
+body:not(.admin-page):not(.dark-mode) .package-number{background:rgba(37,27,35,.78)!important;color:#fff!important}
+body:not(.admin-page):not(.dark-mode) .service-badge{background:var(--theme-primary)!important;color:var(--theme-primary-contrast)!important}
+body:not(.admin-page):not(.dark-mode) .package-ribbon,body:not(.admin-page):not(.dark-mode) .nav-links .btn-booknow{background:var(--theme-primary)!important;color:var(--theme-primary-contrast)!important}
+body:not(.admin-page):not(.dark-mode) .diamond-package .package-label{color:#436b84!important}
+body:not(.admin-page):not(.dark-mode) .clear-favorites-btn:disabled{color:#873b58!important;opacity:.8!important}
+body:not(.admin-page):not(.dark-mode) .profile-shell :is(.card-top-heading .eyebrow,.recent-heading .eyebrow,.quick-access-card > .eyebrow){color:var(--theme-text)!important}
+body:not(.admin-page):not(.dark-mode) .profile-shell .countdown-card .eyebrow{display:inline-flex;padding:.25rem .6rem;border-radius:999px;background:#fff8f2;color:#553a44!important}
+body.admin-page:not(.dark-mode) .admin-page-content .message-time{color:var(--theme-text)!important}
+body:not(.admin-page):not(.dark-mode) .invitation-card :is(.invitation-kicker,.ampersand){color:var(--invite-readable-accent,#815e26)!important}
+body:not(.admin-page):not(.dark-mode) .invitation-card :is(.detail-label,.detail-value){color:var(--invite-readable-primary,#873b58)!important}
+body:not(.admin-page):not(.dark-mode) .video-container video{color:#fff!important}
+body.landing-page:not(.dark-mode) .feature-number{color:var(--theme-text)!important;opacity:1!important}
+body:not(.admin-page):not(.dark-mode) .auth-page .form-heading .eyebrow{color:var(--theme-text)!important}
 
 /* Preserve the fixed script wordmark and contrast on dark/photo-based hero panels. */
 body:not(.admin-page) .logo-text{font-family:"Great Vibes","Brush Script MT",cursive!important}
@@ -235,6 +255,8 @@ body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content h1 span{co
 body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content .eyebrow{color:#f1d9a6!important}
 body:not(.admin-page) :is(.services-hero,.contact-hero) .hero-content :is(.hero-copy,p){color:#fff!important;text-shadow:0 1px 10px rgba(0,0,0,.48)}
 body:not(.admin-page) .auth-page .hero-side h1{color:#fff!important}
+body:not(.admin-page):not(.dark-mode) .auth-page .hero-side .feature-text h4{color:#fff8f0!important}
+@media (max-width:767px){body:not(.admin-page):not(.dark-mode) .auth-page .hero-side .feature-text h4{font-size:13px!important}}
 body:not(.admin-page) .auth-page .hero-side h1 span{color:#f1d9a6!important}
 body:not(.admin-page) .auth-page .hero-side :is(p,.hero-copy){color:rgba(255,255,255,.88)!important}
 

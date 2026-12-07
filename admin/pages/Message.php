@@ -80,26 +80,26 @@ $csrfToken = admin_csrf_token();
             <nav class="sidebar-menu"><a href="Bookings_admin.php">Bookings</a><a href="Message.php" aria-current="page">Inquiries</a><a href="Admin_Logout.php">Sign out</a></nav>
             <style>.thread-archive,.thread-delete,.message-reaction,.edit-message,.delete-message,.ida-notif-bell{display:none!important}</style>
             <?php else: ?><nav class="sidebar-menu" aria-label="Workspace">
-                <a href="Home_admin.php" <?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Bookings_admin.php" <?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+                <a href="Home_admin.php" <?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Bookings_admin.php" <?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
                 <a href="Calendar.php"<?= $isAdminPage('Calendar.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Booking Calendar<?= $isAdminPage('Calendar.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
-                <a href="Customers.php" <?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Message.php" <?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Services_admin.php" <?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Payments.php" <?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Gallery.php" <?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+                <a href="Customers.php" <?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Message.php" <?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Services_admin.php" <?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Payments.php" <?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Gallery.php" <?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
             </nav>
             <p class="sidebar-label sidebar-label-bottom">PREFERENCES</p>
             <nav class="sidebar-menu" aria-label="Preferences">
                 <a href="../../index.php" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View customer site</a>
-                <a href="Website_Content.php" <?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Settings.php" <?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Backup.php" <?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>" <?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+                <a href="Website_Content.php" <?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Settings.php" <?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Backup.php" <?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>" <?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
             </nav>
             <?php endif; ?><div class="sidebar-footer">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span><strong>Workspace active</strong><small><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> Â· Siargao</small></span>
+                <span><strong>Workspace active</strong><small><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> · Siargao</small></span>
             </div>
         </aside>
         <style>
@@ -856,29 +856,29 @@ $csrfToken = admin_csrf_token();
                                     aria-label="Choose an emoji"
                                     hidden>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ˜Š" aria-label="smiling face">ðŸ˜Š</button>
+                                    <button type="button" class="emoji-choice" data-emoji="😊" aria-label="smiling face">😊</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ˜" aria-label="heart eyes">ðŸ˜</button>
+                                    <button type="button" class="emoji-choice" data-emoji="😍" aria-label="heart eyes">😍</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ¥°" aria-label="smiling face with hearts">ðŸ¥°</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🥰" aria-label="smiling face with hearts">🥰</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="â¤ï¸" aria-label="red heart">â¤ï¸</button>
+                                    <button type="button" class="emoji-choice" data-emoji="❤️" aria-label="red heart">❤️</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ’•" aria-label="two hearts">ðŸ’•</button>
+                                    <button type="button" class="emoji-choice" data-emoji="💕" aria-label="two hearts">💕</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ’" aria-label="bouquet">ðŸ’</button>
+                                    <button type="button" class="emoji-choice" data-emoji="💐" aria-label="bouquet">💐</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ’" aria-label="ring">ðŸ’</button>
+                                    <button type="button" class="emoji-choice" data-emoji="💍" aria-label="ring">💍</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="âœ¨" aria-label="sparkles">âœ¨</button>
+                                    <button type="button" class="emoji-choice" data-emoji="✨" aria-label="sparkles">✨</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸŽ‰" aria-label="party popper">ðŸŽ‰</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🎉" aria-label="party popper">🎉</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ™" aria-label="folded hands">ðŸ™</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🙏" aria-label="folded hands">🙏</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ‘" aria-label="thumbs up">ðŸ‘</button>
+                                    <button type="button" class="emoji-choice" data-emoji="👍" aria-label="thumbs up">👍</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸŒ¸" aria-label="cherry blossom">ðŸŒ¸</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🌸" aria-label="cherry blossom">🌸</button>
 
                                 </div>
 
@@ -921,7 +921,7 @@ $csrfToken = admin_csrf_token();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="../js/messages.js?v=20261206-reveal"></script>
+    <script src="../js/messages.js?v=20261207-emoji"></script>
 
 </body>
 

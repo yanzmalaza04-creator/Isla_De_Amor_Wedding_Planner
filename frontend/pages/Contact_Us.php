@@ -900,7 +900,7 @@ if (empty($_SESSION['csrf_token'])) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Contact.js?v=20261206-reveal" defer></script>
+    <script src="../js/Contact.js?v=20261207-emoji" defer></script>
 <?php app_analytics_controls(''); ?>
 </body>
 
