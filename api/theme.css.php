@@ -7,10 +7,6 @@ require_once dirname(__DIR__) . '/config/database.php';
 header('Content-Type: text/css; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
-// Wedding-friendly Google Fonts are loaded only when a selected theme uses
-// them; browsers do not download unused font files.
-echo '@import url("https://fonts.googleapis.com/css2?family=Allura&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Cinzel:wght@400..700&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Great+Vibes&family=Lora:ital,wght@0,400..700;1,400..700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Marcellus&family=Parisienne&family=Pinyon+Script&family=Prata&family=Sacramento&family=Tangerine:wght@400;700&display=swap");' . "\n";
-
 $settings = app_theme_defaults();
 try {
     $keys = array_keys($settings);
@@ -49,6 +45,40 @@ $fontStacks = [
     'Sacramento' => '"Sacramento", cursive',
     'Tangerine' => '"Tangerine", cursive',
 ];
+
+// Include selected theme fonts and the fixed decorative fonts used by pages.
+// Fixed, allowlisted URL fragments keep stored settings out of the CSS URL.
+$googleFonts = [
+    'DM Sans' => 'DM+Sans:wght@400;500;600;700',
+    'Playfair Display' => 'Playfair+Display:wght@400;500;600;700',
+    'Allura' => 'Allura',
+    'Bodoni Moda' => 'Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900',
+    'Cinzel' => 'Cinzel:wght@400..700',
+    'Cormorant Garamond' => 'Cormorant+Garamond:ital,wght@0,400..700;1,400..700',
+    'Crimson Text' => 'Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700',
+    'EB Garamond' => 'EB+Garamond:ital,wght@0,400..700;1,400..700',
+    'Great Vibes' => 'Great+Vibes',
+    'Lora' => 'Lora:ital,wght@0,400..700;1,400..700',
+    'Libre Baskerville' => 'Libre+Baskerville:ital,wght@0,400;0,700;1,400',
+    'Marcellus' => 'Marcellus',
+    'Parisienne' => 'Parisienne',
+    'Pinyon Script' => 'Pinyon+Script',
+    'Prata' => 'Prata',
+    'Sacramento' => 'Sacramento',
+    'Tangerine' => 'Tangerine:wght@400;700',
+];
+$neededFonts = ['Great Vibes' => true, 'Cormorant Garamond' => true];
+foreach (['theme_frontend_font_body', 'theme_frontend_font_heading', 'theme_admin_font_body', 'theme_admin_font_heading'] as $key) {
+    $font = (string)($settings[$key] ?? '');
+    if (!isset($fontStacks[$font])) $font = app_theme_defaults()[$key];
+    if (isset($googleFonts[$font])) $neededFonts[$font] = true;
+}
+$families = [];
+foreach ($googleFonts as $font => $fragment) {
+    if (isset($neededFonts[$font])) $families[] = 'family=' . $fragment;
+}
+echo '@import url("https://fonts.googleapis.com/css2?' . implode('&', $families) . '&display=swap");' . "\n";
+
 $getColor = static function (string $key) use (&$settings): string {
     $value = (string)($settings[$key] ?? '');
     return preg_match('/\A#[0-9a-f]{6}\z/i', $value) ? strtolower($value) : app_theme_defaults()[$key];
