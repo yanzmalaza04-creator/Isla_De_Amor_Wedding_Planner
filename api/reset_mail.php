@@ -68,7 +68,15 @@ function sendResetMail(array $cfg, string $email, string $token): void
     $mail->addAddress($email);
     $mail->Subject = 'Reset your Isla De Amor password';
     $link = $cfg['url'] . '/frontend/pages/Reset_Password.php#token=' . $token;
-    $mail->Body = "We received a request to reset your Isla De Amor password.\n\n"
+    $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+    $mail->isHTML(true);
+    $mail->Body = '<p>We received a request to reset your Isla De Amor password.</p>'
+        . '<p>This link expires in 30 minutes.</p>'
+        . '<p><a href="' . $safeLink . '" style="display:inline-block;padding:12px 20px;background:#71354e;color:#fff;border-radius:8px;font-weight:bold">Choose a new password</a></p>'
+        . '<p>If the button does not open, copy and paste this full address into your browser:</p>'
+        . '<p style="overflow-wrap:anywhere">' . $safeLink . '</p>'
+        . '<p>If you did not request this, you can ignore this email.</p>';
+    $mail->AltBody = "We received a request to reset your Isla De Amor password.\n\n"
         . "Open this link within 30 minutes:\n" . $link . "\n\n"
         . "If you did not request this, you can ignore this email.";
     $mail->send();
