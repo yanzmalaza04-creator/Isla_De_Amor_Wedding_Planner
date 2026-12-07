@@ -260,9 +260,11 @@ body:not(.admin-page):not(.dark-mode) .auth-page .hero-side .feature-text h4{col
 body:not(.admin-page) .auth-page .hero-side h1 span{color:#f1d9a6!important}
 body:not(.admin-page) .auth-page .hero-side :is(p,.hero-copy){color:rgba(255,255,255,.88)!important}
 
-/* Both calls to action sit on dark backgrounds in either theme. */
+/* These sections keep dark backgrounds in both themes. */
+body:not(.admin-page) :is(.countdown-section,.services-cta) h2,
 body:not(.admin-page) main :is(.landing-cta-section,.contact-cta) h2,
 body:not(.admin-page) main :is(.landing-cta-section,.contact-cta) p:not(.eyebrow){color:#fff!important}
+body:not(.admin-page) .services-cta :is(h2 span,.section-eyebrow),
 body:not(.admin-page) main :is(.landing-cta-section,.contact-cta) :is(h2 span,.section-eyebrow,.eyebrow){color:#f1d9a6!important}
 
 /* The admin login has a dark brand panel and a light/dark form panel. */

@@ -33,10 +33,13 @@ def clear_limits(): sql('DELETE FROM password_reset_limits')
 def request(c,t,address): return post(c,'/api/password_reset.php',{'action':'request','email':address},t)
 def received_token():
     msg=email.message_from_bytes(mailbox.read_bytes())
-    payload=msg.get_payload(decode=True).decode('utf-8')
-    token=re.search(r'#token=([a-f0-9]{64})',payload)
-    assert token, 'reset link missing'
-    assert base + '/frontend/pages/Reset_Password.php#token=' in payload
+    assert msg.get_content_type() == 'multipart/alternative'
+    parts={part.get_content_type(): part.get_payload(decode=True).decode('utf-8') for part in msg.walk() if not part.is_multipart()}
+    prefix=base + '/frontend/pages/Reset_Password.php#token='
+    token=re.search(re.escape(prefix) + r'([a-f0-9]{64})', parts['text/plain'])
+    assert token, 'plain text reset link missing'
+    assert 'href="' + token.group(0) + '"' in parts['text/html'], 'HTML reset link missing or different'
+    assert 'Choose a new password</a>' in parts['text/html']
     return token.group(1)
 def reset(c,t,token,password='NewSynthetic123'):
     return post(c,'/api/password_reset.php',{'action':'reset','token':token,'password':password},t)
