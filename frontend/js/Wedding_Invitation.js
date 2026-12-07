@@ -918,6 +918,61 @@ if (invitationId) {
         return isValidHexColor(value) ? value : fallback;
     }
 
+    // Retain the chosen hue when possible, darkening or lightening only text
+    // that would otherwise be difficult to read on the light theme background.
+    function readableInvitationColor(foreground, background) {
+        const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+        const luminance = color => {
+            const linear = color.map(channel => {
+                const value = channel / 255;
+                return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+            });
+            return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+        };
+        const bg = rgb(background);
+        const source = rgb(foreground);
+        const contrast = color => {
+            const a = luminance(color), b = luminance(bg);
+            return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+        };
+        if (contrast(source) >= 4.7) return foreground;
+        const target = contrast([0, 0, 0]) >= contrast([255, 255, 255]) ? 0 : 255;
+        for (let step = 1; step <= 100; step++) {
+            const color = source.map(channel => Math.round(channel + (target - channel) * step / 100));
+            if (contrast(color) >= 4.7) return '#' + color.map(channel => channel.toString(16).padStart(2, '0')).join('');
+        }
+        return target === 0 ? '#000000' : '#ffffff';
+    }
+
+    function updateInvitationReadableColors(card) {
+        if (document.body.classList.contains("dark-mode")) return;
+        const layers = [];
+        for (let node = card; node; node = node.parentElement) {
+            const match = getComputedStyle(node).backgroundColor.match(/^rgba?\(([^)]+)\)$/);
+            if (!match) continue;
+            const values = match[1].split(/[,/\s]+/).filter(Boolean).map(Number);
+            if (values.length >= 3 && values.every(Number.isFinite)) {
+                layers.push([values[0], values[1], values[2], values[3] ?? 1]);
+            }
+        }
+        const background = [255, 255, 255];
+        for (const [r, g, b, alpha] of layers.reverse()) {
+            [r, g, b].forEach((value, i) => { background[i] = Math.round(value * alpha + background[i] * (1 - alpha)); });
+        }
+        const bg = '#' + background.map(value => value.toString(16).padStart(2, '0')).join('');
+        const primary = safeColor(card.style.getPropertyValue("--invite-primary").trim(), "#b85c78");
+        const accent = safeColor(card.style.getPropertyValue("--invite-accent").trim(), "#c5a46d");
+        card.style.setProperty("--invite-readable-primary", readableInvitationColor(primary, bg));
+        card.style.setProperty("--invite-readable-accent", readableInvitationColor(accent, bg));
+    }
+
+    // The theme toggle changes the rendered paper background without editing
+    // the saved invitation. Recalculate after a switch back to light mode.
+    new MutationObserver(() => {
+        const card = document.getElementById("invitationCard");
+        if (card) updateInvitationReadableColors(card);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
     function safeDesign(value) {
         const allowed = [
             "design-floral",
@@ -1112,6 +1167,7 @@ if (invitationId) {
             card.style.fontFamily = safeFont(data.fontStyle);
             card.className = "invitation-card " +
                 safeDesign(data.designStyle);
+            updateInvitationReadableColors(card);
         }
 
         setImage("previewCouplePhoto", data.couplePhoto);

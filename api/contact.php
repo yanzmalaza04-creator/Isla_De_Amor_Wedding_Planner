@@ -202,6 +202,26 @@ function messageReactionIdentity(bool $admin): array
     messageResponse(false, ['error' => 'Your conversation identity is unavailable.'], 401);
 }
 
+/** Display previously misencoded admin-picker emojis without changing saved messages. */
+function messageDisplayBody(string $body, string $sender): string
+{
+    if ($sender !== 'admin') return $body;
+    return strtr($body, [
+        "\u{F0}\u{178}\u{2DC}\u{160}" => "😊",
+        "\u{F0}\u{178}\u{2DC}\u{8D}" => "😍",
+        "\u{F0}\u{178}\u{A5}\u{B0}" => "🥰",
+        "\u{E2}\u{9D}\u{A4}\u{EF}\u{B8}\u{8F}" => "❤️",
+        "\u{F0}\u{178}\u{2019}\u{2022}" => "💕",
+        "\u{F0}\u{178}\u{2019}\u{90}" => "💐",
+        "\u{F0}\u{178}\u{2019}\u{8D}" => "💍",
+        "\u{E2}\u{153}\u{A8}" => "✨",
+        "\u{F0}\u{178}\u{17D}\u{2030}" => "🎉",
+        "\u{F0}\u{178}\u{2122}\u{8F}" => "🙏",
+        "\u{F0}\u{178}\u{2018}\u{8D}" => "👍",
+        "\u{F0}\u{178}\u{152}\u{B8}" => "🌸",
+    ]);
+}
+
 function messageAttachReactions(PDO $pdo, array $messages, array $identity): array
 {
     messageEnsureReactionSchema($pdo);
@@ -210,6 +230,7 @@ function messageAttachReactions(PDO $pdo, array $messages, array $identity): arr
     foreach ($messages as &$message) {
         $message['reaction_count'] = 0;
         $message['reacted_by_me'] = 0;
+        $message['display_body'] = messageDisplayBody((string)$message['body'], (string)$message['sender_type']);
         $messageIds[] = (int)$message['id'];
     }
     unset($message);
@@ -557,9 +578,12 @@ try {
                     t.id DESC"
             );
 
-            messageResponse(true, [
-                'threads' => $stmt->fetchAll(PDO::FETCH_ASSOC)
-            ]);
+            $threads = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($threads as &$thread) {
+                $thread['display_latest_message'] = messageDisplayBody((string)($thread['latest_message'] ?? ''), (string)($thread['latest_sender'] ?? ''));
+            }
+            unset($thread);
+            messageResponse(true, ['threads' => $threads]);
         }
 
         if ($method === 'GET' && $action === 'get_messages') {

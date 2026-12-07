@@ -42,26 +42,26 @@ $admin = admin_require_login();
             </div>
             <p class="sidebar-label">WORKSPACE</p>
             <nav class="sidebar-menu" aria-label="Workspace">
-                <a href="Home_admin.php" <?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Bookings_admin.php" <?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+                <a href="Home_admin.php" <?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Bookings_admin.php" <?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
                 <a href="Calendar.php"<?= $isAdminPage('Calendar.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Booking Calendar<?= $isAdminPage('Calendar.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
-                <a href="Customers.php" <?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Message.php" <?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Services_admin.php" <?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Payments.php" <?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Gallery.php" <?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+                <a href="Customers.php" <?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Message.php" <?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Services_admin.php" <?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Payments.php" <?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Gallery.php" <?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
             </nav>
             <p class="sidebar-label sidebar-label-bottom">PREFERENCES</p>
             <nav class="sidebar-menu" aria-label="Preferences">
                 <a href="../../index.php" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View customer site</a>
-                <a href="Website_Content.php" <?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Settings.php" <?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Backup.php" <?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>" <?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+                <a href="Website_Content.php" <?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Settings.php" <?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Backup.php" <?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>" <?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
             </nav>
             <div class="sidebar-footer">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span><strong>Workspace active</strong><small><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> Â· Siargao</small></span>
+                <span><strong>Workspace active</strong><small><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> · Siargao</small></span>
             </div>
         </aside>
         <style>
@@ -773,7 +773,7 @@ $admin = admin_require_login();
                         </thead>
                         <tbody id="backupRows">
                             <tr>
-                                <td colspan="5">Loadingâ€¦</td>
+                                <td colspan="5">Loading…</td>
                             </tr>
                         </tbody>
                     </table>
@@ -830,7 +830,7 @@ $admin = admin_require_login();
                 if (!confirmed) return;
                 btn.disabled = true;
                 const old = btn.textContent;
-                btn.textContent = 'Creatingâ€¦';
+                btn.textContent = 'Creating…';
                 try {
                     const f = new FormData();
                     f.set('action', 'create');
@@ -878,7 +878,7 @@ $admin = admin_require_login();
                             description: `Restoring ${scope} can overwrite current data. A safety backup will be created first. Type RESTORE to continue.`,
                             confirmLabel: 'Restore Backup',
                             word: 'RESTORE',
-                            icon: '<span aria-hidden="true">â†¶</span>'
+                            icon: '<span aria-hidden="true">↶</span>'
                         });
                         if (!confirmed) return;
                         const f = new FormData();
@@ -944,7 +944,7 @@ $admin = admin_require_login();
                     if (!finalConfirmed) return;
                     resetBtn.disabled = true;
                     const old = resetBtn.innerHTML;
-                    resetBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Backing up & resettingâ€¦';
+                    resetBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Backing up & resetting…';
                     try {
                         const f = new FormData();
                         f.set('action', 'reset_data');
@@ -970,7 +970,7 @@ $admin = admin_require_login();
             document.getElementById('backupRefresh').onclick = () => load().catch(e => window.IslaUI.notice(e.message));
             load().catch(e => body.innerHTML = `<tr><td colspan="5">${esc(e.message)}</td></tr>`);
         })();
-        /* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+        /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
         (function() {
             if (window.__idaSmoothThemeMotionInstalled) return;
             window.__idaSmoothThemeMotionInstalled = true;
@@ -1035,7 +1035,7 @@ $admin = admin_require_login();
                 modal = document.createElement('div');
                 modal.className = 'ida-delete-overlay';
                 modal.hidden = true;
-                modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">âŒ«</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-scope-wrap" hidden><label for="ida-restore-scope">Restore scope</label><select id="ida-restore-scope"><option value="database">Database</option><option value="files">Uploaded files</option><option value="full">Full backup</option></select></div><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
+                modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">⌫</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-scope-wrap" hidden><label for="ida-restore-scope">Restore scope</label><select id="ida-restore-scope"><option value="database">Database</option><option value="files">Uploaded files</option><option value="full">Full backup</option></select></div><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
                 document.body.appendChild(modal);
                 const input = modal.querySelector('#ida-delete-word'),
                     button = modal.querySelector('.ida-delete-confirm');
@@ -1059,7 +1059,7 @@ $admin = admin_require_login();
                     busy = true;
                     button.disabled = true;
                     modal.querySelector('.ida-delete-cancel').disabled = true;
-                    button.querySelector('.ida-delete-btn-text').textContent = 'Processingâ€¦';
+                    button.querySelector('.ida-delete-btn-text').textContent = 'Processing…';
                     button.querySelector('.ida-delete-spinner').hidden = false;
                     if (modal.dataset.keepOpen === '1') {
                         const done = resolver;
@@ -1098,7 +1098,7 @@ $admin = admin_require_login();
                 modal.dataset.keepOpen = options.keepOpen ? '1' : '0';
                 modal.querySelector('#ida-delete-title').textContent = options.title || 'Delete Confirmation?';
                 modal.querySelector('.ida-delete-description').textContent = options.description || 'This action cannot be undone. Please review before continuing.';
-                modal.querySelector('.ida-delete-icon').innerHTML = options.icon || '<span aria-hidden="true">âŒ«</span>';
+                modal.querySelector('.ida-delete-icon').innerHTML = options.icon || '<span aria-hidden="true">⌫</span>';
                 modal.querySelector('.ida-delete-confirm').className = 'ida-delete-confirm ' + (options.dangerClass || '');
                 modal.querySelector('.ida-delete-btn-text').textContent = options.confirmLabel || 'Confirm Delete';
                 modal.querySelector('.ida-delete-scope-wrap').hidden = !options.scopeSelect;
@@ -1171,7 +1171,7 @@ $admin = admin_require_login();
             bell.type = 'button';
             bell.title = 'Notifications';
             bell.setAttribute('aria-label', 'Notifications');
-            bell.innerHTML = 'â™¡<span class="ida-notif-count" hidden>0</span>';
+            bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
             const panel = document.createElement('section');
             panel.className = 'ida-notif-panel';
             panel.setAttribute('aria-label', 'Notification center');
@@ -1209,7 +1209,7 @@ $admin = admin_require_login();
                     const b = document.createElement('button');
                     b.type = 'button';
                     b.className = 'ida-notif-item' + (!Number(n.is_read) ? ' unread' : '');
-                    b.innerHTML = `<strong>${esc(n.title)}</strong><span>${esc(n.body||'')} Â· ${esc(n.created_at||'')}</span>`;
+                    b.innerHTML = `<strong>${esc(n.title)}</strong><span>${esc(n.body||'')} · ${esc(n.created_at||'')}</span>`;
                     b.onclick = () => {
                         if (!Number(n.is_read)) markRead(n.id);
                         go(n)
@@ -1411,9 +1411,9 @@ $admin = admin_require_login();
         })();
 
         /* ============================================================
-           MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+           MERGED: Isla_Motion.js — scroll choreography and micro-interactions
            ============================================================ */
-        /* Isla De Amor â€” scroll choreography and micro-interactions */
+        /* Isla De Amor — scroll choreography and micro-interactions */
         (() => {
             'use strict';
             if (window.__idaMotionReady) return;
@@ -1551,7 +1551,7 @@ $admin = admin_require_login();
                 }));
             });
         })();
-        /* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+        /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
         (function() {
             if (window.__idaSmoothThemeMotionInstalled) return;
             window.__idaSmoothThemeMotionInstalled = true;

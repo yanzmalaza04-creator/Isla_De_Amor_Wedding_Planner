@@ -93,6 +93,19 @@ try:
     code,body = request(browser, '/api/contact.php', message, {'X-CSRF-Token':bell(customer_bell)['csrf_token']})
     assert code == 201 and sql(f"SELECT COUNT(*) FROM message_threads WHERE user_id={uid}") == '1'
     assert request(browser, '/api/contact.php?action=list_threads')[0] == 200
+    # Repair old admin-picker emoji only for display; preserve stored text and customer input.
+    thread_id = int(sql(f"SELECT id FROM message_threads WHERE user_id={uid}"))
+    legacy = "Old reply \u00f0\u0178\u02dc\u0160"
+    encoded = legacy.encode('utf-8').hex()
+    sql(f"INSERT INTO messages(thread_id,sender_type,sender_name,body) VALUES "
+        f"({thread_id},'admin','Synthetic Admin',CONVERT(0x{encoded} USING utf8mb4)),"
+        f"({thread_id},'customer','Synthetic Customer',CONVERT(0x{encoded} USING utf8mb4))")
+    for path in (f'/api/contact.php?action=get_messages&thread_id={thread_id}', '/api/contact.php?action=get_customer_messages'):
+        code, body = request(browser, path)
+        rows = json.loads(body)['messages']
+        assert code == 200 and any(m['sender_type'] == 'admin' and m['body'] == legacy and m['display_body'] == 'Old reply 😊' for m in rows)
+        assert any(m['sender_type'] == 'customer' and m['body'] == legacy and m['display_body'] == legacy for m in rows)
+    assert sql(f"SELECT HEX(body) FROM messages WHERE thread_id={thread_id} AND sender_type='admin' ORDER BY id DESC LIMIT 1").lower() == encoded
     sql("INSERT INTO testimonials(couple_names,quote_text,is_published) VALUES ('Synthetic draft','Private preview',0)")
     for query, visible in [('', False), ('?view=editor', True)]:
         code, body = request(browser, '/api/homepage_content.php' + query)

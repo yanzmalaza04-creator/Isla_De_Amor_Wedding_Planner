@@ -1205,7 +1205,7 @@
                                 `
                                 : `
                                     <div class="bubble-content">
-                                        ${escapeHtml(message.body || "")}
+                                        ${escapeHtml(message.display_body ?? message.body ?? "")}
                                     </div>
                                 `}
 
@@ -1545,6 +1545,7 @@
                     message: body
                 }).then(() => {
                     message.body = body;
+                    message.display_body = body;
                     editingMessageId = null;
                     editingMessageDraft = "";
                     showNotification("Your message was updated.", "success");

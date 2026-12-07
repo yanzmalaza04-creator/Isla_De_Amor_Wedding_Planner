@@ -326,7 +326,7 @@ $(function () {
       $("<h4>").text(getName(customer)).appendTo($info);
 
       $("<p>")
-        .text(thread.latest_message || "No messages")
+        .text(thread.display_latest_message || thread.latest_message || "No messages")
         .appendTo($info);
 
       $contact.append($avatar, $info);
@@ -485,7 +485,7 @@ $(function () {
         .appendTo($bubble);
 
       $('<div class="message-text">')
-        .text(message.body || "")
+        .text(message.display_body ?? message.body ?? "")
         .appendTo($bubble);
 
       $('<time class="message-time">')
@@ -704,7 +704,7 @@ $(function () {
       return;
     }
 
-    const updated = await window.IslaUI.input("Edit your reply:", message.body || "", { multiline: true });
+    const updated = await window.IslaUI.input("Edit your reply:", message.display_body ?? message.body ?? "", { multiline: true });
 
     if (updated === null) {
       return;
