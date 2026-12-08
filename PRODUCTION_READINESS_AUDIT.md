@@ -94,4 +94,38 @@ A clean staging upload package is available at `storage/private_backups/ida-stag
 
 InfinityFree file limits require uploading the extracted package contents rather than the ZIP: PHP/HTML/JS files have a 1 MB per-file limit and other files a 10 MB per-file limit. The existing `images/videoswedding.mp4` is 37.4 MB and is referenced by the homepage, so it cannot be hosted there as-is. Compress it below 10 MB or host it on a video service and update the source URL; otherwise the homepage video section will not play. Use FTP and upload only into the domain's assigned `htdocs` folder. [Provider file-size limits and FTP guidance](https://forum.infinityfree.com/t/how-to-upload-files-with-ftp/49306).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4beeccc2561727429580c55451a163c44559e54d36c4fa0c55d6b5af21ae73f2 -->
+
 Final lint found and fixed a leading newline before `<?php` in `api/admin_dashboard.php`, which made PHP reject the following `declare(strict_types=1)`. Final repeat: 54/54 PHP files and `config/production.php.example` pass PHP 8.2.12 lint.
+
+## Launch checklist follow-up — 2026-12-08
+
+This follow-up checks the current Alwaysdata site and a separate local fixture for the mobile update. The historical baseline above describes an earlier deployment plan.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Privacy policy | The live Booking Information page opens and contains a privacy section. Owner review of the policy content remains outstanding. |
+| 2 | Terms | Booking terms are on the same live page. Owner review of the terms remains outstanding. |
+| 3 | API keys off the frontend | A targeted scan of frontend scripts/templates and the root page found no API_KEY, SECRET or SMTP_PASS matches. This is a spot check, not a full secret audit. |
+| 4 | Force HTTPS | Public HTTP homepage redirected to HTTPS and TLS verification succeeded. |
+| 5 | Cookie banner | No optional analytics consent UI appeared on sampled public pages. The code exposes controls when optional analytics is enabled. Confirm actual hosting settings and consent behavior before enabling it. |
+| 6 | Meta title and description | Present on all five sampled public routes. |
+| 7 | Social preview image | Open Graph image tags present; linked image destinations returned no HTTP errors in the sample. Social-platform rendering not verified. |
+| 8 | Favicon | Icon links present on sampled pages; linked destinations returned no HTTP errors. |
+| 9 | Sitemap and robots.txt | Both returned HTTP 200 with expected content. |
+| 10 | Image alt text | No missing alt attributes in the five sampled public pages. The affected card images also had nonempty alt in the local browser check. |
+| 11 | Compress images | No site-wide optimization measurement performed. The repository homepage video is about 8.7 MiB; video size does not establish image optimization. |
+| 12 | Load speed | Live homepage and Services respond over HTTPS. A full Core Web Vitals or slow-network benchmark remains outstanding. |
+| 13 | Color contrast | Package cards were visually inspected on the phone preview. Full contrast audit remains outstanding. |
+| 14 | Test on mobile | Book Now, View Details and Services fit simulated 320, 390, 600, 768 and 1366px widths, with three cards in the targeted mobile grids. Physical phone and deployment of this follow-up are still unverified. |
+| 15 | Custom 404 | A nonexistent public route returned the branded page with HTTP 404. |
+| 16 | Broken links | 68 distinct same-site destinations linked from five public pages returned no 4xx or 5xx. Fragment targets and protected routes were outside that link sample. |
+| 17 | Form validation | Login, inquiry and invitation validation found in source; local booking availability and mobile package selection/total checks passed. Broad live form coverage remains outstanding. |
+| 18 | Spam protection | Rate-limit calls present for login, signup and contact inquiries. No new live throttling test was run. |
+| 19 | Analytics | Optional first-party counts exist in code. No active analytics UI appeared on sampled pages; no collection or reporting was independently verified. |
+| 20 | One call to action | A primary Book Now action is visible; supporting actions such as View Details remain for exploration. Confirm the desired marketing hierarchy with the site owner. |
+
+
+<!-- /coderabbit-ai-generated:v1 -->
