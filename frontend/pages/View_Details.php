@@ -7,6 +7,23 @@ if (empty($_SESSION['csrf_token'])) {
 }
 
 require_once dirname(__DIR__, 2) . '/api/database.php';
+function detailImageUrls($gallery, $cover): array
+{
+    $paths = json_decode((string)$gallery, true);
+    $urls = [];
+    foreach ([is_array($paths) ? $paths : [], [$cover]] as $candidates) {
+        foreach ($candidates as $path) {
+            if (!is_string($path)) continue;
+            $path = str_replace('\\', '/', ltrim($path, '/'));
+            if ($path !== '' && !in_array('..', explode('/', $path), true) && is_file(app_path($path))) {
+                $urls[] = url($path);
+            }
+        }
+        if ($urls) break;
+    }
+    return array_values(array_unique($urls));
+}
+
 $databaseServiceDetails = null;
 $serviceKey = is_string($_GET['id'] ?? null) ? trim($_GET['id']) : '';
 $requestedServiceId = filter_var($serviceKey, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -22,10 +39,6 @@ if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
         $detailStatement->execute(['id' => $serviceKey]);
         $serviceRow = $detailStatement->fetch();
         if ($serviceRow) {
-            $images = json_decode((string)($serviceRow['gallery_images'] ?? ''), true);
-            if (!is_array($images) || !$images) {
-                $images = !empty($serviceRow['image_path']) ? [$serviceRow['image_path']] : [];
-            }
             $categoryLabels = ['venues' => 'venue', 'gowns' => 'gown', 'suits' => 'suit', 'food' => 'food'];
             $freebies = json_decode((string)($serviceRow['freebies'] ?? ''), true);
             if (!is_array($freebies)) {
@@ -34,19 +47,7 @@ if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
             $extraData = json_decode((string)($serviceRow['extra_data'] ?? ''), true);
             if (!is_array($extraData)) $extraData = [];
             $inclusions = is_array($extraData['inclusions'] ?? null) ? $extraData['inclusions'] : [];
-            $imageUrls = [];
-            foreach ($images as $imagePath) {
-                if (!is_string($imagePath)) {
-                    continue;
-                }
-                $imagePath = str_replace('\\', '/', ltrim($imagePath, '/'));
-                if (in_array('..', explode('/', $imagePath), true)) {
-                    continue;
-                }
-                if (is_file(app_path($imagePath))) {
-                    $imageUrls[] = url($imagePath);
-                }
-            }
+            $imageUrls = detailImageUrls($serviceRow['gallery_images'], $serviceRow['image_path']);
             if (!$imageUrls) {
                 $fallbacks = [
                     'packages' => 'images/garden_estate.jpg',
@@ -80,19 +81,20 @@ $requestedPackageCode = (is_string($_GET['package'] ?? null) ? trim($_GET['packa
 if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
     try {
         $packageStatement = islaDatabase()->prepare(
-            "SELECT package_code, name, description, price, image_path, inclusions
-             FROM packages WHERE package_code = :code AND is_active = 1 LIMIT 1"
+            "SELECT p.package_code, p.name, p.description, p.price, p.image_path, p.inclusions,
+                    COALESCE(mirror.gallery_images, legacy.gallery_images) AS gallery_images
+             FROM packages p
+             LEFT JOIN services mirror ON mirror.service_key = CONCAT('pkg-', p.package_code)
+                 AND mirror.category = 'packages' AND mirror.status = 'published' AND mirror.is_available = 1
+             LEFT JOIN services legacy ON legacy.service_key = p.package_code
+                 AND legacy.category = 'packages' AND legacy.status = 'published' AND legacy.is_available = 1
+             WHERE p.package_code = :code AND p.is_active = 1 LIMIT 1"
         );
         $packageStatement->execute(['code' => $requestedPackageCode]);
         $packageRow = $packageStatement->fetch();
         if ($packageRow) {
-            $packageImage = str_replace('\\', '/', ltrim((string)$packageRow['image_path'], '/'));
-            if (
-                $packageImage === '' || in_array('..', explode('/', $packageImage), true)
-                || !is_file(app_path($packageImage))
-            ) {
-                $packageImage = 'images/beach_bless_wedding.jpg';
-            }
+            // The admin stores the complete gallery in the mirrored services row.
+            $imageUrls = detailImageUrls($packageRow['gallery_images'], $packageRow['image_path']);
             $inclusions = json_decode((string)($packageRow['inclusions'] ?? ''), true);
             if (!is_array($inclusions)) {
                 $inclusions = array_values(array_filter(array_map('trim', preg_split('/[\\r\\n|,]+/', (string)$packageRow['inclusions']) ?: [])));
@@ -103,7 +105,7 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
                 'desc' => $packageRow['description'] ?? '',
                 'category' => 'packages',
                 'price' => '₱' . number_format((float)$packageRow['price'], ((float)$packageRow['price'] === floor((float)$packageRow['price'])) ? 0 : 2),
-                'images' => [url($packageImage)],
+                'images' => $imageUrls ?: [url('images/beach_bless_wedding.jpg')],
                 'inclusions' => $inclusions,
                 'freebies' => [],
             ];
