@@ -385,3 +385,122 @@ body.admin-page .sidebar-menu a[aria-current="page"] .nav-current {
         flex-wrap: wrap;
     }
 }
+
+/* Keep the native form semantics; style the option popup where supported. */
+@media (max-width: 600px) {
+    body select {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    @supports (appearance: base-select) and selector(select::picker(select)) {
+        body select:not([multiple]):not([size]),
+        body select:not([multiple]):not([size])::picker(select) {
+            appearance: base-select;
+        }
+
+        body select:not([multiple]):not([size]) {
+            background-image: none;
+        }
+
+        body select:not([multiple]):not([size])::picker(select) {
+            box-sizing: border-box;
+            inline-size: anchor-size(width, 16rem);
+            min-inline-size: 0;
+            max-inline-size: calc(100dvw - 24px);
+            max-block-size: min(45dvh, 260px);
+            padding: .2rem;
+            overflow: auto;
+            overscroll-behavior: contain;
+            border: 1px solid var(--theme-border);
+            border-radius: .55rem;
+            background: var(--theme-surface);
+            color: var(--theme-text);
+        }
+
+        body select:not([multiple]):not([size]) option {
+            box-sizing: border-box;
+            min-block-size: 36px;
+            padding: .35rem .55rem;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.25;
+        }
+
+        body select:not([multiple]):not([size]) option:checked {
+            background: var(--theme-primary);
+            color: var(--theme-primary-contrast);
+        }
+    }
+
+    body :is(.ida-delete-modal, .ida-ui-dialog, .cancel-modal-content, .calendar-action-modal) {
+        box-sizing: border-box;
+        width: min(280px, calc(100vw - 32px));
+        max-width: 100%;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        padding: .8rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    body .calendar-action-modal {
+        padding: 0;
+    }
+
+    body .calendar-action-modal .calendar-action-card {
+        padding: .8rem;
+        border-radius: inherit;
+    }
+
+    body :is(.ida-delete-icon, .cancel-icon, .calendar-action-icon) {
+        width: 38px;
+        height: 38px;
+        margin: 0 auto .45rem;
+        font-size: 1.15rem;
+    }
+
+    body :is(.ida-delete-modal, .ida-ui-dialog, .cancel-modal-content, .calendar-action-card) h2 {
+        margin: 0 0 .4rem;
+        font-size: 1.15rem;
+        line-height: 1.25;
+    }
+
+    body :is(.ida-delete-description, .ida-ui-dialog-message, .cancel-modal-content > p, .calendar-action-card > p) {
+        margin: .25rem auto .6rem;
+        font-size: .84rem;
+        line-height: 1.4;
+    }
+
+    body :is(.ida-delete-typed-wrap, .ida-delete-scope-wrap) {
+        margin: .55rem 0;
+    }
+
+    body :is(.ida-delete-typed-wrap input, .ida-delete-scope-wrap select) {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-height: 40px;
+        padding: .3rem .5rem;
+    }
+
+    body :is(.ida-delete-actions, .ida-ui-dialog-actions, .cancel-actions, .calendar-action-buttons) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .4rem;
+        margin-top: .6rem;
+    }
+
+    body :is(.ida-delete-actions, .ida-ui-dialog-actions, .cancel-actions, .calendar-action-buttons) button {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        margin: 0;
+        padding: .3rem .4rem;
+        border-radius: .55rem;
+        font-size: .82rem;
+        line-height: 1.2;
+        white-space: normal;
+    }
+}
