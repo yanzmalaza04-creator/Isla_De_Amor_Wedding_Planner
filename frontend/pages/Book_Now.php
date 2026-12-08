@@ -623,7 +623,7 @@ function bookingPackageFeatures(mixed $value): array
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- MAIN CSS (custom theme overrides Bootstrap to preserve the original design) -->
-    <link rel="stylesheet" href="../css/Book_Now.css?v=20261208-package-columns">
+    <link rel="stylesheet" href="../css/Book_Now.css?v=20261208-mobile-gallery">
     <link rel="stylesheet" href="../css/booking-date-calendar.css?v=20261206">
 
     <!-- GOOGLE FONTS -->
