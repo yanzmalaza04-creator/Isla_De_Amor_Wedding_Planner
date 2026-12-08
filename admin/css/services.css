@@ -3643,3 +3643,32 @@ body.dark-mode
   :is(span, i, svg) {
   color: inherit !important;
 }
+
+@media (max-width: 600px) {
+  #servicesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  #servicesGrid .photo {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  #servicesGrid .card-body {
+    padding: .65rem;
+    overflow-wrap: anywhere;
+  }
+  #servicesGrid .card-head {
+    display: grid;
+    gap: .25rem;
+  }
+  #servicesGrid .card-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .3rem;
+  }
+  #servicesGrid .card-actions .btn {
+    min-height: 36px;
+    padding: .35rem .4rem;
+    white-space: normal;
+  }
+}
