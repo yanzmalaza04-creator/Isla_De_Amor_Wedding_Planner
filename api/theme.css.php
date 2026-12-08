@@ -340,3 +340,48 @@ body.admin-page .sidebar-menu a[aria-current="page"] .nav-current {
     display:inline-block; flex:0 0 .5rem; width:.5rem; height:.5rem;
     border-radius:50%; background:currentColor; font-size:0; overflow:hidden;
 }
+
+@media (max-width: 600px) {
+    body:not(.admin-page) .heart-menu-dropdown#menuDropdown {
+        width: min(220px, calc(100vw - 24px));
+        max-height: min(50vh, 330px);
+        max-height: min(50dvh, 330px);
+        padding: .4rem;
+        overscroll-behavior: contain;
+    }
+    body:not(.admin-page) .heart-menu-dropdown#menuDropdown a {
+        min-height: 36px;
+        padding: .35rem .5rem;
+        gap: .5rem;
+    }
+    body:not(.admin-page) .heart-menu-dropdown#menuDropdown .dropdown-user {
+        gap: .5rem;
+        padding: .4rem;
+    }
+    body:not(.admin-page) .heart-menu-dropdown#menuDropdown .dropdown-avatar {
+        width: 32px;
+        height: 32px;
+    }
+    body .ida-notif-bell {
+        width: 44px !important;
+        height: 44px !important;
+        font-size: 16px !important;
+    }
+    body :is(.ida-notif-panel, .ida-notif-toast) {
+        width: min(270px, calc(100vw - 24px)) !important;
+        max-width: calc(100vw - 24px);
+        padding: 9px !important;
+        overflow-wrap: anywhere;
+    }
+    body .ida-notif-panel {
+        max-height: min(50vh, 330px) !important;
+        max-height: min(50dvh, 330px) !important;
+        overscroll-behavior: contain;
+    }
+    body .ida-notif-panel :is(.ida-notif-card, .ida-notif-item) {
+        padding: 7px;
+    }
+    body .ida-notif-panel :is(.ida-notif-head, .ida-notif-heading, .ida-notif-actions) {
+        flex-wrap: wrap;
+    }
+}
