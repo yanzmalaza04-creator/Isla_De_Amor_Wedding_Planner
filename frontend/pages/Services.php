@@ -275,7 +275,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- Original Isla De Amor CSS: preserve custom design -->
-    <link rel="stylesheet" href="../css/Services.css?v=20261208-compact-mobile">
+    <link rel="stylesheet" href="../css/Services.css?v=20261208-package-buttons">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>

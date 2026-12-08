@@ -623,7 +623,7 @@ function bookingPackageFeatures(mixed $value): array
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- MAIN CSS (custom theme overrides Bootstrap to preserve the original design) -->
-    <link rel="stylesheet" href="../css/Book_Now.css?v=20261202-search-scroll">
+    <link rel="stylesheet" href="../css/Book_Now.css?v=20261208-package-columns">
     <link rel="stylesheet" href="../css/booking-date-calendar.css?v=20261206">
 
     <!-- GOOGLE FONTS -->
@@ -930,7 +930,7 @@ function bookingPackageFeatures(mixed $value): array
                             <p class="package-price">₱<?= number_format($packagePrice, $packagePrice === floor($packagePrice) ? 0 : 2) ?></p>
                             <p class="package-description"><?= bookingCatalogEscape($package['description']) ?></p>
 
-                            <button type="button" class="package-select-btn" data-package="<?= $packageName ?>" data-service-id="<?= (int)$package['id'] ?>" data-price="<?= bookingCatalogEscape((string)$packagePrice) ?>">Choose <?= bookingCatalogEscape($packageName) ?></button>
+                            <button type="button" class="package-select-btn" data-package="<?= bookingCatalogEscape($packageName) ?>" data-service-id="<?= (int)$package['id'] ?>" data-price="<?= bookingCatalogEscape((string)$packagePrice) ?>">Choose <?= bookingCatalogEscape($packageName) ?></button>
                         </article>
                     <?php endforeach; ?>
                 <?php endif; ?>

@@ -5074,3 +5074,38 @@ body.dark-mode .nav-icon-btn:hover {
         overflow-wrap: anywhere;
     }
 }
+
+@media (max-width: 600px) {
+    .package-container .package-content {
+        padding: .65rem;
+        overflow-wrap: anywhere;
+    }
+
+    .package-content > h3,
+    .package-content .package-price h2 {
+        font-size: clamp(1rem, 4vw, 1.4rem);
+    }
+
+    .package-content :is(.package-description, .package-features li) {
+        font-size: .78rem;
+        line-height: 1.45;
+    }
+
+    .package-content .package-footer {
+        display: grid;
+        gap: .4rem;
+    }
+
+    .package-footer > .package-btn {
+        min-height: 44px;
+        padding: .3rem .4rem;
+        gap: .3rem;
+        font-size: .76rem;
+        line-height: 1.25;
+    }
+
+    .package-footer > .package-btn i {
+        flex: none;
+        font-size: .7rem;
+    }
+}

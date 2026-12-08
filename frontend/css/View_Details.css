@@ -3509,3 +3509,59 @@ body.dark-mode.admin-page .admin-page-content,
 body.dark-mode.admin-page .main-content,
 body.dark-mode.admin-page .admin-container { background-color: transparent !important; }
 body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) :is(span,i,svg) { color: inherit !important; }
+
+@media (max-width: 600px) {
+    .related-services-section .related-services-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(5px, 1.8vw, 11px);
+    }
+
+    .related-services-grid .related-card,
+    .related-services-grid .related-content {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .related-services-grid .related-image {
+        height: auto;
+        aspect-ratio: 4 / 3;
+    }
+
+    .related-services-grid .related-content {
+        flex: 1;
+        padding: clamp(5px, 2vw, 12px);
+    }
+
+    .related-content > i {
+        width: 27px;
+        height: 27px;
+        margin-bottom: .35rem;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+
+    .related-content h3 {
+        font-size: clamp(12px, 3.5vw, 17px);
+        line-height: 1.2;
+    }
+
+    .related-content p {
+        margin: .35rem 0;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .related-content > a {
+        min-height: 44px;
+        gap: 3px;
+        margin-top: auto;
+        line-height: 1.2;
+    }
+
+    .related-content > a i {
+        flex: none;
+        font-size: 9px;
+    }
+}
