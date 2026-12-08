@@ -4588,3 +4588,59 @@ body.dark-mode .nav-icon-btn:hover {
         top: 112px;
     }
 }
+
+/* Keep the desktop card treatment without shrinking the page on phones. */
+@media (max-width: 600px) {
+    .about-image img {
+        min-height: 0;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+    }
+
+    .pillars-grid .pillar-item,
+    .premium-packages .package-card {
+        padding: .85rem;
+        overflow-wrap: anywhere;
+    }
+
+    .premium-packages .package-grid {
+        max-width: none;
+    }
+
+    .services-section .service-card img {
+        height: auto;
+        aspect-ratio: 3 / 2;
+    }
+
+    .services-section .service-card .service-btn,
+    .premium-packages .package-card .service-btn {
+        max-width: calc(100% - 1.5rem);
+        min-height: 44px;
+        margin-inline: .75rem;
+        text-align: center;
+        white-space: normal;
+    }
+}
+
+@media (min-width: 360px) and (max-width: 600px) {
+    .pillars-grid,
+    .testimonial-slider,
+    .premium-packages .package-grid,
+    .services-section .services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+    }
+
+    .testimonial-slider .testimonial {
+        min-width: 0;
+        padding: 1.25rem .75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .services-section .service-card h3,
+    .services-section .service-card p {
+        margin-inline: .75rem;
+        overflow-wrap: anywhere;
+    }
+}
