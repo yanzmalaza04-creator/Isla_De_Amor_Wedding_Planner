@@ -273,7 +273,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
     <!-- LANDING PAGE CSS -->
     <link
         rel="stylesheet"
-        href="frontend/css/index.css?v=20261202-ocean-dark-5">
+        href="frontend/css/index.css?v=20261208-mobile-gallery">
 <link id="islaThemeStylesheet" rel="stylesheet" href="api/theme.css.php">
 </head>
 
@@ -788,11 +788,11 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                 </div>
 
-                <div class="row g-4">
+                <div class="row g-4 landing-feature-row">
 
                     <!-- FEATURE 1 -->
 
-                    <div class="col-md-6 col-lg-4">
+                    <div class="col-4 col-md-6 col-lg-4">
 
                         <article
                             class="landing-feature rb-reveal"
@@ -836,7 +836,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                     <!-- FEATURE 2 -->
 
-                    <div class="col-md-6 col-lg-4">
+                    <div class="col-4 col-md-6 col-lg-4">
 
                         <article
                             class="landing-feature rb-reveal"
@@ -880,7 +880,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
                     <!-- FEATURE 3 -->
 
-                    <div class="col-md-6 col-lg-4">
+                    <div class="col-4 col-md-6 col-lg-4">
 
                         <article
                             class="landing-feature rb-reveal"
