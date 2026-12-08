@@ -139,7 +139,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- MAIN CSS (custom design overrides Bootstrap where needed) -->
-    <link rel="stylesheet" href="../css/Home_page.css?v=20261206-responsive">
+    <link rel="stylesheet" href="../css/Home_page.css?v=20261208-mobile-cards">
 
     <!-- GOOGLE FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">

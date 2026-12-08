@@ -5008,3 +5008,39 @@ body.dark-mode .nav-icon-btn:hover {
         top: 112px;
     }
 }
+
+@media (min-width: 360px) and (max-width: 600px) {
+    .package-container,
+    .service-section .card-container {
+        --card-gap: .75rem;
+    }
+
+    .package-container > .package-card,
+    .service-section .card-container > .card {
+        flex-basis: calc((100% - var(--card-gap)) / 2);
+    }
+
+    .package-card .package-content,
+    .service-section .card-body {
+        padding: .75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .service-section .card-actions {
+        grid-template-columns: 1fr;
+        gap: .4rem;
+    }
+
+    .package-card .package-content a,
+    .service-section .card-actions a {
+        min-height: 44px;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .service-section .image-wrapper .service-badge {
+        max-width: calc(100% - 58px);
+        padding: .35rem .45rem;
+        overflow-wrap: anywhere;
+    }
+}

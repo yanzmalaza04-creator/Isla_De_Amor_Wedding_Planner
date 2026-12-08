@@ -383,15 +383,52 @@ $(function () {
     // Set only from the authenticated PHP session response. Browser storage is
     // not an authority for deciding which account owns an invitation cache.
     let invitationOwnerId = "";
+    let invitationDraft = {};
+    let invitationDraftSnapshot = null;
+    let invitationInitialSync;
+    let invitationSyncGeneration = 0;
+
+    function invitationDraftKey() {
+        return "islaWeddingInvitationDraft:" + encodeURIComponent(invitationOwnerId);
+    }
+
+    function persistInvitationDraft() {
+        if (!invitationOwnerId) return;
+        try {
+            const snapshot = JSON.stringify(invitationDraft);
+            localStorage.setItem(invitationDraftKey(), snapshot);
+            invitationDraftSnapshot = snapshot;
+            showStatus("editorStatus", "Draft kept in this browser. Save Invitation to save it to your account.");
+        } catch (_) {
+            showStatus("editorStatus", "This browser could not keep the draft. Save Invitation before leaving.", true);
+        }
+    }
+
+    function markInvitationEdited(field, value) {
+        if (isGuestInvitationLink()) return;
+        invitationEditorDirty = true;
+        invitationEditorRevision++;
+        invitationDraft[field] = value;
+        persistInvitationDraft();
+    }
+
+    function finishInvitationSave(owner, revision) {
+        invitationSyncGeneration++;
+        if (owner !== invitationOwnerId || revision !== invitationEditorRevision) return;
+        invitationEditorDirty = false;
+        invitationDraft = {};
+        if (owner) {
+            try {
+                const key = invitationDraftKey();
+                if (localStorage.getItem(key) === invitationDraftSnapshot) localStorage.removeItem(key);
+            } catch (_) {}
+        }
+        invitationDraftSnapshot = null;
+    }
 
     function clearInvitationEditor() {
-        const fields = [
-            "brideName", "groomName", "weddingDate", "weddingTime", "venueName",
-            "venueAddress", "receptionVenue", "receptionAddress", "dressCode",
-            "mapUrl", "invitationMessage", "loveStory", "closingText", "musicUrl"
-        ];
-        fields.forEach(id => $id(id).val(""));
-        $id("invitationMusicFile").val("");
+        const form = document.getElementById("invitationForm");
+        if (form) form.reset();
         couplePhoto = "";
         storyPhoto = "";
         setImage("couplePhotoThumb", "");
@@ -411,51 +448,66 @@ $(function () {
     }
 
     function syncInvitationFromDatabase() {
+        const generation = ++invitationSyncGeneration;
         return fetch(invitationApiUrl() + "?load=1", {
             credentials: "same-origin",
             headers: { Accept: "application/json" }
         })
             .then(response => response.json())
             .then(data => {
+                if (generation !== invitationSyncGeneration) return;
                 if (!data || !data.success) {
                     throw new Error((data && data.message) || "Invitation could not be loaded.");
                 }
                 if (data.signed_in !== true) {
-                    invitationOwnerId = "";
-                    clearInvitationEditor();
-                    return;
-                }
-
-                invitationOwnerId = String(data.user_id || "");
-                invitationCsrfToken = data.csrf_token || "";
-
-                if (!data.invitation) {
-                    if (!invitationEditorDirty) {
+                    if (invitationOwnerId) {
+                        invitationOwnerId = "";
+                        invitationCsrfToken = "";
+                        invitationDraft = {};
+                        invitationDraftSnapshot = null;
+                        invitationEditorDirty = false;
                         clearInvitationEditor();
-                        try { localStorage.removeItem(getInvitationStorageKey()); } catch (_) {}
                         setPublicLinkState(false);
                     }
+                    showStatus("editorStatus", "Sign in to save an invitation to your account.", true);
                     return;
                 }
 
+                const owner = String(data.user_id || "");
+                const firstLoad = owner !== invitationOwnerId;
+                if (firstLoad && invitationOwnerId) {
+                    invitationDraft = {};
+                    invitationDraftSnapshot = null;
+                    invitationEditorDirty = false;
+                }
+                invitationOwnerId = owner;
+                invitationCsrfToken = data.csrf_token || "";
+
                 const invitation = data.invitation;
+                if (firstLoad || !invitationEditorDirty) {
+                    const storedDraft = firstLoad && owner ? readStorage(invitationDraftKey(), {}) : {};
+                    const recovered = {};
+                    [...invitationEditorFields, "couplePhoto", "storyPhoto"].forEach(field => {
+                        if (typeof storedDraft?.[field] === "string") recovered[field] = storedDraft[field];
+                    });
+                    const draft = firstLoad ? { ...recovered, ...invitationDraft } : {};
+                    if (invitation) loadInvitation(invitation);
+                    else clearInvitationEditor();
+                    setPublicLinkState(Boolean(invitation?.isPublished));
+                    if (Object.keys(draft).length) {
+                        invitationDraft = draft;
+                        loadInvitation({ ...getInvitation(), ...draft });
+                        invitationEditorDirty = true;
+                        persistInvitationDraft();
+                    }
+                }
+
+                if (!invitation) return;
                 const priorResponses = readStorage(getRSVPStorageKey(), []);
                 const priorIds = new Set((Array.isArray(priorResponses) ? priorResponses : []).map(item => String(item.id || item.createdAt || item.email)));
                 const currentResponses = Array.isArray(invitation.rsvps) ? invitation.rsvps : [];
                 if (priorResponses && priorResponses.length && currentResponses.some(item => !priorIds.has(String(item.id || item.createdAt || item.email)))) {
                     showAlert("New Guest Response", "A guest has responded to your wedding invitation.", "success");
-                }
-
-                if (!invitationEditorDirty) {
-                    localStorage.setItem(
-                        getInvitationStorageKey(),
-                        JSON.stringify(invitation)
-                    );
-
-                    if (typeof loadInvitation === "function") {
-                        loadInvitation(invitation);
-                    }
-                    setPublicLinkState(Boolean(invitation.isPublished));
                 }
 
                 if (Array.isArray(invitation.rsvps)) {
@@ -471,6 +523,7 @@ $(function () {
             })
             .catch(error => {
                 console.warn("Invitation could not be synced from the database:", error);
+            if (!invitationOwnerId) showStatus("editorStatus", "Could not load your account. Your current edits are still here; try saving again.", true);
             });
     }
 
@@ -483,6 +536,9 @@ $(function () {
             if (!result || !result.success || !result.signed_in) {
                 throw new Error((result && result.message) || "Please sign in to publish your invitation.");
             }
+            if (invitationOwnerId && invitationOwnerId !== String(result.user_id || "")) {
+                throw new Error("Your account changed. Reload the page before saving.");
+            }
             invitationCsrfToken = result.csrf_token || "";
             if (!invitationCsrfToken) throw new Error("Security token unavailable. Refresh and try again.");
             return invitationCsrfToken;
@@ -490,6 +546,7 @@ $(function () {
     }
 
     function saveInvitationToDatabase(data) {
+        if (!invitationOwnerId) return Promise.reject(new Error("Please sign in and load your account before saving."));
         return ensureInvitationCsrf().then(() => {
         const body = new URLSearchParams();
         body.set("action", "save");
@@ -1246,6 +1303,8 @@ if (invitationId) {
 
     async function saveInvitation() {
         if (isGuestInvitationLink()) return false;
+        await invitationInitialSync;
+        if (!invitationOwnerId) await syncInvitationFromDatabase();
 
         const data = getInvitation();
 
@@ -1268,8 +1327,9 @@ if (invitationId) {
         try {
             /* MySQL is authoritative. Save remotely before touching the optional browser cache. */
             const savedRevision = invitationEditorRevision;
+            const savedOwner = invitationOwnerId;
             await saveInvitationToDatabase(data);
-            if (savedRevision === invitationEditorRevision) invitationEditorDirty = false;
+            finishInvitationSave(savedOwner, savedRevision);
 
             try {
                 localStorage.setItem(getInvitationStorageKey(), JSON.stringify(data));
@@ -1349,6 +1409,7 @@ if (invitationId) {
                 setImage("storyPhotoThumb", storyPhoto);
             }
 
+            markInvitationEdited(type === "couple" ? "couplePhoto" : "storyPhoto", event.target.result);
             updatePreview();
         };
 
@@ -1376,6 +1437,7 @@ if (invitationId) {
             setImage("storyPhotoThumb", "");
         }
 
+        markInvitationEdited(type === "couple" ? "couplePhoto" : "storyPhoto", "");
         updatePreview();
     }
 
@@ -1521,6 +1583,8 @@ if (invitationId) {
 
     async function createInvitationLink() {
         if (isGuestInvitationLink()) return "";
+        await invitationInitialSync;
+        if (!invitationOwnerId) await syncInvitationFromDatabase();
 
         const data = getInvitation();
         if (!hasRequiredInvitationDetails(data)) {
@@ -1531,6 +1595,7 @@ if (invitationId) {
 
         try {
             const savedRevision = invitationEditorRevision;
+            const savedOwner = invitationOwnerId;
             const saved = await saveInvitationToDatabase(data);
             const published = await publishInvitationToDatabase();
             const token = saved && saved.data && saved.data.publicToken;
@@ -1539,8 +1604,7 @@ if (invitationId) {
             }
             data.publicToken = token;
             data.isPublished = true;
-            localStorage.setItem(getInvitationStorageKey(), JSON.stringify(data));
-            if (savedRevision === invitationEditorRevision) invitationEditorDirty = false;
+            finishInvitationSave(savedOwner, savedRevision);
 
             const url = new URL(window.location.href);
             url.hash = "";
@@ -1738,7 +1802,7 @@ if (invitationId) {
                 throw new Error((result && result.message) || "The music file could not be uploaded.");
             }
             $id("musicUrl").val(result.music_url);
-            showStatus("editorStatus", "Music uploaded. Save your invitation to keep the change.");
+            markInvitationEdited("musicUrl", result.music_url);
             showAlert("Music Uploaded", "Save your invitation, then share its link with your guests.", "success");
         } catch (error) {
             showStatus("editorStatus", error.message || "The music file could not be uploaded.", true);
@@ -1750,7 +1814,7 @@ if (invitationId) {
     $id("removeInvitationMusic").on("click", function () {
         $id("musicUrl").val("");
         $id("invitationMusicFile").val("");
-        showStatus("editorStatus", "Music removed from this invitation. Save to apply the change.");
+        markInvitationEdited("musicUrl", "");
     });
 
     $id("removeCouplePhoto").on("click", function (event) {
@@ -1763,7 +1827,7 @@ if (invitationId) {
         removePhoto("story");
     });
 
-    $id("saveInvitation").on("click", function (event) {
+    $("#invitationForm").on("submit", function (event) {
         event.preventDefault();
         saveInvitation();
     });
@@ -2080,8 +2144,7 @@ if (invitationId) {
     ];
     invitationEditorFields.forEach(function (id) {
         $id(id).on("input change", function () {
-            invitationEditorDirty = true;
-            invitationEditorRevision++;
+            markInvitationEdited(id, String(this.value));
         });
     });
 
@@ -2133,7 +2196,7 @@ if (invitationId) {
 
     /* pull the authoritative invitation + RSVPs from MySQL */
     if (!isSharedInvitation) {
-        syncInvitationFromDatabase();
+        invitationInitialSync = syncInvitationFromDatabase();
         window.setInterval(function () {
             if (document.visibilityState === "visible") syncInvitationFromDatabase();
         }, 30000);
