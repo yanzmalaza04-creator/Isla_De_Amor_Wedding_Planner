@@ -1,3 +1,4 @@
+    
 Account session integration test
 
 Run on a local Linux or similar development machine from the repository root:
