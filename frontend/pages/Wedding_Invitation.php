@@ -252,7 +252,7 @@ if (empty($_SESSION['csrf_token'])) {
 
                         <p id="previewClosing" class="closing-message"></p>
                         <div class="invitation-footer">
-                            <div class="heart">â™¥</div>
+                            <div class="heart">♥</div>
                             <div>With love,</div>
                             <strong id="previewSignature"></strong>
                             <img class="invitation-brand-logo" src="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> logo">

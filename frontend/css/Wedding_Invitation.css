@@ -1,8 +1,8 @@
 
 /* =========================================================
-   ISLA DE AMOR â€” WEDDING INVITATION EDITOR
-   Responsive: Desktop â€¢ Tablet â€¢ Mobile
-   Theme: Rose Pink â€¢ Champagne Gold â€¢ Ivory
+   ISLA DE AMOR — WEDDING INVITATION EDITOR
+   Responsive: Desktop • Tablet • Mobile
+   Theme: Rose Pink • Champagne Gold • Ivory
 ========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
@@ -406,7 +406,7 @@ button:focus-visible {
     position: absolute;
     z-index: 0;
     color: var(--invite-accent);
-    content: "âœ¦ â§ âœ¦";
+    content: "✦ ❧ ✦";
     letter-spacing: 7px;
     opacity: .9;
     pointer-events: none;
@@ -979,25 +979,25 @@ body.invitation-editor-view .guest-rsvp-section {
 }
 
 /* =========================================================
-   TABLET â€” 768px to 1024px
+   TABLET — 768px to 1024px
 ========================================================= */
 
 
 
 /* =========================================================
-   MOBILE â€” 767px and below
+   MOBILE — 767px and below
 ========================================================= */
 
 
 
 /* =========================================================
-   SMALL MOBILE â€” 380px and below
+   SMALL MOBILE — 380px and below
 ========================================================= */
 
 
 
 /* =========================================================
-   LARGE DESKTOP â€” 1400px and above
+   LARGE DESKTOP — 1400px and above
 ========================================================= */
 
 
@@ -1118,7 +1118,7 @@ body.invitation-editor-view .guest-rsvp-section {
 
 
 /* =========================================================
-   ISLA DE AMOR â€” SHARED WEDDING INVITATION VIEW
+   ISLA DE AMOR — SHARED WEDDING INVITATION VIEW
    Organizer: Full editor interface
    Guest: Invitation + guest RSVP only
    Invalid link: Error message only
@@ -1424,7 +1424,7 @@ body{font-family:'DM Sans','Poppins',sans-serif;letter-spacing:.005em}
 @media(prefers-reduced-motion:reduce){.editor-panel,.preview-panel,.rsvp-card,.organizer-rsvp-section,.invitation-card,.detail-item,.count-box,.action-row .btn,.btn-outline-custom,.btn-primary-custom,.btn-rsvp,.rsvp-stat{animation:none!important;transition:none!important;scroll-behavior:auto!important}.preview-refresh{animation:none!important}}
 
 /* ============================================================
-   MERGED: Frontend_Polish.css â€” customer-site visual polish
+   MERGED: Frontend_Polish.css — customer-site visual polish
    ============================================================ */
 /* Isla De Amor customer-site visual polish: shared by all front-end pages. */
 :root{--ida-ease:cubic-bezier(.2,.7,.2,1);--ida-lift-shadow:0 18px 42px rgba(76,52,70,.13)}
@@ -1444,7 +1444,7 @@ main img:not([class*="icon"]):not([class*="logo"]):not(.brand img){transition:tr
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor â€” cinematic UI motion system */
+/* Isla De Amor — cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -1520,7 +1520,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   ELECTRIC LOGO — Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1575,7 +1575,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -1587,7 +1587,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW â€” FIX BLURRED CONTENT */
+/* BOOK NOW — FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -1676,7 +1676,7 @@ body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:v
 body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End theme adaptation ===== */
-/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -1690,7 +1690,7 @@ body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, b
 }
 
 /* ============================================================
-   ISLA DE AMOR â€” REFERENCE-INSPIRED GLOBAL BACKDROP
+   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
    CSS-only, lightweight, theme-aware animated waves + particles.
    Added in-place to this page's existing stylesheet.
 ============================================================ */

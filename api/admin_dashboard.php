@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
 |--------------------------------------------------------------------------
-| ISLA DE AMOR â€” ADMIN DASHBOARD API
+| ISLA DE AMOR — ADMIN DASHBOARD API
 | File: api/admin_dashboard.php
 |--------------------------------------------------------------------------
 */

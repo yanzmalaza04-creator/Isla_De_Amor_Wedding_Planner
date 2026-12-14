@@ -194,7 +194,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $pdo->beginTransaction();
         /* The package cards post packages.id (the packages table), not a
            services row. Validate it against packages and add its price to
-           the server-side total â€” the browser's price is never trusted. */
+           the server-side total — the browser's price is never trusted. */
         $packageId = null;
         $packageRow = null;
         if ($packageServiceId !== null) {
@@ -545,7 +545,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
              VALUES (:user_id, :title, :body, 'booking', :link)"
         )->execute([
             'user_id' => (int)$userId,
-            'title' => 'Booking request received Â· ' . $bookingCode,
+            'title' => 'Booking request received · ' . $bookingCode,
             'body' => 'Your wedding booking request was received and is awaiting confirmation.',
             'link' => 'My_bookings.php#booking-' . $bookingId,
         ]);
@@ -863,7 +863,7 @@ function bookingPackageFeatures(mixed $value): array
                     aria-pressed="false"
                     title="Switch theme">
 
-                    <span id="themeIcon" aria-hidden="true">â˜¾</span>
+                    <span id="themeIcon" aria-hidden="true">☾</span>
                 </button>
 
             </div>
@@ -1052,7 +1052,7 @@ function bookingPackageFeatures(mixed $value): array
                             <div class="package-icon"><i class="fas <?= bookingCatalogEscape($packageIcon) ?>" aria-hidden="true"></i></div>
                             <p class="package-label"><?= bookingCatalogEscape($packageLabel) ?></p>
                             <h3><?= bookingCatalogEscape($packageName) ?></h3>
-                            <p class="package-price">â‚±<?= number_format($packagePrice, $packagePrice === floor($packagePrice) ? 0 : 2) ?></p>
+                            <p class="package-price">₱<?= number_format($packagePrice, $packagePrice === floor($packagePrice) ? 0 : 2) ?></p>
                             <p class="package-description"><?= bookingCatalogEscape($package['description']) ?></p>
 
                             <button type="button" class="package-select-btn" data-package="<?= bookingCatalogEscape($packageName) ?>" data-service-id="<?= (int)$package['id'] ?>" data-price="<?= bookingCatalogEscape((string)$packagePrice) ?>">Choose <?= bookingCatalogEscape($packageName) ?></button>
@@ -1126,7 +1126,7 @@ function bookingPackageFeatures(mixed $value): array
                                 <option value="<?= bookingCatalogEscape($package['name']) ?>"
                                     data-price="<?= bookingCatalogEscape((string)$packagePrice) ?>"
                                     data-id="<?= (int)$package['id'] ?>">
-                                    <?= bookingCatalogEscape($package['name']) ?> - â‚±<?= number_format($packagePrice, $packagePrice === floor($packagePrice) ? 0 : 2) ?>
+                                    <?= bookingCatalogEscape($package['name']) ?> - ₱<?= number_format($packagePrice, $packagePrice === floor($packagePrice) ? 0 : 2) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -1316,7 +1316,7 @@ function bookingPackageFeatures(mixed $value): array
                                         <option value="<?= bookingCatalogEscape($service['name']) ?>"
                                             data-price="<?= bookingCatalogEscape((string)$sPrice) ?>"
                                             data-id="<?= (int)$service['id'] ?>">
-                                            <?= bookingCatalogEscape($service['name']) ?> - â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?>
+                                            <?= bookingCatalogEscape($service['name']) ?> - ₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?>
                                         </option>
                                     <?php
                                     endif;
@@ -1367,7 +1367,7 @@ function bookingPackageFeatures(mixed $value): array
                                         <option value="<?= bookingCatalogEscape($service['name']) ?>"
                                             data-price="<?= bookingCatalogEscape((string)$sPrice) ?>"
                                             data-id="<?= (int)$service['id'] ?>">
-                                            <?= bookingCatalogEscape($service['name']) ?> - â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?>
+                                            <?= bookingCatalogEscape($service['name']) ?> - ₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?>
                                         </option>
                                     <?php
                                     endif;
@@ -1439,7 +1439,7 @@ function bookingPackageFeatures(mixed $value): array
                                         <option value="<?= bookingCatalogEscape($service['name']) ?>"
                                             data-price="<?= bookingCatalogEscape((string)$sPrice) ?>"
                                             data-id="<?= (int)$service['id'] ?>">
-                                            <?= bookingCatalogEscape($service['name']) ?> - â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?>
+                                            <?= bookingCatalogEscape($service['name']) ?> - ₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?>
                                         </option>
                                     <?php
                                     endif;
@@ -1506,7 +1506,7 @@ function bookingPackageFeatures(mixed $value): array
                                         data-id="<?= (int)$service['id'] ?>"
                                         data-price="<?= bookingCatalogEscape((string)$sPrice) ?>">
                                     <span><?= bookingCatalogEscape($service['name']) ?></span>
-                                    <span>â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
+                                    <span>₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
                                 </label>
                             <?php
                             endif;
@@ -1546,7 +1546,7 @@ function bookingPackageFeatures(mixed $value): array
                                         data-id="<?= (int)$service['id'] ?>"
                                         data-price="<?= bookingCatalogEscape((string)$sPrice) ?>">
                                     <span><?= bookingCatalogEscape($service['name']) ?></span>
-                                    <span>â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
+                                    <span>₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
                                 </label>
                             <?php
                             endif;
@@ -1586,7 +1586,7 @@ function bookingPackageFeatures(mixed $value): array
                                         data-id="<?= (int)$service['id'] ?>"
                                         data-price="<?= bookingCatalogEscape((string)$sPrice) ?>">
                                     <span><?= bookingCatalogEscape($service['name']) ?></span>
-                                    <span>â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
+                                    <span>₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
                                 </label>
                             <?php
                             endif;
@@ -1626,7 +1626,7 @@ function bookingPackageFeatures(mixed $value): array
                                         data-id="<?= (int)$service['id'] ?>"
                                         data-price="<?= bookingCatalogEscape((string)$sPrice) ?>">
                                     <span><?= bookingCatalogEscape($service['name']) ?></span>
-                                    <span>â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
+                                    <span>₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
                                 </label>
                             <?php
                             endif;
@@ -1669,7 +1669,7 @@ function bookingPackageFeatures(mixed $value): array
                                         data-id="<?= (int)$service['id'] ?>"
                                         data-price="<?= bookingCatalogEscape((string)$sPrice) ?>">
                                     <span><?= bookingCatalogEscape($service['name']) ?></span>
-                                    <span>â‚±<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
+                                    <span>₱<?= number_format($sPrice, $sPrice === floor($sPrice) ? 0 : 2) ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
@@ -1818,7 +1818,7 @@ function bookingPackageFeatures(mixed $value): array
                             <p>Your customized wedding total</p>
                         </div>
 
-                        <strong id="totalPrice">â‚±0.00</strong>
+                        <strong id="totalPrice">₱0.00</strong>
 
                     </div>
 

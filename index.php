@@ -1,7 +1,7 @@
 <?php
 
 /* ============================================================
-   ISLA DE AMOR â€” index.php
+   ISLA DE AMOR — index.php
    ENTRY GATE + GUEST LANDING PAGE
 
    GUEST       -> Landing page
@@ -9,8 +9,8 @@
    ADMIN       -> Landing page (admin routes remain separate)
 
    Features:
-   Aurora â€¢ Shiny Text â€¢ Floating Petals
-   Magnetic Buttons â€¢ Scroll Reveal â€¢ Count Up
+   Aurora • Shiny Text • Floating Petals
+   Magnetic Buttons • Scroll Reveal • Count Up
 ============================================================ */
 
 /* ============================================================
@@ -288,7 +288,7 @@ $landingResolveImage = static function (string $path, string $fallback = 'images
 };
 $landingFormatPrice = static function (mixed $value): string {
     $amount = (float)$value;
-    return 'â‚±' . number_format($amount, ($amount === floor($amount)) ? 0 : 2);
+    return '₱' . number_format($amount, ($amount === floor($amount)) ? 0 : 2);
 };
 
 ?>
@@ -468,7 +468,7 @@ $landingFormatPrice = static function (mixed $value): string {
                             aria-pressed="false">
 
                             <span id="themeIcon">
-                                â˜¾
+                                ☾
                             </span>
 
                         </button>
@@ -531,12 +531,12 @@ $landingFormatPrice = static function (mixed $value): string {
 
             <div class="petal-field" aria-hidden="true">
 
-                <span class="petal">âœ¿</span>
-                <span class="petal">âœ§</span>
-                <span class="petal">â€</span>
-                <span class="petal">âœ¿</span>
-                <span class="petal">âœ§</span>
-                <span class="petal">â€</span>
+                <span class="petal">✿</span>
+                <span class="petal">✧</span>
+                <span class="petal">❀</span>
+                <span class="petal">✿</span>
+                <span class="petal">✧</span>
+                <span class="petal">❀</span>
 
             </div>
 
@@ -621,7 +621,7 @@ $landingFormatPrice = static function (mixed $value): string {
                     <div class="hero-side-line"></div>
 
                     <span>
-                        01 â€” 03
+                        01 — 03
                     </span>
 
                 </div>
@@ -776,7 +776,7 @@ $landingFormatPrice = static function (mixed $value): string {
                             <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </button>
                     </div>
-                    <p class="ida-carousel-hint">DRAG TO EXPLORE <span aria-hidden="true">âœ§</span></p>
+                    <p class="ida-carousel-hint">DRAG TO EXPLORE <span aria-hidden="true">✧</span></p>
                 </div>
             </div>
         </section>
@@ -798,7 +798,7 @@ $landingFormatPrice = static function (mixed $value): string {
                         </span>
 
                         <span class="intro-decoration">
-                            âœ§
+                            ✧
                         </span>
 
                     </div>
@@ -1013,7 +1013,7 @@ $landingFormatPrice = static function (mixed $value): string {
                                 </span>
 
                                 <span class="landing-feature-icon">
-                                    ðŸï¸
+                                    🏝️
                                 </span>
 
                                 <h3>
@@ -1057,7 +1057,7 @@ $landingFormatPrice = static function (mixed $value): string {
                                 </span>
 
                                 <span class="landing-feature-icon">
-                                    âœ¨
+                                    ✨
                                 </span>
 
                                 <h3>
@@ -1101,7 +1101,7 @@ $landingFormatPrice = static function (mixed $value): string {
                                 </span>
 
                                 <span class="landing-feature-icon">
-                                    ðŸ’Œ
+                                    💌
                                 </span>
 
                                 <h3>

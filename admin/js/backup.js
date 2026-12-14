@@ -48,12 +48,12 @@
                     description: 'This will create a backup archive in the private backups folder. Continue?',
                     confirmLabel,
                     requireWord: false,
-                    icon: '<span aria-hidden="true">ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â£</span>'
+                    icon: '<span aria-hidden="true">▣</span>'
                 });
                 if (!confirmed) return;
                 btn.disabled = true;
                 const old = btn.textContent;
-                btn.textContent = 'CreatingÃ¢â‚¬Â¦';
+                btn.textContent = 'Creating…';
                 try {
                     const f = new FormData();
                     f.set('action', 'create');
@@ -105,7 +105,7 @@
                             description: `Restoring ${scope} can overwrite current data. A safety backup will be created first. Type RESTORE to continue.`,
                             confirmLabel: 'Restore Backup',
                             word: 'RESTORE',
-                            icon: '<span aria-hidden="true">Ã¢â€ Â¶</span>'
+                            icon: '<span aria-hidden="true">↶</span>'
                         });
                         if (!confirmed) return;
                         const f = new FormData();
@@ -180,7 +180,7 @@
                     if (!finalConfirmed) return;
                     resetBtn.disabled = true;
                     const old = resetBtn.innerHTML;
-                    resetBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Backing up & resettingÃ¢â‚¬Â¦';
+                    resetBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Backing up & resetting…';
                     try {
                         const f = new FormData();
                         f.set('action', 'reset_data');
@@ -210,7 +210,7 @@
             document.getElementById('backupRefresh').onclick = () => load().catch(e => window.IslaUI.notice(e.message));
             load().catch(e => body.innerHTML = `<tr><td colspan="5">${esc(e.message)}</td></tr>`);
         })();
-        /* Isla De Amor Ã¢â‚¬â€ smooth theme switch motion. Kept inside existing page JS. */
+        /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
         (function() {
             if (window.__idaSmoothThemeMotionInstalled) return;
             window.__idaSmoothThemeMotionInstalled = true;
@@ -357,9 +357,9 @@
         })();
 
         /* ============================================================
-           MERGED: Isla_Motion.js Ã¢â‚¬â€ scroll choreography and micro-interactions
+           MERGED: Isla_Motion.js — scroll choreography and micro-interactions
            ============================================================ */
-        /* Isla De Amor Ã¢â‚¬â€ scroll choreography and micro-interactions */
+        /* Isla De Amor — scroll choreography and micro-interactions */
         (() => {
             'use strict';
             if (window.__idaMotionReady) return;

@@ -14,14 +14,14 @@
   function ensure() {
     if (modal) return;
     modal = document.createElement('div'); modal.className = 'ida-delete-overlay'; modal.hidden = true;
-    modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">âŒ«</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
+    modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">⌫</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
     document.body.appendChild(modal);
     const input = modal.querySelector('#ida-delete-word'), button = modal.querySelector('.ida-delete-confirm');
     input.addEventListener('input', () => { const word=modal.dataset.required||''; const valid=input.value.trim()===word; button.disabled=!valid||busy; modal.querySelector('.ida-delete-validation').textContent=valid?'Confirmation word accepted.':'The word must match exactly (case-sensitive).'; });
     modal.querySelector('.ida-delete-cancel').addEventListener('click', () => close(false));
     modal.addEventListener('click', e => { if (e.target===modal&&!busy) close(false); });
     modal.addEventListener('keydown', e => { if(e.key==='Escape'&&!busy)close(false); });
-    button.addEventListener('click', () => { if(busy)return; const word=modal.dataset.required||''; if(word&&input.value.trim()!==word)return; busy=true; button.disabled=true; modal.querySelector('.ida-delete-cancel').disabled=true; button.querySelector('.ida-delete-btn-text').textContent='Processingâ€¦'; button.querySelector('.ida-delete-spinner').hidden=false; if(modal.dataset.keepOpen==='1'){const done=resolver;resolver=null;if(done)done(true);return;} close(true); });
+    button.addEventListener('click', () => { if(busy)return; const word=modal.dataset.required||''; if(word&&input.value.trim()!==word)return; busy=true; button.disabled=true; modal.querySelector('.ida-delete-cancel').disabled=true; button.querySelector('.ida-delete-btn-text').textContent='Processing…'; button.querySelector('.ida-delete-spinner').hidden=false; if(modal.dataset.keepOpen==='1'){const done=resolver;resolver=null;if(done)done(true);return;} close(true); });
   }
   function close(value) {
     if(!modal)return; const done=resolver;resolver=null;busy=false;modal.classList.remove('is-open');
@@ -32,14 +32,14 @@
     ensure(); if(resolver||runBusy)return Promise.resolve(false);
     const word=options.requireWord===false?'':(options.word||'DELETE');modal.dataset.required=word;modal.dataset.confirmLabel=options.confirmLabel||'Confirm Delete';modal.dataset.keepOpen=options.keepOpen?'1':'0';
     modal.querySelector('#ida-delete-title').textContent=options.title||'Delete Confirmation?';modal.querySelector('.ida-delete-description').textContent=options.description||'This action cannot be undone. Please review before continuing.';
-    modal.querySelector('.ida-delete-icon').innerHTML=options.icon||'<span aria-hidden="true">âŒ«</span>';modal.querySelector('.ida-delete-confirm').className='ida-delete-confirm '+(options.dangerClass||'');modal.querySelector('.ida-delete-btn-text').textContent=options.confirmLabel||'Confirm Delete';modal.querySelector('.ida-delete-typed-wrap').hidden=!word;modal.querySelector('.ida-delete-required-word').textContent=word;modal.querySelector('#ida-delete-word').value='';modal.querySelector('.ida-delete-validation').textContent=word?'Enter the exact confirmation word.':'';modal.querySelector('.ida-delete-confirm').disabled=!!word;
+    modal.querySelector('.ida-delete-icon').innerHTML=options.icon||'<span aria-hidden="true">⌫</span>';modal.querySelector('.ida-delete-confirm').className='ida-delete-confirm '+(options.dangerClass||'');modal.querySelector('.ida-delete-btn-text').textContent=options.confirmLabel||'Confirm Delete';modal.querySelector('.ida-delete-typed-wrap').hidden=!word;modal.querySelector('.ida-delete-required-word').textContent=word;modal.querySelector('#ida-delete-word').value='';modal.querySelector('.ida-delete-validation').textContent=word?'Enter the exact confirmation word.':'';modal.querySelector('.ida-delete-confirm').disabled=!!word;
     modal.hidden=false;document.body.classList.add('ida-delete-modal-open');requestAnimationFrame(()=>{modal.classList.add('is-open');if(word)modal.querySelector('#ida-delete-word').focus();else modal.querySelector('.ida-delete-cancel').focus();});
     return new Promise(resolve=>{resolver=resolve;});
   }
   async function run(options, action) { if(runBusy)return false; if(!await confirm({...options,keepOpen:true}))return false; runBusy=true; try{const result=await action();close(true);return result;}catch(error){close(false);toast(error?.message||'The action failed.','error');throw error;}finally{runBusy=false;} }
   window.IslaDeleteConfirm={confirm,run,success:message=>toast(message,'success'),error:message=>toast(message,'error')};
 })();
-/* Isla De Amor â€” customer notification center (kept in this page script). */
+/* Isla De Amor — customer notification center (kept in this page script). */
 (() => {
   if (window.IslaGlobalNotifications) return;
 
@@ -71,7 +71,7 @@
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Open notifications');
   bell.setAttribute('aria-expanded', 'false');
-  bell.innerHTML = 'â™¡<span class="ida-notif-count" hidden>0</span>';
+  bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
 
   const panel = document.createElement('section');
   panel.className = 'ida-notif-panel';
@@ -180,7 +180,7 @@
       const title = document.createElement('strong');
       title.textContent = notification.title || 'Notification';
       const body = document.createElement('span');
-      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' Â· ');
+      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' · ');
       openButton.append(title, body);
       openButton.addEventListener('click', () => handleOpen(notification));
 
@@ -344,8 +344,8 @@
 })();
 
 /* ============================================================
-   ISLA DE AMOR â€” MY BOOKINGS SYSTEM
-   Complete â€¢ Responsive â€¢ LocalStorage Compatible
+   ISLA DE AMOR — MY BOOKINGS SYSTEM
+   Complete • Responsive • LocalStorage Compatible
 
    FEATURES:
    1. Load bookings from Book-Now.js
@@ -906,7 +906,7 @@ document.addEventListener("DOMContentLoaded", () => {
             : '';
         const serviceFreebiesHtml = (Array.isArray(booking.items) ? booking.items : [])
             .filter(item => String(item.category || '').toLowerCase() !== 'packages' && Array.isArray(item.freebies) && item.freebies.length)
-            .map(item => `<section class="booking-freebies-section"><strong>${escapeHTML(item.name)} â€” Service Freebies</strong><ul>${item.freebies.map(value => `<li>${escapeHTML(value)}</li>`).join('')}</ul></section>`)
+            .map(item => `<section class="booking-freebies-section"><strong>${escapeHTML(item.name)} — Service Freebies</strong><ul>${item.freebies.map(value => `<li>${escapeHTML(value)}</li>`).join('')}</ul></section>`)
             .join('');
         const exclusiveFreebies = booking.exclusiveFreebies || booking.bookingDetails?.exclusiveWeddingFreebies || [];
         const exclusiveFreebiesHtml = Array.isArray(exclusiveFreebies) && exclusiveFreebies.length
@@ -1549,7 +1549,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 && !pendingProofs.has(String(booking.id));
         });
         customerPaymentBooking.innerHTML = '<option value="">Select a booking</option>' + options.map(booking =>
-            `<option value="${escapeHTML(booking.id)}">${escapeHTML(booking.bookingCode || booking.bookingId || `Booking #${booking.id}`)} Â· balance ${escapeHTML(formatTotal(booking.paymentBalance))}</option>`
+            `<option value="${escapeHTML(booking.id)}">${escapeHTML(booking.bookingCode || booking.bookingId || `Booking #${booking.id}`)} · balance ${escapeHTML(formatTotal(booking.paymentBalance))}</option>`
         ).join("");
         customerPaymentForm.hidden = options.length === 0;
     }
@@ -1566,15 +1566,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 : "Not submitted";
             const balance = payment.balance === null ? "Under review" : formatTotal(payment.balance);
             return `<tr>
-                <td>${escapeHTML(payment.reference_code || "â€”")}</td>
-                <td>${escapeHTML(payment.booking_code || "â€”")}</td>
+                <td>${escapeHTML(payment.reference_code || "—")}</td>
+                <td>${escapeHTML(payment.booking_code || "—")}</td>
                 <td>${escapeHTML(formatTotal(payment.amount))}</td>
                 <td>${payment.verified_record_amount === null ? "Pending review" : escapeHTML(formatTotal(payment.verified_record_amount))}</td>
-                <td>${payment.refunded_amount === null ? "â€”" : escapeHTML(formatTotal(payment.refunded_amount))}</td>
+                <td>${payment.refunded_amount === null ? "—" : escapeHTML(formatTotal(payment.refunded_amount))}</td>
                 <td>${escapeHTML(formatTotal(payment.booking_total))}</td>
                 <td>${escapeHTML(formatTotal(payment.verified_total))}</td>
                 <td>${escapeHTML(balance)}</td>
-                <td>${escapeHTML(payment.payment_method || "â€”")}</td>
+                <td>${escapeHTML(payment.payment_method || "—")}</td>
                 <td>${escapeHTML(String(payment.status || "pending").replace(/_/g, " "))}</td>
                 <td>${escapeHTML(payment.created_at || "")}</td>
                 <td>${receipt}</td>
@@ -1610,7 +1610,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const csrf = bookingCsrfToken || document.querySelector('meta[name="csrf-token"]')?.content || "";
             try {
                 submit.disabled = true;
-                customerPaymentMessage.textContent = "Submitting payment proofâ€¦";
+                customerPaymentMessage.textContent = "Submitting payment proof…";
                 const response = await fetch(CUSTOMER_PAYMENTS_API, {
                     method: "POST",
                     credentials: "same-origin",

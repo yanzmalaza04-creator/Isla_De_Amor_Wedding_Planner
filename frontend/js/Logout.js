@@ -1,7 +1,7 @@
 
 /* ============================================================
-   ISLA DE AMOR â€” LOGOUT
-   jQuery AJAX â€¢ PHP Session â€¢ CSRF Protection
+   ISLA DE AMOR — LOGOUT
+   jQuery AJAX • PHP Session • CSRF Protection
 ============================================================ */
 
 $(document).ready(function () {
@@ -129,7 +129,7 @@ $(document).ready(function () {
         });
     });
 
-    // CANCEL LOGOUT â€” stay logged in
+    // CANCEL LOGOUT — stay logged in
     $cancelBtn.on("click", function (event) {
         event.preventDefault();
 
@@ -140,7 +140,7 @@ $(document).ready(function () {
 });
 
 /* ============================================================
-   MERGED: Frontend_Polish.js â€” jQuery scroll reveals
+   MERGED: Frontend_Polish.js — jQuery scroll reveals
    ============================================================ */
 /* Shared jQuery scroll reveals and interactive polish for customer pages. */
 (function ($, window, document) {
@@ -212,9 +212,9 @@ $(document).ready(function () {
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   'use strict';
   if (window.__idaMotionReady) return;
@@ -351,7 +351,7 @@ $(document).ready(function () {
   }
 })();
 
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function(){
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

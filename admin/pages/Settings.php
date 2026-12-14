@@ -58,27 +58,27 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     </div>
     <p class="sidebar-label">WORKSPACE</p>
     <nav class="sidebar-menu" aria-label="Workspace">
-        <a href="Home_admin.php"<?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Bookings_admin.php"<?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Calendar.php"<?= $isAdminPage('Calendar.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Booking Calendar<?= $isAdminPage('Calendar.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Customers.php"<?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Message.php"<?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Services_admin.php"<?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Payments.php"<?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-                <a href="Reports.php" <?= $isAdminPage('Reports.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Reports<?= $isAdminPage('Reports.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Gallery.php"<?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+        <a href="Home_admin.php"<?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Bookings_admin.php"<?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Calendar.php"<?= $isAdminPage('Calendar.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Booking Calendar<?= $isAdminPage('Calendar.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Customers.php"<?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Message.php"<?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Services_admin.php"<?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Payments.php"<?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Reports.php" <?= $isAdminPage('Reports.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Reports<?= $isAdminPage('Reports.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Gallery.php"<?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
     </nav>
     <p class="sidebar-label sidebar-label-bottom">PREFERENCES</p>
     <nav class="sidebar-menu" aria-label="Preferences">
         <a href="../../index.php" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View customer site</a>
-        <a href="Website_Content.php"<?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Settings.php"<?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Backup.php"<?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
-        <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>"<?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">â—</span>' : '' ?></a>
+        <a href="Website_Content.php"<?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Settings.php"<?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Backup.php"<?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+        <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>"<?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
     </nav>
     <div class="sidebar-footer">
         <span class="status-dot" aria-hidden="true"></span>
-        <span><strong>Workspace active</strong><small><span data-site-brand><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></span> Â· Siargao</small></span>
+        <span><strong>Workspace active</strong><small><span data-site-brand><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></span> · Siargao</small></span>
     </div>
 </aside>
 <!-- MAIN -->
@@ -154,8 +154,8 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
 
                     <label>Dark Mode</label>
                     <select id="themePreference" class="form-select">
-                        <option value="light">Off â€” Light mode</option>
-                        <option value="dark">On â€” Ocean dark mode</option>
+                        <option value="light">Off — Light mode</option>
+                        <option value="dark">On — Ocean dark mode</option>
                     </select>
 
                     <button class="save-btn" id="applyAdminPreferences">Apply Settings</button>
@@ -234,18 +234,18 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                             'story_image' => 'Our Story image',
                             'mission_image' => 'Our Mission image',
                             'vision_image' => 'Our Vision image',
-                            'inspiration_image_1' => 'Inspiration carousel â€” 01 / The Ceremony',
-                            'inspiration_image_2' => 'Inspiration carousel â€” 02 / The Celebration',
-                            'inspiration_image_3' => 'Inspiration carousel â€” 03 / The Bride',
-                            'inspiration_image_4' => 'Inspiration carousel â€” 04 / The Setting',
-                            'inspiration_image_5' => 'Inspiration carousel â€” 05 / The Details',
-                            'inspiration_image_6' => 'Inspiration carousel â€” 06 / The Moment',
-                            'inspiration_image_7' => 'Inspiration carousel â€” 07 / The Island',
-                            'inspiration_image_8' => 'Inspiration carousel â€” 08 / The Experience',
+                            'inspiration_image_1' => 'Inspiration carousel — 01 / The Ceremony',
+                            'inspiration_image_2' => 'Inspiration carousel — 02 / The Celebration',
+                            'inspiration_image_3' => 'Inspiration carousel — 03 / The Bride',
+                            'inspiration_image_4' => 'Inspiration carousel — 04 / The Setting',
+                            'inspiration_image_5' => 'Inspiration carousel — 05 / The Details',
+                            'inspiration_image_6' => 'Inspiration carousel — 06 / The Moment',
+                            'inspiration_image_7' => 'Inspiration carousel — 07 / The Island',
+                            'inspiration_image_8' => 'Inspiration carousel — 08 / The Experience',
                             'experience_image' => 'Every love story section',
-                            'isla_image_1' => 'Isla Experience â€” Exceptional Venues',
-                            'isla_image_2' => 'Isla Experience â€” Signature Packages',
-                            'isla_image_3' => 'Isla Experience â€” Personalized Planning',
+                            'isla_image_1' => 'Isla Experience — Exceptional Venues',
+                            'isla_image_2' => 'Isla Experience — Signature Packages',
+                            'isla_image_3' => 'Isla Experience — Personalized Planning',
                             'promise_image' => 'Our Promise section',
                         ] as $imageKey => $imageLabel): ?>
                             <div class="col-md-6 col-lg-4">
@@ -276,7 +276,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                         <div class="col-md-6"><label for="hpFeaturedEyebrow">Beautiful Moments eyebrow</label><input id="hpFeaturedEyebrow" class="form-control" maxlength="120"></div>
                         <div class="col-md-6"><label for="hpFeaturedTitle">Beautiful Moments heading</label><input id="hpFeaturedTitle" class="form-control" maxlength="180"></div>
                         <div class="col-12"><label for="hpFeaturedDescription">Beautiful Moments description</label><textarea id="hpFeaturedDescription" class="form-control" rows="2"></textarea></div>
-                        <div class="col-12"><h4 id="aboutContent" class="mt-3">About â€” Our Story, Mission &amp; Vision</h4><p class="text-muted small">Edit the About section copy and the three cards shown on the customer Home page.</p></div>
+                        <div class="col-12"><h4 id="aboutContent" class="mt-3">About — Our Story, Mission &amp; Vision</h4><p class="text-muted small">Edit the About section copy and the three cards shown on the customer Home page.</p></div>
                         <div class="col-md-6"><label for="hpAboutEyebrow">About eyebrow</label><input id="hpAboutEyebrow" class="form-control" maxlength="120"></div>
                         <div class="col-md-6"><label for="hpAboutTitle">About heading</label><input id="hpAboutTitle" class="form-control" maxlength="180"></div>
                         <div class="col-12"><label for="hpAboutDescription">About description</label><textarea id="hpAboutDescription" class="form-control" rows="3" maxlength="1000"></textarea></div>
@@ -286,7 +286,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                         <div class="col-md-6"><label for="hpMissionDescription">Our Mission text</label><textarea id="hpMissionDescription" class="form-control" rows="2" maxlength="1000"></textarea></div>
                         <div class="col-md-6"><label for="hpVisionTitle">Our Vision heading</label><input id="hpVisionTitle" class="form-control" maxlength="180"></div>
                         <div class="col-md-6"><label for="hpVisionDescription">Our Vision text</label><textarea id="hpVisionDescription" class="form-control" rows="2" maxlength="1000"></textarea></div>
-                        <div class="col-12"><h4 id="contactContent" class="mt-3">Contact Page â€” Get in Touch</h4><p class="text-muted small">These details appear on the public Contact Us page, including its contact section and footer. Save them with Save Website Content &amp; Theme.</p></div>
+                        <div class="col-12"><h4 id="contactContent" class="mt-3">Contact Page — Get in Touch</h4><p class="text-muted small">These details appear on the public Contact Us page, including its contact section and footer. Save them with Save Website Content &amp; Theme.</p></div>
                         <div class="col-md-6"><label for="hpContactEyebrow">Section eyebrow</label><input id="hpContactEyebrow" class="form-control" maxlength="120"></div>
                         <div class="col-md-6"><label for="hpContactTitle">Section title</label><input id="hpContactTitle" class="form-control" maxlength="180"></div>
                         <div class="col-12"><label for="hpContactDescription">Introduction</label><textarea id="hpContactDescription" class="form-control" rows="2" maxlength="1000"></textarea></div>
@@ -315,10 +315,10 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                     <p class="text-muted small">Choose separate palettes for the customer website and admin panel in light and dark mode. Existing mode buttons, page content, and background animations remain in place.</p>
                     <div class="theme-preview-grid">
                         <?php foreach ([
-                            'frontend_light' => 'Customer website Â· Light mode',
-                            'frontend_dark' => 'Customer website Â· Dark mode',
-                            'admin_light' => 'Admin panel Â· Light mode',
-                            'admin_dark' => 'Admin panel Â· Dark mode',
+                            'frontend_light' => 'Customer website · Light mode',
+                            'frontend_dark' => 'Customer website · Dark mode',
+                            'admin_light' => 'Admin panel · Light mode',
+                            'admin_dark' => 'Admin panel · Dark mode',
                         ] as $previewKey => $previewLabel): ?>
                             <article class="theme-preview-card" data-theme-preview="<?= htmlspecialchars($previewKey, ENT_QUOTES, 'UTF-8') ?>">
                                 <span><?= htmlspecialchars($previewLabel, ENT_QUOTES, 'UTF-8') ?></span>
@@ -330,10 +330,10 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                     </div>
                     <?php
                     $themePalettes = [
-                        'frontend_light' => 'Customer website â€” Light mode',
-                        'frontend_dark' => 'Customer website â€” Dark mode',
-                        'admin_light' => 'Admin panel â€” Light mode',
-                        'admin_dark' => 'Admin panel â€” Dark mode',
+                        'frontend_light' => 'Customer website — Light mode',
+                        'frontend_dark' => 'Customer website — Dark mode',
+                        'admin_light' => 'Admin panel — Light mode',
+                        'admin_dark' => 'Admin panel — Dark mode',
                     ];
                     $themeColorFields = [
                         'bg' => 'Page background',

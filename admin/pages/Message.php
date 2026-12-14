@@ -197,29 +197,29 @@ $csrfToken = admin_csrf_token();
                                     aria-label="Choose an emoji"
                                     hidden>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ˜Š" aria-label="smiling face">ðŸ˜Š</button>
+                                    <button type="button" class="emoji-choice" data-emoji="😊" aria-label="smiling face">😊</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ˜" aria-label="heart eyes">ðŸ˜</button>
+                                    <button type="button" class="emoji-choice" data-emoji="😍" aria-label="heart eyes">😍</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ¥°" aria-label="smiling face with hearts">ðŸ¥°</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🥰" aria-label="smiling face with hearts">🥰</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="â¤ï¸" aria-label="red heart">â¤ï¸</button>
+                                    <button type="button" class="emoji-choice" data-emoji="❤️" aria-label="red heart">❤️</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ’•" aria-label="two hearts">ðŸ’•</button>
+                                    <button type="button" class="emoji-choice" data-emoji="💕" aria-label="two hearts">💕</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ’" aria-label="bouquet">ðŸ’</button>
+                                    <button type="button" class="emoji-choice" data-emoji="💐" aria-label="bouquet">💐</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ’" aria-label="ring">ðŸ’</button>
+                                    <button type="button" class="emoji-choice" data-emoji="💍" aria-label="ring">💍</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="âœ¨" aria-label="sparkles">âœ¨</button>
+                                    <button type="button" class="emoji-choice" data-emoji="✨" aria-label="sparkles">✨</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸŽ‰" aria-label="party popper">ðŸŽ‰</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🎉" aria-label="party popper">🎉</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ™" aria-label="folded hands">ðŸ™</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🙏" aria-label="folded hands">🙏</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸ‘" aria-label="thumbs up">ðŸ‘</button>
+                                    <button type="button" class="emoji-choice" data-emoji="👍" aria-label="thumbs up">👍</button>
 
-                                    <button type="button" class="emoji-choice" data-emoji="ðŸŒ¸" aria-label="cherry blossom">ðŸŒ¸</button>
+                                    <button type="button" class="emoji-choice" data-emoji="🌸" aria-label="cherry blossom">🌸</button>
 
                                 </div>
 

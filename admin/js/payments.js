@@ -7,7 +7,7 @@
     refundTrackingAvailable = false,
     receiptRequirementEnforced = false;
   const peso = (n) =>
-    "â‚±" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 });
+    "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 });
   const esc = (s) =>
     String(s ?? "").replace(
       /[&<>"']/g,
@@ -44,7 +44,7 @@
     if (p.refunded_amount === null) return "Not recorded";
     const history = p.refunds || [];
     return esc(peso(p.refunded_amount)) + (history.length
-      ? `<details><summary>Refund history</summary>${history.map(r => `<div>${esc(peso(r.amount))} Â· ${esc(r.created_at)} Â· ${esc(r.recorded_by)}${r.reference ? ' Â· ' + esc(r.reference) : ''}</div>`).join('')}</details>`
+      ? `<details><summary>Refund history</summary>${history.map(r => `<div>${esc(peso(r.amount))} · ${esc(r.created_at)} · ${esc(r.recorded_by)}${r.reference ? ' · ' + esc(r.reference) : ''}</div>`).join('')}</details>`
       : "");
   }
   function render() {
@@ -67,8 +67,8 @@
             : '';
           const receiptCell = p.receipt_path
             ? `<a href="${receiptHref}" target="_blank" rel="noopener" class="ida-outline" style="display:inline-block;padding:4px 10px;font-size:11px;text-decoration:none;">View receipt</a>`
-            : (needsReceipt ? '<span class="text-danger small">Receipt required</span>' : '<span class="text-muted small">â€”</span>');
-          return `<tr><td><strong>${esc(p.reference_code || "â€”")}</strong></td><td>${esc(p.booking_code)}</td><td>${esc(p.client_name)}<small class="d-block text-muted">${esc(p.client_email)}</small></td><td>${esc(p.package_name || "â€”")}</td><td>${peso(p.amount)}</td><td>${p.verified_record_amount === null ? (p.status === "partially_paid" ? "Needs review" : "â€”") : peso(p.verified_record_amount)}</td><td>${refundInfo(p)}</td><td>${peso(p.booking_total)}</td><td>${peso(p.verified_total)}${Number(p.unknown_count) ? " + review needed" : ""}</td><td>${p.balance === null ? "For review" : peso(p.balance) + (Number(p.overpayment) > 0 ? " (overpaid " + peso(p.overpayment) + ")" : "")}</td><td>${esc(p.payment_method || "â€”")}<div class="small mt-1">${receiptCell}</div></td><td>${esc(p.created_at)}</td><td><span class="pay-status ${esc(p.status)}">${esc(status)}</span></td><td><select class="form-select form-select-sm status-select" data-id="${esc(p.id)}" aria-label="Update status" ${hasRefund ? 'disabled title="Payment has recorded refunds"' : ''}>${["pending", "paid", "partially_paid", "failed", "refunded", "cancelled"].map((v) => { const blocked = needsReceipt && (v === 'paid' || v === 'partially_paid'); return `<option value="${v}" ${p.status === v ? "selected" : ""} ${(v === "refunded" || blocked) ? "disabled" : ""}>${v}${blocked ? ' (receipt required)' : ''}</option>`; }).join("")}</select>${p.status === "partially_paid" && !hasRefund && !needsReceipt ? `<button type="button" class="ida-outline review-partial" data-id="${esc(p.id)}">Enter received amount</button>` : ""}${refundable ? `<button type="button" class="ida-outline record-refund" data-id="${esc(p.id)}">Record refund</button>` : ""}${needsReceipt ? '<div class="text-danger small mt-1">Upload/verify receipt before marking paid.</div>' : ''}</td></tr>`;
+            : (needsReceipt ? '<span class="text-danger small">Receipt required</span>' : '<span class="text-muted small">—</span>');
+          return `<tr><td><strong>${esc(p.reference_code || "—")}</strong></td><td>${esc(p.booking_code)}</td><td>${esc(p.client_name)}<small class="d-block text-muted">${esc(p.client_email)}</small></td><td>${esc(p.package_name || "—")}</td><td>${peso(p.amount)}</td><td>${p.verified_record_amount === null ? (p.status === "partially_paid" ? "Needs review" : "—") : peso(p.verified_record_amount)}</td><td>${refundInfo(p)}</td><td>${peso(p.booking_total)}</td><td>${peso(p.verified_total)}${Number(p.unknown_count) ? " + review needed" : ""}</td><td>${p.balance === null ? "For review" : peso(p.balance) + (Number(p.overpayment) > 0 ? " (overpaid " + peso(p.overpayment) + ")" : "")}</td><td>${esc(p.payment_method || "—")}<div class="small mt-1">${receiptCell}</div></td><td>${esc(p.created_at)}</td><td><span class="pay-status ${esc(p.status)}">${esc(status)}</span></td><td><select class="form-select form-select-sm status-select" data-id="${esc(p.id)}" aria-label="Update status" ${hasRefund ? 'disabled title="Payment has recorded refunds"' : ''}>${["pending", "paid", "partially_paid", "failed", "refunded", "cancelled"].map((v) => { const blocked = needsReceipt && (v === 'paid' || v === 'partially_paid'); return `<option value="${v}" ${p.status === v ? "selected" : ""} ${(v === "refunded" || blocked) ? "disabled" : ""}>${v}${blocked ? ' (receipt required)' : ''}</option>`; }).join("")}</select>${p.status === "partially_paid" && !hasRefund && !needsReceipt ? `<button type="button" class="ida-outline review-partial" data-id="${esc(p.id)}">Enter received amount</button>` : ""}${refundable ? `<button type="button" class="ida-outline record-refund" data-id="${esc(p.id)}">Record refund</button>` : ""}${needsReceipt ? '<div class="text-danger small mt-1">Upload/verify receipt before marking paid.</div>' : ''}</td></tr>`;
         },
       )
       .join("");
@@ -77,7 +77,7 @@
       let receivedAmount;
       if (status === "partially_paid") {
         const row = rows.find((item) => String(item.id) === String(el.dataset.id));
-        receivedAmount = await window.IslaUI.input("Enter the amount actually received and verified for this payment (â‚±):", row?.received_amount ?? "");
+        receivedAmount = await window.IslaUI.input("Enter the amount actually received and verified for this payment (₱):", row?.received_amount ?? "");
         if (receivedAmount === null) { el.value = previous; return; }
       } else if (status === "paid" && !await window.IslaUI.confirm("Confirm the full record amount was received and verified?", { confirmLabel: "Confirm", cancelLabel: "Cancel" })) {
         el.value = previous;
@@ -221,7 +221,7 @@
         bookings
           .map(
             (b) =>
-              `<option value="${b.id}">${esc(b.code)} Â· ${esc(b.clientName)} Â· ${peso(b.total)}</option>`,
+              `<option value="${b.id}">${esc(b.code)} · ${esc(b.clientName)} · ${peso(b.total)}</option>`,
           )
           .join("");
       modal.show();
@@ -256,7 +256,7 @@
       `<tr><td colspan="14">${esc(e.message)}</td></tr>`;
   });
 })();
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;
@@ -417,9 +417,9 @@
 })();
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   "use strict";
   if (window.__idaMotionReady) return;
@@ -596,7 +596,7 @@
     );
   });
 })();
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

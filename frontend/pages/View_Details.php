@@ -173,7 +173,7 @@ if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
                 'category' => $categoryLabels[$serviceRow['category']] ?? $serviceRow['category'],
                 'isAvailable' => (int)$serviceRow['is_available'] === 1,
                 'guests' => $guestCapacity === null ? '' : 'Up to ' . number_format($guestCapacity) . ' Guests',
-                'price' => 'â‚±' . number_format((float)$serviceRow['price'], ((float)$serviceRow['price'] === floor((float)$serviceRow['price'])) ? 0 : 2),
+                'price' => '₱' . number_format((float)$serviceRow['price'], ((float)$serviceRow['price'] === floor((float)$serviceRow['price'])) ? 0 : 2),
                 'images' => $imageUrls,
                 'inclusions' => $inclusions,
                 'inclusionImages' => $inclusionImageUrls,
@@ -223,7 +223,7 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
                 'category' => 'packages',
                 'isAvailable' => (int)$packageRow['is_available'] === 1,
                 'guests' => $guestCapacity === null ? '' : 'Up to ' . number_format($guestCapacity) . ' Guests',
-                'price' => 'â‚±' . number_format((float)$packageRow['price'], ((float)$packageRow['price'] === floor((float)$packageRow['price'])) ? 0 : 2),
+                'price' => '₱' . number_format((float)$packageRow['price'], ((float)$packageRow['price'] === floor((float)$packageRow['price'])) ? 0 : 2),
                 'images' => $imageUrls ?: [url('images/beach_bless_wedding.jpg')],
                 'inclusions' => $inclusions,
                 'inclusionImages' => array_merge(
@@ -636,7 +636,7 @@ if ($databaseServiceDetails === null) {
                         <div class="price-tag"
                             id="service-price">
 
-                            â‚±0
+                            ₱0
 
                         </div>
 

@@ -1,7 +1,7 @@
 
 /* ============================================================
-   ISLA DE AMOR â€” INDEX.JS
-   CELESTIAL ROMANCE â€” PREMIUM WEDDING CONCIERGE
+   ISLA DE AMOR — INDEX.JS
+   CELESTIAL ROMANCE — PREMIUM WEDDING CONCIERGE
 
    FEATURES:
    01. Safe localStorage helpers
@@ -117,7 +117,7 @@
         }
 
         /* ====================================================
-           03. PAGE LOADER â€” IMPORTANT FIX
+           03. PAGE LOADER — IMPORTANT FIX
         ==================================================== */
 
         let loaderHidden = false;
@@ -208,7 +208,7 @@
 
             $("body").toggleClass("dark-mode", dark);
 
-            $("#themeIcon").text(dark ? "â˜€" : "â˜¾");
+            $("#themeIcon").text(dark ? "☀" : "☾");
 
             $("#themeToggle")
                 .attr(
@@ -1021,7 +1021,7 @@
         });
 
         /* ====================================================
-           14. CONTACT FORM â€” DATABASE API
+           14. CONTACT FORM — DATABASE API
         ==================================================== */
 
         const $name = $("#contactName");
@@ -1772,7 +1772,7 @@
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Frontend_Polish.js â€” jQuery scroll reveals
+   MERGED: Frontend_Polish.js — jQuery scroll reveals
    ============================================================ */
 /* Shared jQuery scroll reveals and interactive polish for customer pages. */
 (function ($, window, document) {
@@ -1844,9 +1844,9 @@
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   'use strict';
   if (window.__idaMotionReady) return;
@@ -1969,7 +1969,7 @@
    END OF INDEX.JS (with Frontend_Polish.js + Isla_Motion.js merged)
    ============================================================
 */
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function(){
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

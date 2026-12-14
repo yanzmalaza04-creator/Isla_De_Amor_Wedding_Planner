@@ -123,9 +123,9 @@
     })();
 
     /* ============================================================
-       MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+       MERGED: Isla_Motion.js — scroll choreography and micro-interactions
        ============================================================ */
-    /* Isla De Amor â€” scroll choreography and micro-interactions */
+    /* Isla De Amor — scroll choreography and micro-interactions */
     (() => {
       'use strict';
       if (window.__idaMotionReady) return;
@@ -263,7 +263,7 @@
         }));
       });
     })();
-    /* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+    /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
     (function() {
       if (window.__idaSmoothThemeMotionInstalled) return;
       window.__idaSmoothThemeMotionInstalled = true;

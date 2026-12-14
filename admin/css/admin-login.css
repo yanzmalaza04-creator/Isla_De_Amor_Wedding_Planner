@@ -1,6 +1,6 @@
 
 /* ============================================================
-   ISLA DE AMOR â€” PREMIUM ADMIN LOGIN
+   ISLA DE AMOR — PREMIUM ADMIN LOGIN
    File: ADMIN/css/Admin_Login.css
 
    Design:
@@ -1172,7 +1172,7 @@ a {
 
 
 /* ------------------------------------------------------------
-   ACCESSIBILITY â€” REDUCED MOTION
+   ACCESSIBILITY — REDUCED MOTION
 ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1202,7 +1202,7 @@ body.dark-mode{background:#071c2b!important;background-image:none!important}
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor â€” cinematic UI motion system */
+/* Isla De Amor — cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -1278,7 +1278,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   ELECTRIC LOGO — Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1333,7 +1333,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -1345,7 +1345,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW â€” FIX BLURRED CONTENT */
+/* BOOK NOW — FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -1381,7 +1381,7 @@ body.dark-mode .alert-info{background:#193647!important;color:#cfe8f5!important;
 body.dark-mode .empty-state,body.dark-mode .loading-state,body.dark-mode .error-state{background:var(--ida-admin-surface)!important;color:var(--ida-admin-text)!important;border-color:var(--ida-admin-border)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End admin theme adaptation ===== */
-/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -2251,7 +2251,7 @@ body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) 
 
 /* Moved from create_admin.php */
 /* Migrated from Isla_Motion.css for the existing admin-setup page. */
-    /* Isla De Amor â€” cinematic UI motion system */
+    /* Isla De Amor — cinematic UI motion system */
     :root {
       --ida-motion-ease: cubic-bezier(.22, 1, .36, 1);
       --ida-champagne: #c9a77b;
@@ -2486,7 +2486,7 @@ body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) 
     }
 
     /* ============================================================
-   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   ELECTRIC LOGO — Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -2582,7 +2582,7 @@ body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) 
     }
 
     /* ============================================================
-   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
    ============================================================ */
     .page-fade-enter {
       opacity: 0;
@@ -2611,7 +2611,7 @@ body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) 
     }
 
 
-    /* BOOK NOW â€” FIX BLURRED CONTENT */
+    /* BOOK NOW — FIX BLURRED CONTENT */
     body.booking-page .ida-reveal,
     body.booking-page .ida-reveal.ida-visible,
     body.booking-page main>section,

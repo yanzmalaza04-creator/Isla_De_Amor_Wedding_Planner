@@ -444,7 +444,7 @@ if (empty($_SESSION['csrf_token'])) {
                     <div>
                         <label for="customerPaymentBooking">Booking</label>
                         <select id="customerPaymentBooking" name="booking_id" required>
-                            <option value="">Loading eligible bookingsâ€¦</option>
+                            <option value="">Loading eligible bookings…</option>
                         </select>
                     </div>
                     <div>
@@ -486,7 +486,7 @@ if (empty($_SESSION['csrf_token'])) {
                     </thead>
                     <tbody id="customerPaymentRows">
                         <tr>
-                            <td colspan="12">Loading payment historyâ€¦</td>
+                            <td colspan="12">Loading payment history…</td>
                         </tr>
                     </tbody>
                 </table>

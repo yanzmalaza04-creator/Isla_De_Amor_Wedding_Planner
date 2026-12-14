@@ -1,20 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Great+Vibes&display=swap');
 
 /* ============================================================
-   ISLA DE AMOR â€” SERVICES PAGE
+   ISLA DE AMOR — SERVICES PAGE
    Luxury Romantic Wedding Planner
 
-   Light Mode: Rose Pink â€¢ Champagne Gold â€¢ Ivory
-   Dark Mode: Ocean Blue â€¢ Teal â€¢ Champagne Gold
+   Light Mode: Rose Pink • Champagne Gold • Ivory
+   Dark Mode: Ocean Blue • Teal • Champagne Gold
 
    File: Services.css
    Matches: Services.html
-   Responsive: Desktop â€¢ Tablet â€¢ Mobile
+   Responsive: Desktop • Tablet • Mobile
 ============================================================ */
 
 
 /* ============================================================
-   1. THEME VARIABLES â€” LIGHT MODE
+   1. THEME VARIABLES — LIGHT MODE
 ============================================================ */
 
 :root {
@@ -73,7 +73,7 @@
 
 
 /* ============================================================
-   2. DARK MODE â€” OCEAN BLUE / TEAL / GOLD
+   2. DARK MODE — OCEAN BLUE / TEAL / GOLD
 ============================================================ */
 
 body.dark-mode {
@@ -1113,9 +1113,9 @@ body.dark-mode .btn-secondary {
 
 
 /* ============================================================
-   9. SERVICES HERO â€” ISLA DE AMOR
-   Elegant â€¢ Romantic â€¢ Responsive â€¢ Animated
-   Theme: Rose Plum â€¢ Champagne Gold â€¢ Ivory
+   9. SERVICES HERO — ISLA DE AMOR
+   Elegant • Romantic • Responsive • Animated
+   Theme: Rose Plum • Champagne Gold • Ivory
 ============================================================ */
 
 .services-hero {
@@ -3207,7 +3207,7 @@ input {
 
 
 /* ============================================================
-   28. RESPONSIVE â€” TABLET / LAPTOP (1100px)
+   28. RESPONSIVE — TABLET / LAPTOP (1100px)
    Matched with Isla De Amor Home Page
 ============================================================ */
 
@@ -3215,21 +3215,21 @@ input {
 
 
 /* ============================================================
-   29. RESPONSIVE â€” TABLET / SMALL LAPTOP (850px)
+   29. RESPONSIVE — TABLET / SMALL LAPTOP (850px)
 ============================================================ */
 
 
 
 
 /* ============================================================
-   30. RESPONSIVE â€” MOBILE (600px)
+   30. RESPONSIVE — MOBILE (600px)
 ============================================================ */
 
 
 
 
 /* ============================================================
-   31. RESPONSIVE â€” VERY SMALL MOBILE (380px)
+   31. RESPONSIVE — VERY SMALL MOBILE (380px)
 ============================================================ */
 
 
@@ -3336,7 +3336,7 @@ input {
 }
 
 /* ============================================================
-   MERGED: Frontend_Polish.css â€” customer-site visual polish
+   MERGED: Frontend_Polish.css — customer-site visual polish
    ============================================================ */
 /* Isla De Amor customer-site visual polish: shared by all front-end pages. */
 :root{--ida-ease:cubic-bezier(.2,.7,.2,1);--ida-lift-shadow:0 18px 42px rgba(76,52,70,.13)}
@@ -3356,7 +3356,7 @@ main img:not([class*="icon"]):not([class*="logo"]):not(.brand img){transition:tr
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor â€” cinematic UI motion system */
+/* Isla De Amor — cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -3432,7 +3432,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   ELECTRIC LOGO — Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -3487,7 +3487,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -3499,7 +3499,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW â€” FIX BLURRED CONTENT */
+/* BOOK NOW — FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -3552,7 +3552,7 @@ body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:v
 body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End theme adaptation ===== */
-/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -3566,7 +3566,7 @@ body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, b
 }
 
 /* ============================================================
-   ISLA DE AMOR â€” REFERENCE-INSPIRED GLOBAL BACKDROP
+   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
    CSS-only, lightweight, theme-aware animated waves + particles.
    Added in-place to this page's existing stylesheet.
 ============================================================ */

@@ -1,5 +1,5 @@
 /* ==========================================================
-   ISLA DE AMOR ADMIN â€” SHARED VISUAL SYSTEM
+   ISLA DE AMOR ADMIN — SHARED VISUAL SYSTEM
    Kept inside each existing page stylesheet; no new CSS files.
    ========================================================== */
 :root {
@@ -732,7 +732,7 @@ tbody tr:hover {
 }
 
 /* ==========================================================
-   POLISHED ADMIN EXPERIENCE â€” refinement layer
+   POLISHED ADMIN EXPERIENCE — refinement layer
    Existing stylesheet only; no additional assets required.
    ========================================================== */
 :root {
@@ -908,7 +908,7 @@ body.admin-page {
 }
 .admin-page-content .empty::before,
 .admin-page-content .empty-gallery::before {
-  content: "âœ§";
+  content: "✧";
   display: block;
   margin-bottom: 8px;
   color: #bd9290;
@@ -942,7 +942,7 @@ body.admin-page {
   }
 }
 
-/* BOOKINGS â€” table, filters, expandable details and action controls */
+/* BOOKINGS — table, filters, expandable details and action controls */
 .booking-section {
   max-width: 1680px;
 }
@@ -1261,7 +1261,7 @@ body.dark-mode.admin-page .sidebar-footer {
 }
 
 /* ============================================================
-   OCEAN BLUE / TEAL / GOLD â€” COMPLETE ADMIN DARK MODE
+   OCEAN BLUE / TEAL / GOLD — COMPLETE ADMIN DARK MODE
    Uses the existing .dark-mode class and existing theme toggle.
    No additional files or dependencies are required.
 ============================================================ */
@@ -1600,7 +1600,7 @@ body.dark-mode :where(.form-check-input:checked) {
   }
 }
 
-/* Isla De Amor global topography layer â€” page-specific stylesheet extension. */
+/* Isla De Amor global topography layer — page-specific stylesheet extension. */
 body.admin-page {
   background: #fffaf7 !important;
   background-image: none !important;
@@ -1635,7 +1635,7 @@ body.admin-page::before {
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor â€” cinematic UI motion system */
+/* Isla De Amor — cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ida-champagne: #c9a77b;
@@ -1821,7 +1821,7 @@ h3,
 }
 
 /* ============================================================
-   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   ELECTRIC LOGO — Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1907,7 +1907,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter {
   opacity: 0;
@@ -1932,7 +1932,7 @@ body[data-theme="dark"] [data-electric-logo],
   }
 }
 
-/* BOOK NOW â€” FIX BLURRED CONTENT */
+/* BOOK NOW — FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -2375,7 +2375,7 @@ body.dark-mode .error-state {
   }
 }
 /* ===== End admin theme adaptation ===== */
-/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning,
 body.theme-transitioning *,
 body.theme-transitioning *::before,
@@ -2402,7 +2402,7 @@ body.theme-transitioning #guestThemeToggle {
 }
 
 /* ==========================================================
-   FINAL SHARED ADMIN THEME â€” SAME CONTROL + OCEAN DASHBOARD LOOK
+   FINAL SHARED ADMIN THEME — SAME CONTROL + OCEAN DASHBOARD LOOK
    Applies to Dashboard, Bookings, Customers, Messages, Services,
    Payments, Gallery, Settings, Backup and Logout.
    ========================================================== */

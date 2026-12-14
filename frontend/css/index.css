@@ -1,8 +1,8 @@
 
 /* =========================================================
-   ISLA DE AMOR â€” CELESTIAL ROMANCE
+   ISLA DE AMOR — CELESTIAL ROMANCE
    Premium Wedding Concierge Landing Page
-   Responsive Edition: Desktop â€¢ Tablet â€¢ Mobile
+   Responsive Edition: Desktop • Tablet • Mobile
 ========================================================= */
 
 /* 01. DESIGN TOKENS */
@@ -1319,7 +1319,7 @@ body.dark-mode .landing-cta-section {
 
 
 /* =========================================================
-   21. ISLA DE AMOR â€” 3D CIRCULAR WEDDING INSPIRATION GALLERY
+   21. ISLA DE AMOR — 3D CIRCULAR WEDDING INSPIRATION GALLERY
    Scoped styles: homepage only
 ========================================================= */
 .ida-gallery-section {
@@ -1564,7 +1564,7 @@ body.dark-mode .ida-carousel-arrow:hover {
 }
 
 /* Migrated from Isla_Motion.css: root index.php motion styles */
-/* Isla De Amor â€” cinematic UI motion system */
+/* Isla De Amor — cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -1652,7 +1652,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   ELECTRIC LOGO — Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1707,7 +1707,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -1719,7 +1719,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW â€” FIX BLURRED CONTENT */
+/* BOOK NOW — FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -1766,7 +1766,7 @@ body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:v
 body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End theme adaptation ===== */
-/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -1780,7 +1780,7 @@ body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, b
 }
 
 /* ============================================================
-   ISLA DE AMOR â€” REFERENCE-INSPIRED GLOBAL BACKDROP
+   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
    CSS-only, lightweight, theme-aware animated waves + particles.
    Added in-place to this page's existing stylesheet.
 ============================================================ */

@@ -2,7 +2,7 @@
 
 /**
  * ============================================================
- * ISLA DE AMOR â€” PREMIUM ADMIN LOGIN
+ * ISLA DE AMOR — PREMIUM ADMIN LOGIN
  * File: ADMIN/pages/Admin_Login.php
  * Database: isla_de_amor
  * Table: admin_users
@@ -327,7 +327,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
                         </span>
 
                         <span>
-                            Â© <?= date('Y') ?> <?= htmlspecialchars(mb_strtoupper(app_site_name(), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
+                            © <?= date('Y') ?> <?= htmlspecialchars(mb_strtoupper(app_site_name(), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
                         </span>
 
                     </div>

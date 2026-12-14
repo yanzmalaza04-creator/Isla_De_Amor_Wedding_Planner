@@ -9,7 +9,7 @@ $(function () {
   const csrfToken = config.csrfToken || "";
 
   const money = (amount) =>
-    "â‚±" +
+    "₱" +
     Number(amount || 0).toLocaleString("en-PH", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
@@ -168,7 +168,7 @@ $(function () {
     );
     if (activityBookings.total !== undefined) {
       $("#activityPeriodDescription").text(
-        `${data.activityPeriodLabel || "Selected period"} Â· ${activityBookings.confirmed || 0} confirmed, ${activityBookings.pending || 0} pending, ${activityBookings.cancelled || 0} cancelled`,
+        `${data.activityPeriodLabel || "Selected period"} · ${activityBookings.confirmed || 0} confirmed, ${activityBookings.pending || 0} pending, ${activityBookings.cancelled || 0} cancelled`,
       );
     }
 
@@ -311,7 +311,7 @@ $(function () {
   });
 });
 
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;
@@ -472,9 +472,9 @@ $(function () {
 })();
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   "use strict";
   if (window.__idaMotionReady) return;
@@ -651,7 +651,7 @@ $(function () {
     );
   });
 })();
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

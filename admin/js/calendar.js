@@ -27,31 +27,31 @@
   if (!days || !monthTitle || !dayInfo || !detail || !actionBox) return;
 
   const holidays = {
-    "2026-01-01": ["New Yearâ€™s Day", "Regular holiday"],
+    "2026-01-01": ["New Year’s Day", "Regular holiday"],
     "2026-02-17": ["Chinese New Year", "Special non-working"],
     "2026-02-25": [
       "EDSA People Power Revolution Anniversary",
       "Special working",
     ],
-    "2026-03-20": ["Eidâ€™l Fitr", "Regular holiday"],
+    "2026-03-20": ["Eid’l Fitr", "Regular holiday"],
     "2026-04-02": ["Maundy Thursday", "Regular holiday"],
     "2026-04-03": ["Good Friday", "Regular holiday"],
     "2026-04-04": ["Black Saturday", "Special non-working"],
     "2026-04-09": ["Araw ng Kagitingan", "Regular holiday"],
     "2026-05-01": ["Labor Day", "Regular holiday"],
-    "2026-05-27": ["Eidâ€™l Adha", "Regular holiday"],
+    "2026-05-27": ["Eid’l Adha", "Regular holiday"],
     "2026-06-12": ["Independence Day", "Regular holiday"],
     "2026-08-21": ["Ninoy Aquino Day", "Special non-working"],
     "2026-08-31": ["National Heroes Day", "Regular holiday"],
-    "2026-11-01": ["All Saintsâ€™ Day", "Special non-working"],
-    "2026-11-02": ["All Soulsâ€™ Day", "Special non-working"],
+    "2026-11-01": ["All Saints’ Day", "Special non-working"],
+    "2026-11-02": ["All Souls’ Day", "Special non-working"],
     "2026-11-30": ["Bonifacio Day", "Regular holiday"],
     "2026-12-08": ["Feast of the Immaculate Conception", "Special non-working"],
     "2026-12-24": ["Christmas Eve", "Special non-working"],
     "2026-12-25": ["Christmas Day", "Regular holiday"],
     "2026-12-30": ["Rizal Day", "Regular holiday"],
     "2026-12-31": ["Last Day of the Year", "Special non-working"],
-    "2027-01-01": ["New Yearâ€™s Day", "Regular holiday"],
+    "2027-01-01": ["New Year’s Day", "Regular holiday"],
     "2027-02-06": ["Chinese New Year", "Special non-working"],
     "2027-02-25": [
       "EDSA People Power Revolution Anniversary",
@@ -65,8 +65,8 @@
     "2027-06-12": ["Independence Day", "Regular holiday"],
     "2027-08-21": ["Ninoy Aquino Day", "Special non-working"],
     "2027-08-30": ["National Heroes Day", "Regular holiday"],
-    "2027-11-01": ["All Saintsâ€™ Day", "Special non-working"],
-    "2027-11-02": ["All Soulsâ€™ Day", "Special non-working"],
+    "2027-11-01": ["All Saints’ Day", "Special non-working"],
+    "2027-11-02": ["All Souls’ Day", "Special non-working"],
     "2027-11-30": ["Bonifacio Day", "Regular holiday"],
     "2027-12-08": ["Feast of the Immaculate Conception", "Special non-working"],
     "2027-12-24": ["Christmas Eve", "Special non-working"],
@@ -146,15 +146,15 @@
     const status = document.createElement("span");
     status.className = "calendar-selected-status";
     status.textContent = names.length
-      ? ` â€” Booked by ${names.join(", ")}`
+      ? ` — Booked by ${names.join(", ")}`
       : blocked
-        ? ` â€” Admin marked unavailable${blocked.reason ? `: ${blocked.reason}` : ""}`
-        : " â€” No booking recorded";
+        ? ` — Admin marked unavailable${blocked.reason ? `: ${blocked.reason}` : ""}`
+        : " — No booking recorded";
     dayInfo.replaceChildren(title, status);
     if (holidays[key]) {
       const holiday = document.createElement("span");
       holiday.className = "calendar-detail-holiday";
-      holiday.textContent = ` Â· ${holidays[key][0]} (${holidays[key][1]})`;
+      holiday.textContent = ` · ${holidays[key][0]} (${holidays[key][1]})`;
       dayInfo.append(holiday);
     }
     const today = new Date();
@@ -225,7 +225,7 @@
         undefined,
         { month: "short", day: "numeric" },
       );
-      label.textContent = `${info[0]} Â· ${info[1]}`;
+      label.textContent = `${info[0]} · ${info[1]}`;
       li.append(date, label);
       holidayList.append(li);
     });
@@ -266,7 +266,7 @@
       if (labels.length) {
         const marker = document.createElement("small");
         marker.className = "calendar-day-marker";
-        marker.textContent = labels.join(" Â· ");
+        marker.textContent = labels.join(" · ");
         button.append(marker);
       }
       button.title = [
@@ -275,7 +275,7 @@
           : blocked
             ? `Unavailable${blocked.reason ? `: ${blocked.reason}` : ""}`
             : "",
-        holiday ? `${holiday[0]} â€” ${holiday[1]}` : "",
+        holiday ? `${holiday[0]} — ${holiday[1]}` : "",
       ]
         .filter(Boolean)
         .join(" | ");
@@ -319,7 +319,7 @@
           dateStyle: "medium",
         }),
       )
-      .join(" Â· ");
+      .join(" · ");
     actionReasonWrap.hidden = !blocking;
     actionReason.value = "";
     actionError.textContent = "";
@@ -353,7 +353,7 @@
     const { dates, action, bulk } = pendingAvailability;
     const reason = action === "block" ? actionReason.value.trim() : "";
     actionConfirm.disabled = true;
-    actionConfirm.textContent = "Savingâ€¦";
+    actionConfirm.textContent = "Saving…";
     try {
       const response = await fetch("../../api/admin_calendar_blocks.php", {
         method: "POST",

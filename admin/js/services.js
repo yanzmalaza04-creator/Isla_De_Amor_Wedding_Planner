@@ -1,7 +1,7 @@
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   "use strict";
   if (window.__idaMotionReady) return;
@@ -183,7 +183,7 @@
    END OF ADMIN SERVICES.JS (with Isla_Motion.js merged)
    ============================================================
 */
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;
@@ -430,7 +430,7 @@
                     return;
                 }
                 $('servicesGrid').innerHTML = list.map(s => {
-                    const img = s.image_path ? `<img src="${esc(imageUrl(s.image_path))}" alt="${esc(s.name)}">` : `<span>${esc(s.icon || 'â™¡')} No image uploaded</span>`;
+                    const img = s.image_path ? `<img src="${esc(imageUrl(s.image_path))}" alt="${esc(s.name)}">` : `<span>${esc(s.icon || '♡')} No image uploaded</span>`;
                     const nextAction = s.status === 'published' ? 'unpublish' : 'publish';
                     const nextLabel = s.status === 'published' ? 'Unpublish' : 'Publish';
                     const categoryLabels = {
@@ -498,7 +498,7 @@
 
             function syncImages() {
                 $('existingImages').value = JSON.stringify(retainedImages);
-                $('imagePreview').innerHTML = retainedImages.map((path, i) => `<span style="position:relative"><img src="${esc(imageUrl(path))}" alt="Existing image ${i+1}"><button type="button" data-remove-image="${i}" title="Remove image" style="position:absolute;right:-5px;top:-5px;border:0;border-radius:50%;background:#9d3932;color:white;width:20px;height:20px;cursor:pointer">Ã—</button></span>`).join('');
+                $('imagePreview').innerHTML = retainedImages.map((path, i) => `<span style="position:relative"><img src="${esc(imageUrl(path))}" alt="Existing image ${i+1}"><button type="button" data-remove-image="${i}" title="Remove image" style="position:absolute;right:-5px;top:-5px;border:0;border-radius:50%;background:#9d3932;color:white;width:20px;height:20px;cursor:pointer">×</button></span>`).join('');
             }
 
             function updateInclusionPhotoPreview(row, file = null) {
@@ -684,7 +684,7 @@
                         description: isPublish ? 'This service will become visible on the public website. Continue?' : 'This service will be hidden from the public website. Existing booking records will remain unchanged. Continue?',
                         confirmLabel: isPublish ? 'Publish Service' : 'Unpublish Service',
                         requireWord: false,
-                        icon: isPublish ? '<span aria-hidden="true">âœ“</span>' : '<span aria-hidden="true">âŠ˜</span>',
+                        icon: isPublish ? '<span aria-hidden="true">✓</span>' : '<span aria-hidden="true">⊘</span>',
                         dangerClass: isPublish ? 'publish-confirm' : ''
                     });
                     if (!accepted) return;
@@ -932,9 +932,9 @@
         })();
 
         /* ============================================================
-           MERGED: Isla_Motion.js Ã¢â‚¬â€ scroll choreography and micro-interactions
+           MERGED: Isla_Motion.js — scroll choreography and micro-interactions
            ============================================================ */
-        /* Isla De Amor Ã¢â‚¬â€ scroll choreography and micro-interactions */
+        /* Isla De Amor — scroll choreography and micro-interactions */
         (() => {
             'use strict';
             if (window.__idaMotionReady) return;
@@ -1072,7 +1072,7 @@
                 }));
             });
         })();
-        /* Isla De Amor Ã¢â‚¬â€ smooth theme switch motion. Kept inside existing page JS. */
+        /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
         (function() {
             if (window.__idaSmoothThemeMotionInstalled) return;
             window.__idaSmoothThemeMotionInstalled = true;

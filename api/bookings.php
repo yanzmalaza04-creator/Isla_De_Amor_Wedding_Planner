@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /* ============================================================
-   ISLA DE AMOR â€” CUSTOMER BOOKINGS API
+   ISLA DE AMOR — CUSTOMER BOOKINGS API
    File: api/bookings.php
 
    New file in the existing api/ folder. It exists because
@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
         );
         $customerNotice->execute([
             'user_id' => (int)$user['id'],
-            'title' => 'Booking request received Â· ' . $bookingCode,
+            'title' => 'Booking request received · ' . $bookingCode,
             'body' => 'Your wedding booking request was received and is awaiting confirmation.',
             'link' => 'My_bookings.php#booking-' . $bookingId,
         ]);
@@ -372,7 +372,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 /* ------------------------------------------------------------
-   POST â€” customer cancellation request
+   POST — customer cancellation request
 ------------------------------------------------------------ */
 if ($user === null) {
     bkJson(401, ['success' => false, 'message' => 'Please sign in first.']);
@@ -441,7 +441,7 @@ try {
                  VALUES (:user_id, :title, :body, 'booking', :link)"
             )->execute([
                 'user_id' => (int)$user['id'],
-                'title' => 'Booking cancellation confirmed Â· ' . $bookingRow['booking_code'],
+                'title' => 'Booking cancellation confirmed · ' . $bookingRow['booking_code'],
                 'body' => 'Your booking was cancelled at your request.',
                 'link' => 'My_bookings.php#booking-' . (int)$id,
             ]);

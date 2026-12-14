@@ -25,7 +25,7 @@ function servicesPrice(mixed $value): string
 {
     $amount = (float)$value;
     $decimals = ($amount === floor($amount)) ? 0 : 2;
-    return 'â‚±' . number_format($amount, $decimals);
+    return '₱' . number_format($amount, $decimals);
 }
 
 $catalogPackages = [];
@@ -384,7 +384,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
                     aria-label="Switch theme"
                     aria-pressed="false">
 
-                    <span id="themeIcon" aria-hidden="true">â˜¾</span>
+                    <span id="themeIcon" aria-hidden="true">☾</span>
                 </button>
 
             </div>
@@ -556,7 +556,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
 
 
         <!-- =========================================================
-     ISLA DE AMOR â€” FOUR WEDDING PACKAGES
+     ISLA DE AMOR — FOUR WEDDING PACKAGES
      Matched with Book_Now.php
      Includes Children's Wedding Attire
 ========================================================= -->

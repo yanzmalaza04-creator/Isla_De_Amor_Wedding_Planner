@@ -1,7 +1,7 @@
 
         /* ============================================================
-        ISLA DE AMOR â€” BOOKING SYSTEM & SHARED INTERACTIONS (jQuery 3.7.1)
-        Complete â€¢ Consolidated â€¢ Responsive â€¢ jQuery event handling
+        ISLA DE AMOR — BOOKING SYSTEM & SHARED INTERACTIONS (jQuery 3.7.1)
+        Complete • Consolidated • Responsive • jQuery event handling
 
         FEATURES:
         1. Booking form and booking history
@@ -156,7 +156,7 @@
 
                 /* ============================================================
         SAFE JSON STORAGE HELPER
-        Fixed â€¢ Validated â€¢ Error-Handled
+        Fixed • Validated • Error-Handled
         ============================================================ */
 
         function getSavedJSON(key, fallback = null) {
@@ -201,8 +201,8 @@
 
 
         /* ============================================================
-        ISLA DE AMOR â€” SHARED HELPER FUNCTIONS
-        Fixed â€¢ Consolidated â€¢ Safe Storage Values
+        ISLA DE AMOR — SHARED HELPER FUNCTIONS
+        Fixed • Consolidated • Safe Storage Values
         ============================================================ */
 
         if (window.islaCurrentUser && window.islaCurrentUser.id) {
@@ -266,7 +266,7 @@
                 ? numericAmount
                 : 0;
 
-            return "â‚±" + validAmount.toLocaleString("en-PH", {
+            return "₱" + validAmount.toLocaleString("en-PH", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
@@ -291,7 +291,7 @@
         }
 
                 // ====================================================
-                // 3. LIGHT / DARK THEME â€” ONE IMPLEMENTATION
+                // 3. LIGHT / DARK THEME — ONE IMPLEMENTATION
                 // ====================================================
 
                 function applyTheme(theme, save = false) {
@@ -351,7 +351,7 @@
 
         /* ====================================================
         3. ACCOUNT / HEART MENU
-        ISLA DE AMOR â€” JQUERY + BOOTSTRAP 5
+        ISLA DE AMOR — JQUERY + BOOTSTRAP 5
         ==================================================== */
 
         function createAccountLinks() {
@@ -696,7 +696,7 @@
                             if (summary) {
                                 const price = event.target.selectedOptions[0]?.dataset.price || 0;
                                 summary.textContent = selectedPackage
-                                    ? `${selectedPackage} package selected â€” ${formatPrice(price)}`
+                                    ? `${selectedPackage} package selected — ${formatPrice(price)}`
                                     : "No package selected yet. You can choose one above.";
                             }
                         }
@@ -714,7 +714,7 @@
                     const summary = getEl("#selectedServiceSummary");
                     if (summary) {
                         summary.textContent = selectedPackage
-                            ? `${selectedPackage} package selected â€” ${formatPrice(packageData.price)}`
+                            ? `${selectedPackage} package selected — ${formatPrice(packageData.price)}`
                             : "No package selected yet. You can choose one above.";
                     }
                     calculateTotal();
@@ -1065,11 +1065,11 @@
                     const guests = parseInt(guestCount.value, 10) || 0;
 
                     if (guests >= 300) {
-                        recommendation.textContent = "ðŸ‘‘ Diamond Package Recommended";
+                        recommendation.textContent = "👑 Diamond Package Recommended";
                     } else if (guests >= 150) {
-                        recommendation.textContent = "âœ¨ Gold Package Recommended";
+                        recommendation.textContent = "✨ Gold Package Recommended";
                     } else if (guests >= 50) {
-                        recommendation.textContent = "ðŸ’ Silver Package Recommended";
+                        recommendation.textContent = "💍 Silver Package Recommended";
                     } else {
                         recommendation.textContent = "";
                     }
@@ -1369,11 +1369,11 @@
                 }
 
                 // ====================================================
-                // 14. SAVE BOOKING â€” PRESERVE EXISTING BOOKINGS
+                // 14. SAVE BOOKING — PRESERVE EXISTING BOOKINGS
                 // ====================================================
 
         /* =========================================================
-        ISLA DE AMOR â€” BOOKING DASHBOARD
+        ISLA DE AMOR — BOOKING DASHBOARD
         Connected to Book-Now.js localStorage key: "bookings"
         ========================================================= */
 
@@ -1649,7 +1649,7 @@
             // Optional refresh function for the current page.
             window.refreshBookingDashboard = renderDashboard;
         })();
-        /* Isla De Amor â€” customer notification center (kept in this page script). */
+        /* Isla De Amor — customer notification center (kept in this page script). */
 (() => {
   if (window.IslaGlobalNotifications) return;
 
@@ -1681,7 +1681,7 @@
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Open notifications');
   bell.setAttribute('aria-expanded', 'false');
-  bell.innerHTML = 'â™¡<span class="ida-notif-count" hidden>0</span>';
+  bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
 
   const panel = document.createElement('section');
   panel.className = 'ida-notif-panel';
@@ -1790,7 +1790,7 @@
       const title = document.createElement('strong');
       title.textContent = notification.title || 'Notification';
       const body = document.createElement('span');
-      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' Â· ');
+      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' · ');
       openButton.append(title, body);
       openButton.addEventListener('click', () => handleOpen(notification));
 
@@ -2325,7 +2325,7 @@
                         const arrow = document.createElement("span");
 
                         arrow.className = "result-arrow";
-                        arrow.textContent = "â†’";
+                        arrow.textContent = "→";
                         arrow.setAttribute("aria-hidden", "true");
 
                         link.append(copy, arrow);
@@ -2569,7 +2569,7 @@
                 });
 
                 // ====================================================
-                // 21. BACK-TO-TOP â€” ONE IMPLEMENTATION
+                // 21. BACK-TO-TOP — ONE IMPLEMENTATION
                 // ====================================================
 
                 function updateBackToTop() {
@@ -2613,7 +2613,7 @@
 
 
         /* =========================================================
-        ISLA DE AMOR â€” WEDDING PACKAGES
+        ISLA DE AMOR — WEDDING PACKAGES
         jQuery 3.7.1
         Package selection, price update, storage and animations
         ========================================================= */
@@ -2677,7 +2677,7 @@
                 ----------------------------------------- */
 
                 function formatPeso(amount) {
-                    return "â‚±" + Number(amount).toLocaleString("en-PH", {
+                    return "₱" + Number(amount).toLocaleString("en-PH", {
                         maximumFractionDigits: 0
                     });
                 }
@@ -2797,7 +2797,7 @@
                     $(button)
                         .addClass("selected")
                         .attr("aria-pressed", "true")
-                        .text("Selected âœ“");
+                        .text("Selected ✓");
 
                     // Save the selected package without deleting other data.
                     saveValue(PACKAGE_STORAGE_KEY, selectedPackage);
@@ -2855,7 +2855,7 @@
                         const selected = selectedPackage !== "" && name === selectedPackage;
                         $(this).toggleClass("selected", selected)
                             .attr("aria-pressed", String(selected))
-                            .text(selected ? "Selected âœ“" : "Choose " + name);
+                            .text(selected ? "Selected ✓" : "Choose " + name);
                         $(this).closest(".package-card")
                             .toggleClass("package-selected", selected)
                             .attr("aria-selected", String(selected));
@@ -2973,7 +2973,7 @@
         })(window.jQuery, window, document);
 
 /* ============================================================
-   MERGED: Frontend_Polish.js â€” jQuery scroll reveals
+   MERGED: Frontend_Polish.js — jQuery scroll reveals
    ============================================================ */
 /* Shared jQuery scroll reveals and interactive polish for customer pages. */
 (function ($, window, document) {
@@ -3045,9 +3045,9 @@
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   'use strict';
   if (window.__idaMotionReady) return;
@@ -3170,7 +3170,7 @@
    END OF BOOK_NOW.JS (with Frontend_Polish.js + Isla_Motion.js merged)
    ============================================================
 */
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function(){
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

@@ -1,5 +1,5 @@
 /* ============================================================
-   ISLA DE AMOR â€” ADMIN LOGIN INTERACTIONS
+   ISLA DE AMOR — ADMIN LOGIN INTERACTIONS
    File: ADMIN/js/Admin_Login.js
    ============================================================ */
 
@@ -283,7 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 
 /* Migrated from Isla_Motion.js: shared admin-login motion effects */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   "use strict";
   if (window.__idaMotionReady) return;
@@ -460,7 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   });
 })();
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;
@@ -624,7 +624,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setOpen(false);
     })();
 
-    /* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+    /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
     (function() {
       if (window.__idaSmoothThemeMotionInstalled) return;
       window.__idaSmoothThemeMotionInstalled = true;

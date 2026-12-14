@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /* ============================================================
-   ISLA DE AMOR â€” ADMIN BOOKINGS API
+   ISLA DE AMOR — ADMIN BOOKINGS API
    File: api/admin_bookings.php
 
    GET  ?list=1        -> every booking from MySQL
@@ -396,7 +396,7 @@ try {
                      VALUES (?, ?, ?, 'booking', ?, 0)"
                 )->execute([
                     $userId,
-                    'Wedding booking created Â· ' . $bookingCode,
+                    'Wedding booking created · ' . $bookingCode,
                     'A wedding booking has been added to your account.',
                     'My_bookings.php#booking-' . $newBookingId,
                 ]);
@@ -485,18 +485,18 @@ try {
                 $labels = [
                     'confirmed' => $deposit === null
                         ? 'Your wedding booking is confirmed. Please contact our team to verify payment arrangements.'
-                        : 'Your wedding booking is confirmed. A 50% deposit of â‚±' . number_format((float)$deposit, 2) . ' is now due. Submit transfer proof from My Bookings; the reservation is secured after admin verification.',
+                        : 'Your wedding booking is confirmed. A 50% deposit of ₱' . number_format((float)$deposit, 2) . ' is now due. Submit transfer proof from My Bookings; the reservation is secured after admin verification.',
                     'rejected' => 'Your wedding booking request has been rejected by the administrator.',
                     'cancelled' => 'Your wedding booking has been cancelled by the administrator.',
                     'completed' => 'Your wedding booking is marked completed.',
                     'pending' => 'Your booking is awaiting confirmation.',
                 ];
                 $pdo->prepare('INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,?,0)')
-                    ->execute([(int)$bookingRow['user_id'], 'Booking ' . strtoupper($status) . ' Â· ' . $bookingRow['booking_code'], $labels[$status] ?? 'Your booking status was updated.', 'booking', 'My_bookings.php#booking-' . (int)$bookingId]);
+                    ->execute([(int)$bookingRow['user_id'], 'Booking ' . strtoupper($status) . ' · ' . $bookingRow['booking_code'], $labels[$status] ?? 'Your booking status was updated.', 'booking', 'My_bookings.php#booking-' . (int)$bookingId]);
             }
             if (in_array($status, ['confirmed', 'cancelled'], true)) {
                 $title = $status === 'confirmed' ? 'Booking Confirmed' : 'Booking Cancelled';
-                $body = $bookingRow['client_name'] . ' Â· ' . $bookingRow['booking_code']
+                $body = $bookingRow['client_name'] . ' · ' . $bookingRow['booking_code']
                     . ' was changed from ' . $oldStatus . ' to ' . $status . '.';
                 $pdo->prepare(
                     "INSERT INTO admin_notifications (title, body, type, booking_id, booking_code, link)
@@ -605,7 +605,7 @@ try {
         if (!$bookingRow) abJson(404, ['success' => false, 'message' => 'That booking no longer exists.']);
         $pdo->beginTransaction();
         try {
-            if (!empty($bookingRow['user_id'])) $pdo->prepare("INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,NULL,0)")->execute([(int)$bookingRow['user_id'], 'Booking Deleted Â· ' . $bookingRow['booking_code'], 'Your booking was removed by the administrator. Please contact us if you need assistance.', 'booking']);
+            if (!empty($bookingRow['user_id'])) $pdo->prepare("INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,NULL,0)")->execute([(int)$bookingRow['user_id'], 'Booking Deleted · ' . $bookingRow['booking_code'], 'Your booking was removed by the administrator. Please contact us if you need assistance.', 'booking']);
             $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'admin',?,?,NULL,'deleted','Admin permanently deleted booking')")
                 ->execute([(int)$bookingId, $bookingRow['booking_code'], $bookingRow['user_id'], (int)$admin['id'], $bookingRow['status']]);
             $pdo->prepare("INSERT INTO admin_notifications (title,body,type,booking_id,booking_code,link) VALUES ('Booking Deleted',:body,'booking',NULL,:code,'../pages/Bookings_admin.php')")

@@ -14,7 +14,7 @@ function reportsEscape(mixed $value): string
 
 function reportsMoney(mixed $value): string
 {
-    return 'â‚±' . number_format((float)$value, 2);
+    return '₱' . number_format((float)$value, 2);
 }
 
 $totalBookings = 0;
@@ -277,7 +277,7 @@ if ($printEmails !== []) {
 }
 $printAdminName = trim((string)($admin['full_name'] ?? $admin['name'] ?? ''));
 $printAdminEmail = trim((string)($admin['email'] ?? ''));
-$printAdminInfo = trim($printAdminName . ($printAdminEmail !== '' ? ' Â· ' . $printAdminEmail : ''));
+$printAdminInfo = trim($printAdminName . ($printAdminEmail !== '' ? ' · ' . $printAdminEmail : ''));
 if ($printAdminInfo !== '') {
     $printContactParts[] = 'Admin: ' . $printAdminInfo;
 }
@@ -331,27 +331,27 @@ if (!is_string($csrfToken) || $csrfToken === '') {
             </div>
             <p class="sidebar-label">WORKSPACE</p>
             <nav class="sidebar-menu" aria-label="Workspace">
-                <a href="Home_admin.php" <?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Bookings_admin.php" <?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Calendar.php"<?= $isAdminPage('Calendar.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Booking Calendar<?= $isAdminPage('Calendar.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Customers.php" <?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Message.php" <?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Services_admin.php" <?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Payments.php" <?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Reports.php" <?= $isAdminPage('Reports.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Reports<?= $isAdminPage('Reports.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Gallery.php" <?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
+                <a href="Home_admin.php" <?= $isAdminPage('Home_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Dashboard<?= $isAdminPage('Home_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Bookings_admin.php" <?= $isAdminPage('Bookings_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" title="Pending bookings" hidden>0</span><?= $isAdminPage('Bookings_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Calendar.php"<?= $isAdminPage('Calendar.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Booking Calendar<?= $isAdminPage('Calendar.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Customers.php" <?= $isAdminPage('Customers.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-user-group" aria-hidden="true"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" title="Active customers" hidden>0</span><?= $isAdminPage('Customers.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Message.php" <?= $isAdminPage('Message.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-message" aria-hidden="true"></i> Messages <span class="sidebar-count message-badge" data-sidebar-count="messages" title="Unread customer messages" hidden>0</span><?= $isAdminPage('Message.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Services_admin.php" <?= $isAdminPage('Services_admin.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-ring" aria-hidden="true"></i> Services<?= $isAdminPage('Services_admin.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Payments.php" <?= $isAdminPage('Payments.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" title="Pending payments" hidden>0</span><?= $isAdminPage('Payments.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Reports.php" <?= $isAdminPage('Reports.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Reports<?= $isAdminPage('Reports.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Gallery.php" <?= $isAdminPage('Gallery.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-regular fa-images" aria-hidden="true"></i> Gallery<?= $isAdminPage('Gallery.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
             </nav>
             <p class="sidebar-label sidebar-label-bottom">PREFERENCES</p>
             <nav class="sidebar-menu" aria-label="Preferences">
                 <a href="../../index.php" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View customer site</a>
-                <a href="Website_Content.php" <?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Settings.php" <?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Backup.php" <?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
-                <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>" <?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">Ã¢â€”Â</span>' : '' ?></a>
+                <a href="Website_Content.php" <?= $isAdminPage('Website_Content.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-palette" aria-hidden="true"></i> Website Content &amp; Theme<?= $isAdminPage('Website_Content.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Settings.php" <?= $isAdminPage('Settings.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings<?= $isAdminPage('Settings.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Backup.php" <?= $isAdminPage('Backup.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-database" aria-hidden="true"></i> Backup &amp; Recovery<?= $isAdminPage('Backup.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+                <a href="Logout.php" class="logout<?= $isAdminPage('Logout.php') ? ' active' : '' ?>" <?= $isAdminPage('Logout.php') ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out<?= $isAdminPage('Logout.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
             </nav>
             <div class="sidebar-footer">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span><strong>Workspace active</strong><small><?= reportsEscape(app_site_name()) ?> Ã‚Â· Siargao</small></span>
+                <span><strong>Workspace active</strong><small><?= reportsEscape(app_site_name()) ?> · Siargao</small></span>
             </div>
         </aside>
 
@@ -429,7 +429,7 @@ if (!is_string($csrfToken) || $csrfToken === '') {
                     <div class="metric-body">
                         <span class="metric-label">Total Bookings</span>
                         <strong class="metric-value"><?= number_format($totalBookings) ?></strong>
-                        <small><?= number_format($pendingBookings) ?> pending Ã‚Â· <?= number_format($confirmedBookings) ?> confirmed</small>
+                        <small><?= number_format($pendingBookings) ?> pending · <?= number_format($confirmedBookings) ?> confirmed</small>
                     </div>
                 </article>
                 <article class="reports-metric metric-revenue">
@@ -453,7 +453,7 @@ if (!is_string($csrfToken) || $csrfToken === '') {
                     <div class="metric-body">
                         <span class="metric-label">Published Services</span>
                         <strong class="metric-value"><?= number_format($totalServices) ?></strong>
-                        <small><?= number_format($completedBookings) ?> completed Ã‚Â· <?= number_format($cancelledBookings) ?> cancelled</small>
+                        <small><?= number_format($completedBookings) ?> completed · <?= number_format($cancelledBookings) ?> cancelled</small>
                     </div>
                 </article>
             </section>
@@ -527,7 +527,7 @@ if (!is_string($csrfToken) || $csrfToken === '') {
                         <div>
                             <p class="panel-kicker">REVENUE TREND</p>
                             <h2>Verified Revenue by Month</h2>
-                            <p>Net payments received after recorded refunds Â· last 6 months.</p>
+                            <p>Net payments received after recorded refunds · last 6 months.</p>
                         </div>
                     </div>
                     <div class="month-bars revenue-bars" aria-label="Verified revenue by month chart">

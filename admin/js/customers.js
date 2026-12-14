@@ -133,7 +133,7 @@ $(function () {
       [
         $nameCell,
         $("<td>").text(c.email),
-        $("<td>").text(c.phone || "â€”"),
+        $("<td>").text(c.phone || "—"),
         $("<td>").append(
           $('<span class="status">')
             .addClass((c.status || "active").toLowerCase())
@@ -277,7 +277,7 @@ $(function () {
   loadCustomers();
 });
 
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;
@@ -438,9 +438,9 @@ $(function () {
 })();
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   "use strict";
   if (window.__idaMotionReady) return;
@@ -617,7 +617,7 @@ $(function () {
     );
   });
 })();
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

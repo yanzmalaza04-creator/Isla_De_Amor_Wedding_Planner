@@ -9,7 +9,7 @@ declare(strict_types=1);
    This file is BOTH the admin Services page and its JSON API.
    The Services admin page JavaScript is embedded below and
    calls `Services_admin.php` for every read and write, so the
-   endpoint lives here rather than in a new file Ã¢â‚¬â€ no duplicate
+   endpoint lives here rather than in a new file — no duplicate
    responsibility, no changed URL.
 
    GET  ?catalog=admin|public   -> list services
@@ -799,7 +799,7 @@ if ($isApi) {
 }
 
 /* ------------------------------------------------------------
-   Page render Ã¢â‚¬â€ HTML/CSS/JavaScript are embedded in this PHP file.
+   Page render — HTML/CSS/JavaScript are embedded in this PHP file.
    No Services_admin.html dependency.
 ------------------------------------------------------------ */
 $admin = admin_require_login();
@@ -959,7 +959,7 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                         </select><input id="customServiceCategory" type="text" maxlength="100" placeholder="e.g. Photography & Videography" style="display:none;margin-top:8px" aria-label="New category name">
                         <div class="hint">Choose an existing category or create a new one.</div>
                     </div>
-                    <div class="field"><label for="servicePrice">Price (â‚±) *</label><input id="servicePrice" name="price" type="number" min="0" step="0.01" value="0" required></div>
+                    <div class="field"><label for="servicePrice">Price (₱) *</label><input id="servicePrice" name="price" type="number" min="0" step="0.01" value="0" required></div>
                     <div class="field"><label for="serviceIcon">Icon (optional)</label><input id="serviceIcon" name="icon" placeholder="e.g. &#128144;"></div>
                     <div class="field"><label for="guestCapacity">Estimated guest capacity / servings</label><input id="guestCapacity" name="guest_capacity" type="number" min="1" max="50000" step="1" placeholder="e.g. 100"><div class="hint">Shown in Service Highlights as the estimated number of guests or servings. Leave blank if not applicable.</div></div>
                     <div class="field full"><label for="serviceDesc">Description</label><textarea id="serviceDesc" name="description" placeholder="Describe this service..."></textarea></div>

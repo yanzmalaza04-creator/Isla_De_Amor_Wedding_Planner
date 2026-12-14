@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| ISLA DE AMOR â€” LOGOUT CONFIRMATION PAGE
+| ISLA DE AMOR — LOGOUT CONFIRMATION PAGE
 |--------------------------------------------------------------------------
 */
 
@@ -245,8 +245,8 @@ header('Expires: 0');
         </section>
         <div class="logout-celebration" aria-hidden="true">
             <div class="logout-chase-scene">
-                <span class="logout-chase-runner logout-chase-groom">ðŸ¤µðŸ»</span>
-                <span class="logout-chase-runner logout-chase-bride">ðŸ‘°ðŸ»</span>
+                <span class="logout-chase-runner logout-chase-groom">🤵🏻</span>
+                <span class="logout-chase-runner logout-chase-bride">👰🏻</span>
                 <i class="fa-solid fa-door-open logout-chase-door"></i>
             </div>
             <p>See you again soon!</p>

@@ -2,7 +2,7 @@
 
 /**
  * ============================================================
- * ISLA DE AMOR Ã¢â‚¬â€ INITIAL ADMIN ACCOUNT SETUP
+ * ISLA DE AMOR — INITIAL ADMIN ACCOUNT SETUP
  * File: ADMIN/pages/create_admin.php
  * Database: isla_de_amor
  * Table: admin_users

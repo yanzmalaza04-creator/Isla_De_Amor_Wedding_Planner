@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /* ============================================================
-   ISLA DE AMOR â€” ADMIN CUSTOMERS API
+   ISLA DE AMOR — ADMIN CUSTOMERS API
    File: api/admin_customers.php
 
    GET  ?list=1      -> all customer users with booking counts

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /* FIXED: this file used to open its own PDO connection with the
    credentials hardcoded inline. Every other endpoint uses the single
-   shared connection in api/database.php, so this now reuses it â€” one
+   shared connection in api/database.php, so this now reuses it — one
    connection, one place to change the credentials. */
 require_once __DIR__ . '/database.php';
 
@@ -112,7 +112,7 @@ $adminSession = $_SESSION['admin'] ?? null;
         galleryResponse(403, ['ok' => false, 'message' => 'Admin login required.']);
     }
 
-// CSRF check â€” pareho ng contact.php
+// CSRF check — pareho ng contact.php
     $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
     if ($token === '' || !hash_equals($_SESSION['csrf_token'] ?? '', $token)) {
         galleryResponse(403, ['ok' => false, 'message' => 'Invalid security token. Please refresh the page.']);

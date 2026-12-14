@@ -53,7 +53,7 @@ $(function () {
   const read = () => (Array.isArray(bookingCache) ? bookingCache : []);
   const save = () => {};
   const money = (x) =>
-    "â‚±" +
+    "₱" +
     Number(String(x || 0).replace(/[^0-9.]/g, "") || 0).toLocaleString(
       "en-PH",
       { minimumFractionDigits: 2 },
@@ -182,7 +182,7 @@ $(function () {
         fit.size ? (fit.size === "custom" ? "Custom / not sure" : `Size ${fit.size}`) : "",
         fit.heightCm ? `${fit.heightCm} cm` : "",
         fit.weightKg ? `${fit.weightKg} kg` : "",
-      ].filter(Boolean).join(" Â· ") || "Not provided";
+      ].filter(Boolean).join(" · ") || "Not provided";
     };
     const rows = [
       ["Client", booking.clientName || booking.email],
@@ -229,7 +229,7 @@ $(function () {
       timeStyle: "short",
     }).format(new Date());
     popup.document.open();
-    popup.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(siteName)} Â· Booking ${escapeHtml(booking.code || booking.id)}</title><style>
+    popup.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(siteName)} · Booking ${escapeHtml(booking.code || booking.id)}</title><style>
       *{box-sizing:border-box}body{font:14px/1.5 "DM Sans",Arial,sans-serif;color:#302828;margin:32px auto;max-width:980px}
       .brand{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid #b78a58}
       .brand img{width:64px;height:64px;object-fit:contain}.brand-name{font:600 23px/1.2 Georgia,serif;color:#583b49}
@@ -243,11 +243,11 @@ $(function () {
       footer{margin-top:30px;padding-top:12px;border-top:1px solid #e4d9d5;color:#78686d;font-size:11px}
       @media print{body{margin:12mm auto}.heading{break-inside:avoid}h1{margin-top:0}}
       @media(max-width:600px){body{margin:16px}.heading{display:block}.printed-at{text-align:left;margin-top:8px}}
-    </style></head><body><header class="brand">${siteLogo ? `<img src="${escapeHtml(siteLogo)}" alt="${escapeHtml(siteName)} logo">` : ""}<span class="brand-name">${escapeHtml(siteName)}<small>Wedding Planner Â· Siargao Island</small></span></header>
-      <div class="heading"><div><h1>Wedding Booking Details</h1><p>Reservation reference: <strong>${escapeHtml(booking.code || booking.id || "â€”")}</strong></p></div><p class="printed-at">Printed ${escapeHtml(printedAt)}</p></div>
+    </style></head><body><header class="brand">${siteLogo ? `<img src="${escapeHtml(siteLogo)}" alt="${escapeHtml(siteName)} logo">` : ""}<span class="brand-name">${escapeHtml(siteName)}<small>Wedding Planner · Siargao Island</small></span></header>
+      <div class="heading"><div><h1>Wedding Booking Details</h1><p>Reservation reference: <strong>${escapeHtml(booking.code || booking.id || "—")}</strong></p></div><p class="printed-at">Printed ${escapeHtml(printedAt)}</p></div>
       <table><tbody>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</tbody></table>
       ${photos ? `<section><h2>Selected service photos</h2>${photos}</section>` : ""}
-      <footer>${escapeHtml(siteName)} Â· Wedding Planner Â· Siargao Island</footer>
+      <footer>${escapeHtml(siteName)} · Wedding Planner · Siargao Island</footer>
       <script>window.addEventListener("load",function(){window.print();});<\/script></body></html>`);
     popup.document.close();
   }
@@ -285,7 +285,7 @@ $(function () {
         <input type="date" id="bookingDateFilter" class="form-control" aria-label="Filter by wedding date">
         <button type="button" class="booking-date-toggle" aria-label="Open booking date calendar" aria-expanded="false" aria-controls="bookingDateCalendar"><i class="fa-regular fa-calendar" aria-hidden="true"></i></button>
         <section class="booking-date-calendar" id="bookingDateCalendar" role="dialog" aria-label="Choose a booking date" hidden>
-          <div class="booking-date-calendar-head"><button type="button" class="booking-date-prev" aria-label="Previous month">â€¹</button><strong class="booking-date-month" aria-live="polite"></strong><button type="button" class="booking-date-next" aria-label="Next month">â€º</button></div>
+          <div class="booking-date-calendar-head"><button type="button" class="booking-date-prev" aria-label="Previous month">‹</button><strong class="booking-date-month" aria-live="polite"></strong><button type="button" class="booking-date-next" aria-label="Next month">›</button></div>
           <div class="booking-date-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
           <div class="booking-date-days" aria-label="Dates"></div>
           <div class="booking-date-legend"><span><i class="booked"></i>Booked</span><span><i class="blocked"></i>Unavailable</span><span><i class="no-booking"></i>No active booking</span></div>
@@ -343,7 +343,7 @@ $(function () {
         days.appendChild(button);
       }
       if (focusedDate) days.querySelector(`[data-date="${focusedDate}"]`)?.focus({ preventScroll: true });
-      calendarStatus.textContent = state === "loading" ? "Loading booking datesâ€¦" : state === "error" ? "Booking status could not be loaded. You can still filter by date." : "Select any date to filter the booking list.";
+      calendarStatus.textContent = state === "loading" ? "Loading booking dates…" : state === "error" ? "Booking status could not be loaded. You can still filter by date." : "Select any date to filter the booking list.";
     }
     async function refreshDateCalendar() {
       const request = ++requestId;
@@ -434,8 +434,8 @@ $(function () {
               ).name ||
               "Wedding Booking",
           ),
-          $("<td>").text(b.weddingDate || b.eventDate || b.date || "â€”"),
-          $("<td>").text(b.guests || "â€”"),
+          $("<td>").text(b.weddingDate || b.eventDate || b.date || "—"),
+          $("<td>").text(b.guests || "—"),
           $("<td>").text(money(b.total)),
           $("<td>").append(
             $('<span class="status">')
@@ -504,7 +504,7 @@ $(function () {
             parts.push(`${fit.heightCm} cm`);
           if (fit.weightKg != null && fit.weightKg !== "")
             parts.push(`${fit.weightKg} kg`);
-          return parts.join(" Â· ");
+          return parts.join(" · ");
         };
         const selectedItems = [];
         const selectedItemsByKey = new Map();
@@ -558,8 +558,8 @@ $(function () {
           venueServiceItem?.image || venueServiceItem?.image_path,
         );
         const fields = {
-          "Client Information": `${b.clientName || "â€”"} | ${b.email || "â€”"} | ${b.phone || "â€”"}`,
-          "Wedding Details": `${b.weddingDate || "â€”"} | ${b.weddingType || "â€”"} | ${b.eventTime || "â€”"} | ${b.guests || "â€”"} guests`,
+          "Client Information": `${b.clientName || "—"} | ${b.email || "—"} | ${b.phone || "—"}`,
+          "Wedding Details": `${b.weddingDate || "—"} | ${b.weddingType || "—"} | ${b.eventTime || "—"} | ${b.guests || "—"} guests`,
           ...(!venueImage && b.venue ? { "Wedding Venue": b.venue } : {}),
           Guests: b.guests,
           Location: b.location || b.eventLocation,
@@ -588,7 +588,7 @@ $(function () {
           Phone: b.phone,
           Total: money(b.total),
           "Latest payment record status": b.paymentStatus || "not recorded",
-          "Payment reference": b.paymentReference || "â€”",
+          "Payment reference": b.paymentReference || "—",
           "Confirmation email": b.confirmationEmailStatus || "not queued",
         };
         const reservedBookingCategories = new Set([
@@ -624,11 +624,11 @@ $(function () {
               i.freebies.length,
           )
           .forEach((i) => {
-            fields[`Service Freebies â€” ${i.name}`] = i.freebies.join(" â€¢ ");
+            fields[`Service Freebies — ${i.name}`] = i.freebies.join(" • ");
           });
         if (Array.isArray(b.exclusiveFreebies) && b.exclusiveFreebies.length)
           fields["Exclusive Wedding Freebies"] =
-            b.exclusiveFreebies.join(" â€¢ ");
+            b.exclusiveFreebies.join(" • ");
         if (b.adminNotes) fields["Admin notes"] = b.adminNotes;
         const $detailsGrid = $details.find(".booking-details-grid");
         const appendDetailCard = ({
@@ -1112,7 +1112,7 @@ $(function () {
   }, 15000);
 });
 
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;
@@ -1273,9 +1273,9 @@ $(function () {
 })();
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   "use strict";
   if (window.__idaMotionReady) return;
@@ -1452,7 +1452,7 @@ $(function () {
     );
   });
 })();
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

@@ -192,8 +192,8 @@ $(function () {
         requireWord: false,
         singleAction: true,
         icon: notifications === "Enabled"
-          ? '<span aria-hidden="true">âœ“</span>'
-          : '<span aria-hidden="true">ðŸ”•</span>'
+          ? '<span aria-hidden="true">✓</span>'
+          : '<span aria-hidden="true">🔕</span>'
       });
       await loadSettings();
     } catch (err) {
@@ -650,7 +650,7 @@ $(function () {
   load();
 });
 
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;
@@ -811,9 +811,9 @@ $(function () {
 })();
 
 /* ============================================================
-   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor â€” scroll choreography and micro-interactions */
+/* Isla De Amor — scroll choreography and micro-interactions */
 (() => {
   "use strict";
   if (window.__idaMotionReady) return;
@@ -990,7 +990,7 @@ $(function () {
     );
   });
 })();
-/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
 (function () {
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

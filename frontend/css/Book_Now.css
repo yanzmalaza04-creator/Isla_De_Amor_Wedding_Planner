@@ -1,17 +1,17 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Great+Vibes&display=swap");
 
 /* ============================================================
-   ISLA DE AMOR â€” BOOK NOW
+   ISLA DE AMOR — BOOK NOW
    Luxury Romantic Wedding Planner
-   Rose Pink â€¢ Champagne Gold â€¢ Ivory â€¢ Deep Plum
+   Rose Pink • Champagne Gold • Ivory • Deep Plum
    Matching Homepage CSS + Bootstrap 5 integration
-   Responsive â€¢ Animated â€¢ Light/Dark Mode
+   Responsive • Animated • Light/Dark Mode
    Bootstrap 5 stylesheet is loaded before this file in Book_Now.html.
    Existing custom classes and theme variables intentionally remain unchanged.
 ============================================================ */
 
 /* ============================================================
-   1. THEME VARIABLES â€” LIGHT MODE
+   1. THEME VARIABLES — LIGHT MODE
 ============================================================ */
 
 :root {
@@ -69,7 +69,7 @@
 }
 
 /* ============================================================
-   2. DARK MODE â€” OCEAN BLUE / TEAL / GOLD
+   2. DARK MODE — OCEAN BLUE / TEAL / GOLD
 ============================================================ */
 
 body.dark-mode {
@@ -374,7 +374,7 @@ button:disabled {
 }
 
 /* ============================================================
-   4. NAVIGATION â€” SAME AS HOMEPAGE
+   4. NAVIGATION — SAME AS HOMEPAGE
 ============================================================ */
 
 .navbar {
@@ -1032,9 +1032,9 @@ body.dark-mode .nav-icon-btn:hover {
   }
 }
 /* ============================================================
-   7. BOOKING HERO â€” ISLA DE AMOR
-   Luxury Beach Wedding â€¢ Rose Pink â€¢ Champagne Gold â€¢ Ivory
-   Responsive: Desktop â€¢ Tablet â€¢ Mobile
+   7. BOOKING HERO — ISLA DE AMOR
+   Luxury Beach Wedding • Rose Pink • Champagne Gold • Ivory
+   Responsive: Desktop • Tablet • Mobile
 ============================================================ */
 
 .booking-hero {
@@ -3174,7 +3174,7 @@ body.dark-mode .footer-glow {
 }
 
 /* ============================================================
-   26. DARK MODE â€” COMPONENT OVERRIDES
+   26. DARK MODE — COMPONENT OVERRIDES
 ============================================================ */
 
 body.dark-mode.booking-page {
@@ -3351,20 +3351,20 @@ body.dark-mode .newsletter-input input {
 }
 
 /* ============================================================
-   27. RESPONSIVE â€” TABLET / LAPTOP (MAX 1100PX)
+   27. RESPONSIVE — TABLET / LAPTOP (MAX 1100PX)
 ============================================================ */
 
 /* ============================================================
-   28. RESPONSIVE â€” TABLET / SMALL LAPTOP (MAX 850PX)
+   28. RESPONSIVE — TABLET / SMALL LAPTOP (MAX 850PX)
 ============================================================ */
 
 /* ============================================================
-   29. RESPONSIVE â€” MOBILE (MAX 600PX)
+   29. RESPONSIVE — MOBILE (MAX 600PX)
    Matched with Home Page Mobile Breakpoint
 ============================================================ */
 
 /* ============================================================
-   30. RESPONSIVE â€” VERY SMALL MOBILE (MAX 380PX)
+   30. RESPONSIVE — VERY SMALL MOBILE (MAX 380PX)
 ============================================================ */
 
 /* ============================================================
@@ -3427,7 +3427,7 @@ body.dark-mode .newsletter-input input {
 }
 
 /* ============================================================
-   BOOK NOW DISPLAY HOTFIX â€” 24 NOV 2026
+   BOOK NOW DISPLAY HOTFIX — 24 NOV 2026
    Ensures the booking hero and its text remain visible even when
    shared frontend motion/theme styles are loaded after this file.
 ============================================================ */
@@ -3499,7 +3499,7 @@ body.booking-page .booking-shell > section {
 }
 
 /* ============================================================
-   MERGED: Frontend_Polish.css â€” customer-site visual polish
+   MERGED: Frontend_Polish.css — customer-site visual polish
    ============================================================ */
 /* Isla De Amor customer-site visual polish: shared by all front-end pages. */
 :root {
@@ -3793,7 +3793,7 @@ footer {
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor â€” cinematic UI motion system */
+/* Isla De Amor — cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ida-champagne: #c9a77b;
@@ -3979,7 +3979,7 @@ h3,
 }
 
 /* ============================================================
-   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   ELECTRIC LOGO — Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -4065,7 +4065,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   PAGE TRANSITIONS — shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter {
   opacity: 0;
@@ -4090,7 +4090,7 @@ body[data-theme="dark"] [data-electric-logo],
   }
 }
 
-/* BOOK NOW â€” FIX BLURRED CONTENT */
+/* BOOK NOW — FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -4372,7 +4372,7 @@ body.dark-mode [style*="background-color:#fff"] {
   }
 }
 /* ===== End theme adaptation ===== */
-/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning,
 body.theme-transitioning *,
 body.theme-transitioning *::before,
@@ -4399,7 +4399,7 @@ body.theme-transitioning #guestThemeToggle {
 }
 
 /* ============================================================
-   ISLA DE AMOR â€” REFERENCE-INSPIRED GLOBAL BACKDROP
+   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
    CSS-only, lightweight, theme-aware animated waves + particles.
    Added in-place to this page's existing stylesheet.
 ============================================================ */
