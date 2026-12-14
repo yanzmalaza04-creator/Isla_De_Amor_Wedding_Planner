@@ -2142,6 +2142,17 @@ body.dark-mode .nav-icon-btn:hover {
   max-width: 100%;
 }
 
+.fit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.fit-fields .field {
+  max-width: 100%;
+}
+
 .booking-form select {
   cursor: pointer;
 }
@@ -2149,6 +2160,12 @@ body.dark-mode .nav-icon-btn:hover {
 .booking-form select option {
   background: var(--surface);
   color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .fit-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ============================================================

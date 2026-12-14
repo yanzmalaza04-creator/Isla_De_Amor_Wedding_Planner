@@ -1099,7 +1099,7 @@ body.admin-page {
 }
 .admin-page-content .empty::before,
 .admin-page-content .empty-gallery::before {
-  content: "✧";
+  content: "\2727";
   display: block;
   margin-bottom: 8px;
   color: #bd9290;
@@ -3876,3 +3876,32 @@ body.dark-mode
   :is(span, i, svg) {
   color: inherit !important;
 }
+
+/* Moved from Message.php */
+body.admin-role-staff .thread-archive,
+body.admin-role-staff .thread-delete,
+body.admin-role-staff .message-reaction,
+body.admin-role-staff .edit-message,
+body.admin-role-staff .delete-message,
+body.admin-role-staff .ida-notif-bell{display:none!important}
+
+/* Moved from Message.php */
+.sidebar-count {
+                margin-left: auto;
+                min-width: 19px;
+                padding: 2px 6px;
+                border-radius: 20px;
+                background: #b97978;
+                color: #fff;
+                text-align: center;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+
+            .sidebar-count[hidden] {
+                display: none !important;
+            }
+
+            .sidebar-menu a .nav-current {
+                margin-left: 4px;
+            }

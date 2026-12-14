@@ -1918,7 +1918,7 @@ body.dark-mode .btn-secondary {
 
     color: #ffffff;
 }
-            
+
 
 /* ============================================================
    14. PACKAGE COLOR VARIANTS
@@ -2281,6 +2281,44 @@ body.dark-mode .package-note i {
     padding: 10px 12px;
 
     font-size: .76rem;
+}
+.service-availability-badge {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    margin: 0 0 10px;
+    padding: 5px 10px;
+    border: 1px solid #efb6b8;
+    border-radius: 999px;
+    background: #fff0f0;
+    color: #b4232f;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.service-unavailable {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-color: #b4232f !important;
+    background: #b4232f !important;
+    color: #fff !important;
+    opacity: .88;
+    cursor: not-allowed;
+    text-align: center;
+}
+.service-section .service-availability-badge {
+    position: absolute;
+    z-index: 2;
+    top: 12px;
+    left: 12px;
+    margin: 0;
+}
+.package-image .service-availability-badge {
+    position: absolute;
+    z-index: 2;
+    top: 12px;
+    left: 12px;
+    margin: 0;
 }
 
 

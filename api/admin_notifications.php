@@ -75,6 +75,7 @@ try {
 
         anJson(200, [
             'success' => true,
+            'account_id' => $adminId,
             'notifications' => $notificationsEnabled ? $rows : [],
             'unread' => $notificationsEnabled ? $unreadCount : 0,
             'counts' => $counts,

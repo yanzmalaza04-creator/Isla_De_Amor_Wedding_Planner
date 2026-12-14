@@ -9,4 +9,8 @@ foreach ($cases as $input => $expected) {
 foreach (['-1', '0.001', '1e3', '', '10000000000', '1,000', '.50', [], true] as $input) {
     if (paymentCentavos($input) !== null) throw new RuntimeException('Invalid amount accepted: ' . get_debug_type($input));
 }
+foreach (['100.00' => '50.00', '100.01' => '50.01', '0.01' => '0.01'] as $total => $deposit) {
+    if (paymentDepositAmount($total) !== $deposit) throw new RuntimeException('Invalid 50% deposit for ' . $total);
+}
+if (paymentDepositAmount('0.00') !== null) throw new RuntimeException('A zero deposit total was accepted.');
 echo "Payment amount validation passed.\n";

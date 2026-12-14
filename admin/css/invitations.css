@@ -1,0 +1,54 @@
+/* Moved from Invitations_admin.php */
+body {
+      background: #fbf7f0;
+      color: #2f2925;
+      font-family: Arial, sans-serif
+    }
+
+    .admin-topography-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100% !important;
+      height: 100% !important;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 36px auto;
+      padding: 0 18px
+    }
+
+    .panel {
+      background: #fffdf9;
+      border: 1px solid #e9dfd5;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px #4930270d
+    }
+
+    h1,
+    h2 {
+      color: #493027
+    }
+
+    .table {
+      --bs-table-bg: transparent
+    }
+
+    .muted {
+      color: #786f68
+    }
+
+    body.admin-page.dark-mode .panel {
+      background: var(--ida-admin-surface) !important;
+      border-color: var(--ida-admin-border) !important
+    }
+
+    body.admin-page.dark-mode .muted {
+      color: var(--ida-admin-muted) !important
+    }

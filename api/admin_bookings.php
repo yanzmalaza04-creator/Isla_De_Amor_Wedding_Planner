@@ -77,6 +77,38 @@ try {
                     b.gown_name, b.suit_name, b.theme, b.guest_count,
                     b.special_requests, b.admin_notes, b.total_amount, b.status, b.venue_address, b.extra_data,
                     b.created_at, COALESCE(p.name, b.package_name) AS package_name,
+                    COALESCE(NULLIF(p.image_path, ''), (
+                        SELECT package_service.image_path
+                        FROM services package_service
+                        WHERE package_service.category = 'packages'
+                          AND package_service.status = 'published'
+                          AND (
+                              package_service.service_key = CONCAT('pkg-', p.package_code)
+                              OR package_service.service_key = p.package_code
+                              OR package_service.name = COALESCE(p.name, b.package_name)
+                          )
+                        ORDER BY CASE
+                            WHEN package_service.service_key = CONCAT('pkg-', p.package_code) THEN 0
+                            WHEN package_service.service_key = p.package_code THEN 1
+                            ELSE 2
+                        END, package_service.id
+                        LIMIT 1
+                    )) AS package_image,
+                    (SELECT package_service.extra_data
+                     FROM services package_service
+                     WHERE package_service.category = 'packages'
+                       AND package_service.status = 'published'
+                       AND (
+                           package_service.service_key = CONCAT('pkg-', p.package_code)
+                           OR package_service.service_key = p.package_code
+                           OR package_service.name = COALESCE(p.name, b.package_name)
+                       )
+                     ORDER BY CASE
+                         WHEN package_service.service_key = CONCAT('pkg-', p.package_code) THEN 0
+                         WHEN package_service.service_key = p.package_code THEN 1
+                         ELSE 2
+                     END, package_service.id
+                     LIMIT 1) AS package_extra_data,
                     (SELECT pay.payment_method FROM payments pay WHERE pay.booking_id = b.id ORDER BY pay.id DESC LIMIT 1) AS payment_method,
                     (SELECT pay.status FROM payments pay WHERE pay.booking_id = b.id ORDER BY pay.id DESC LIMIT 1) AS payment_status,
                     (SELECT pay.reference_code FROM payments pay WHERE pay.booking_id = b.id ORDER BY pay.id DESC LIMIT 1) AS payment_reference,
@@ -89,9 +121,46 @@ try {
         $bookings = [];
         $rows = $stmt->fetchAll();
         $itemsByBooking = [];
+        $serviceImagesByName = [];
+        $normalizeImageName = static function (string $name): string {
+            $name = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+            $name = str_replace('&', ' and ', $name);
+            return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $name) ?? '');
+        };
+        $resolveImagePath = static function (mixed $path): string {
+            if (!is_string($path)) return '';
+            $path = str_replace('\\', '/', ltrim(trim($path), '/'));
+            if ($path === '' || in_array('..', explode('/', $path), true) || !is_file(app_path($path))) return '';
+            return url($path);
+        };
+        foreach ($pdo->query("SELECT name, image_path, gallery_images FROM services WHERE status = 'published' AND category <> 'packages'") as $serviceImage) {
+            $nameKey = $normalizeImageName((string)$serviceImage['name']);
+            if ($nameKey === '') continue;
+            $gallery = json_decode((string)($serviceImage['gallery_images'] ?? ''), true);
+            $candidates = is_array($gallery) ? $gallery : [];
+            $candidates[] = $serviceImage['image_path'] ?? '';
+            foreach ($candidates as $candidate) {
+                $imageUrl = $resolveImagePath($candidate);
+                if ($imageUrl !== '') {
+                    $serviceImagesByName[$nameKey] = $imageUrl;
+                    break;
+                }
+            }
+        }
         if ($rows) {
-            $itemRows = $pdo->query("SELECT booking_id, service_id, item_name, category, unit_price, quantity, line_total
-                FROM booking_items ORDER BY booking_id, id");
+            $itemRows = $pdo->query("SELECT bi.booking_id, bi.service_id, bi.item_name, bi.category, bi.unit_price, bi.quantity, bi.line_total,
+                    COALESCE(NULLIF(s.image_path, ''), NULLIF(selected_package.image_path, ''), (
+                        SELECT p.image_path
+                        FROM packages p
+                        WHERE bi.category = 'packages' AND p.name = bi.item_name
+                        LIMIT 1
+                    )) AS image_path
+                FROM booking_items bi
+                LEFT JOIN services s ON s.id = bi.service_id
+                LEFT JOIN bookings item_booking ON item_booking.id = bi.booking_id
+                LEFT JOIN packages selected_package
+                    ON bi.category = 'packages' AND selected_package.id = item_booking.package_id
+                ORDER BY bi.booking_id, bi.id");
             foreach ($itemRows as $item) $itemsByBooking[(int)$item['booking_id']][] = $item;
         }
         foreach ($rows as $row) {
@@ -104,12 +173,36 @@ try {
                     'price'    => (float)$item['unit_price'],
                     'quantity' => (int)$item['quantity'],
                     'total'    => (float)$item['line_total'],
+                    'image'    => (string)($item['image_path'] ?? ''),
                     'freebies' => [],
                 ];
             }
 
             $extra = json_decode((string)($row['extra_data'] ?? ''), true);
             $bookingDetails = is_array($extra['bookingDetails'] ?? null) ? $extra['bookingDetails'] : [];
+            $packageExtraData = json_decode((string)($row['package_extra_data'] ?? ''), true);
+            $inclusionImages = is_array($packageExtraData['inclusion_images'] ?? null)
+                ? $packageExtraData['inclusion_images']
+                : [];
+            $packageImagesByName = [];
+            foreach ($inclusionImages as $inclusionName => $imagePath) {
+                if (!is_string($inclusionName)) continue;
+                $nameKey = $normalizeImageName($inclusionName);
+                $imageUrl = $resolveImagePath($imagePath);
+                if ($nameKey !== '' && $imageUrl !== '') {
+                    $packageImagesByName[$nameKey] = $imageUrl;
+                }
+            }
+            $packageFreebies = is_array($bookingDetails['weddingPackage']['freebies'] ?? null)
+                ? array_values(array_filter($bookingDetails['weddingPackage']['freebies'], 'is_string'))
+                : [];
+            $packageFreebieItems = array_map(static function (string $name) use ($normalizeImageName, $packageImagesByName, $serviceImagesByName): array {
+                $nameKey = $normalizeImageName($name);
+                return [
+                    'name' => $name,
+                    'image' => $packageImagesByName[$nameKey] ?? $serviceImagesByName[$nameKey] ?? '',
+                ];
+            }, $packageFreebies);
             $serviceSnapshots = is_array($bookingDetails['selectedServices'] ?? null) ? $bookingDetails['selectedServices'] : [];
             $freebiesByService = [];
             foreach ($serviceSnapshots as $snapshot) {
@@ -132,6 +225,7 @@ try {
                 'email'       => (string)$row['client_email'],
                 'phone'       => (string)($row['client_phone'] ?? ''),
                 'package'     => (string)($row['package_name'] ?? ''),
+                'packageImage' => (string)($row['package_image'] ?? ''),
                 'weddingDate' => (string)($row['wedding_date'] ?? ''),
                 'weddingType' => (string)($row['wedding_type'] ?? ''),
                 'eventTime'   => (string)($row['event_time'] ?? ''),
@@ -146,7 +240,8 @@ try {
                 'otherServices' => array_values(array_map(static fn($v) => (string)($v['name'] ?? ''), $bookingDetails['additionalWeddingServices'] ?? [])),
                 'honeymoonExperience' => array_values(array_map(static fn($v) => (string)($v['name'] ?? ''), $bookingDetails['honeymoonExperience'] ?? [])),
                 'romanticExtras' => array_values(array_map(static fn($v) => (string)($v['name'] ?? ''), $bookingDetails['specialRomanticExtras'] ?? [])),
-                'packageFreebies' => $bookingDetails['weddingPackage']['freebies'] ?? [],
+                'packageFreebies' => $packageFreebies,
+                'packageFreebieItems' => $packageFreebieItems,
                 'exclusiveFreebies' => $bookingDetails['exclusiveWeddingFreebies'] ?? [],
                 'loveStory' => (string)($bookingDetails['loveStory'] ?? ''),
                 'loveMeter' => (int)($bookingDetails['yourLoveMeter'] ?? 0),
@@ -343,9 +438,10 @@ try {
             ensureCalendarBlocksTable($pdo);
             $dateLock = bookingAcquireDateLock($pdo, (string)$bookingDate);
         }
+        $emailStatus = null;
         $pdo->beginTransaction();
         try {
-            $bookingStmt = $pdo->prepare('SELECT id,user_id,booking_code,status,client_name,wedding_date FROM bookings WHERE id=? LIMIT 1 FOR UPDATE');
+            $bookingStmt = $pdo->prepare('SELECT id,user_id,booking_code,status,client_name,wedding_date,total_amount FROM bookings WHERE id=? LIMIT 1 FOR UPDATE');
             $bookingStmt->execute([(int)$bookingId]);
             $bookingRow = $bookingStmt->fetch(PDO::FETCH_ASSOC);
             if (!$bookingRow) {
@@ -372,9 +468,29 @@ try {
             $stmt->execute([$status, (int)$bookingId]);
             $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'admin',?,?,?,'status_changed',?)")
                 ->execute([(int)$bookingId, $bookingRow['booking_code'], $bookingRow['user_id'], (int)$admin['id'], $oldStatus, $status, 'Admin changed status from ' . $oldStatus . ' to ' . $status]);
-            $emailJobId = $status === 'confirmed' ? queueBookingConfirmation($pdo, (int)$bookingId, (int)$pdo->lastInsertId()) : null;
+            $statusEventId = (int)$pdo->lastInsertId();
+            $emailJobId = null;
+            if ($status === 'confirmed') {
+                $emailJobId = queueBookingConfirmation($pdo, (int)$bookingId, $statusEventId);
+            } elseif ($status === 'cancelled') {
+                try {
+                    $emailJobId = queueBookingCancellation($pdo, (int)$bookingId, $statusEventId);
+                } catch (BookingEmailSetupException $error) {
+                    $emailStatus = 'not_configured';
+                    error_log('Booking cancelled, but cancellation email setup is incomplete.');
+                }
+            }
             if (!empty($bookingRow['user_id'])) {
-                $labels = ['confirmed' => 'Your wedding booking has been confirmed by Isla De Amor Wedding Planner.', 'rejected' => 'Your wedding booking request has been rejected by the administrator.', 'cancelled' => 'Your wedding booking has been cancelled by the administrator.', 'completed' => 'Your wedding booking is marked completed.', 'pending' => 'Your booking is awaiting confirmation.'];
+                $deposit = paymentDepositAmount((string)$bookingRow['total_amount']);
+                $labels = [
+                    'confirmed' => $deposit === null
+                        ? 'Your wedding booking is confirmed. Please contact our team to verify payment arrangements.'
+                        : 'Your wedding booking is confirmed. A 50% deposit of ₱' . number_format((float)$deposit, 2) . ' is now due. Submit transfer proof from My Bookings; the reservation is secured after admin verification.',
+                    'rejected' => 'Your wedding booking request has been rejected by the administrator.',
+                    'cancelled' => 'Your wedding booking has been cancelled by the administrator.',
+                    'completed' => 'Your wedding booking is marked completed.',
+                    'pending' => 'Your booking is awaiting confirmation.',
+                ];
                 $pdo->prepare('INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,?,0)')
                     ->execute([(int)$bookingRow['user_id'], 'Booking ' . strtoupper($status) . ' · ' . $bookingRow['booking_code'], $labels[$status] ?? 'Your booking status was updated.', 'booking', 'My_bookings.php#booking-' . (int)$bookingId]);
             }
@@ -400,14 +516,17 @@ try {
             throw $txError;
         }
 
-        $emailStatus = null;
         if ($emailJobId !== null) {
             try { $emailStatus = deliverBookingEmail($pdo, $emailJobId); }
-            catch (Throwable $error) { error_log('Confirmation email remains queued.'); $emailStatus = 'queued'; }
+            catch (Throwable $error) { error_log('Booking status email remains queued.'); $emailStatus = 'queued'; }
         }
+        $message = 'Booking status updated to ' . ucfirst($status) . '.';
+        if ($emailStatus === 'queued') $message .= ' The customer email is queued for retry.';
+        elseif ($emailStatus === 'not_configured') $message .= ' Cancellation email is unavailable until the latest booking email migration is applied.';
+        elseif ($emailStatus === 'mail_not_configured') $message .= ' The customer email was not sent because SMTP is not configured on the server.';
         abJson(200, [
             'success' => true,
-            'message' => 'Booking status updated to ' . ucfirst($status) . '.',
+            'message' => $message,
             'emailStatus' => $emailStatus,
             'data'    => ['id' => (int)$bookingId, 'status' => ucfirst($status)],
         ]);
@@ -422,22 +541,59 @@ try {
             abJson(422, ['success' => false, 'message' => 'That payment status is not valid.']);
         }
 
+        $paymentColumns = $paymentStatus === 'paid'
+            ? $pdo->query("SHOW COLUMNS FROM payments")->fetchAll(PDO::FETCH_COLUMN)
+            : [];
+        $hasReceipt = in_array('receipt_path', $paymentColumns, true);
+        $paymentFields = $paymentStatus === 'paid'
+            ? 'id, payment_method, notes' . ($hasReceipt ? ', receipt_path' : '')
+            : 'id';
         $paymentExists = $pdo->prepare(
-            'SELECT id FROM payments WHERE booking_id = :booking_id ORDER BY id DESC LIMIT 1'
+            "SELECT $paymentFields FROM payments WHERE booking_id = :booking_id ORDER BY id DESC LIMIT 1"
         );
         $paymentExists->execute(['booking_id' => (int)$bookingId]);
-        $paymentId = $paymentExists->fetchColumn();
+        $payment = $paymentExists->fetch(PDO::FETCH_ASSOC);
 
-        if (!$paymentId) {
+        if (!$payment) {
             abJson(404, ['success' => false, 'message' => 'No payment record exists for this booking.']);
         }
 
-        paymentChangeStatus($pdo, (int)$paymentId, $paymentStatus);
+        if (
+            $paymentStatus === 'paid'
+            && in_array((string)($payment['payment_method'] ?? ''), ['GCash', 'Bank Transfer'], true)
+            && (!$hasReceipt || trim((string)($payment['receipt_path'] ?? '')) === '')
+        ) {
+            abJson(422, [
+                'success' => false,
+                'message' => 'A GCash/bank receipt must be available before this payment can be marked paid. Verify or record the payment from the Payments page.',
+            ]);
+        }
+
+        paymentChangeStatus($pdo, (int)$payment['id'], $paymentStatus);
+
+        $emailStatus = null;
+        if ($paymentStatus === 'paid') {
+            try {
+                $jobId = queuePaymentVerifiedEmail($pdo, (int)$payment['id']);
+                $emailStatus = deliverBookingEmail($pdo, $jobId);
+            } catch (BookingEmailSetupException $error) {
+                error_log('Booking payment updated, but email setup is incomplete.');
+                $emailStatus = 'not_configured';
+            } catch (Throwable $error) {
+                error_log('Booking payment updated, but its customer email could not be queued.');
+                $emailStatus = 'failed';
+            }
+        }
+        $message = 'Payment status updated to ' . ucfirst($paymentStatus) . '.';
+        if ($emailStatus === 'queued') $message .= ' The customer email is queued for retry.';
+        elseif ($emailStatus === 'not_configured') $message .= ' Customer email is unavailable until the booking-email migration and SMTP settings are configured.';
+        elseif ($emailStatus === 'mail_not_configured') $message .= ' The customer email was not sent because SMTP is not configured on the server.';
+        elseif ($emailStatus === 'failed') $message .= ' The customer email could not be queued; check the server logs.';
 
         abJson(200, [
             'success' => true,
-            'message' => 'Payment status updated to ' . ucfirst($paymentStatus) . '.',
-            'data' => ['id' => (int)$bookingId, 'paymentStatus' => $paymentStatus],
+            'message' => $message,
+            'data' => ['id' => (int)$bookingId, 'paymentStatus' => $paymentStatus, 'emailStatus' => $emailStatus],
         ]);
     }
 

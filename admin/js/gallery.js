@@ -43,117 +43,369 @@ $(function () {
   $(window).on("storage", refreshBadge);
 });
 
-/* Persistent gallery: uploads are stored on the server and recorded in MySQL. */
+/* Persistent gallery: uploads and publication status are stored in MySQL. */
 $(function () {
   const $grid = $("#galleryGrid");
   const $input = $("#imageUpload");
+  const $categoryFilters = $("#galleryCategoryFilters");
+  const $statusFilter = $("#galleryStatusFilter");
+  const $search = $("#gallerySearch");
   const endpoint = "../../api/gallery.php";
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
-  let category = "All";
+  const previewModal = document.getElementById("galleryPreviewModal");
+  let selectedCategory = "All";
+  let selectedStatus = "all";
+  let searchTerm = "";
   let images = [];
+  let loadSequence = 0;
+  let previewReturnFocus = null;
+  let previewImageId = null;
+  let previewCloseTimer = 0;
+  let previewOpenFrame = 0;
+
+  if (!$grid.length) return;
+
+  function updateSummary() {
+    const published = images.filter((item) => item.isPublished).length;
+    $("#galleryTotalCount").text(images.length);
+    $("#galleryPublishedCount").text(published);
+    $("#galleryArchivedCount").text(images.length - published);
+  }
+
+  function renderCategoryFilters() {
+    const categoryCounts = images.reduce((counts, item) => {
+      const category = String(item.category || "Wedding").trim();
+      if (category) counts.set(category, (counts.get(category) || 0) + 1);
+      return counts;
+    }, new Map());
+    const categories = [...categoryCounts.keys()].sort((a, b) => a.localeCompare(b));
+    if (selectedCategory !== "All" && !categories.includes(selectedCategory)) {
+      selectedCategory = "All";
+    }
+
+    $categoryFilters.empty();
+    const values = ["All", ...categories];
+    values.forEach((value) => {
+      const count = value === "All" ? images.length : categoryCounts.get(value) || 0;
+      const $button = $("<button type='button' class='nav-btn'>")
+        .attr("data-category", value)
+        .attr("aria-pressed", String(selectedCategory === value))
+        .toggleClass("active", selectedCategory === value);
+      $("<span class='gallery-filter-label'>")
+        .text(value === "All" ? "All photos" : value)
+        .appendTo($button);
+      $("<span class='gallery-filter-count'>")
+        .text(count)
+        .appendTo($button);
+      $categoryFilters.append($button);
+    });
+  }
 
   function render() {
-    const list =
-      category === "All"
-        ? images
-        : images.filter(
-            (x) =>
-              String(x.category || "").toLowerCase() === category.toLowerCase(),
-          );
+    const list = images.filter((item) => {
+      const categoryMatches =
+        selectedCategory === "All" ||
+        String(item.category || "Wedding").toLowerCase() === selectedCategory.toLowerCase();
+      const statusMatches =
+        selectedStatus === "all" ||
+        (selectedStatus === "published" && item.isPublished) ||
+        (selectedStatus === "archived" && !item.isPublished);
+      const haystack = `${item.name || ""} ${item.category || ""} ${item.alt || ""}`.toLowerCase();
+      return categoryMatches && statusMatches && haystack.includes(searchTerm);
+    });
+
     $grid.empty();
     if (!list.length) {
       $grid.append(
-        '<div class="empty-gallery">No gallery images in this category yet.</div>',
+        $("<p class='empty-gallery'>").text(
+          images.length
+            ? "No wedding photos match these filters."
+            : "No wedding photos have been uploaded yet.",
+        ),
       );
       return;
     }
+
     list.forEach((item) => {
-      const $card = $('<article class="gallery-card">');
-      $('<img loading="lazy">')
+      const $card = $("<article class='gallery-card'>")
+        .toggleClass("is-archived", !item.isPublished);
+      const $imageButton = $("<button type='button' class='gallery-image-button'>")
+        .attr("data-gallery-preview", item.id)
+        .attr("aria-label", `View photo: ${item.name || "Wedding highlight"}`);
+      $("<img loading='lazy'>")
         .attr({
           src: item.src,
           alt: item.alt || item.name || "Wedding gallery image",
         })
-        .appendTo($card);
-      const $meta = $(
-        '<div class="d-flex justify-content-between align-items-center mt-2">',
-      );
-      $('<span class="badge gallery-category-badge">')
+        .on("error", function () {
+          this.onerror = null;
+          this.src = "../../images/hero/placeholder.svg";
+        })
+        .appendTo($imageButton);
+
+      const $body = $("<div class='gallery-card-body'>");
+      const $topline = $("<div class='gallery-card-topline'>");
+      $("<span class='badge gallery-category-badge'>")
         .text(item.category || "Wedding")
-        .appendTo($meta);
-      $(
-        '<button class="delete-image-btn" type="button" title="Remove image from public gallery"><i class="fa-solid fa-trash"></i></button>',
-      )
+        .appendTo($topline);
+      $("<span class='gallery-publication-status'>")
+        .toggleClass("is-published", item.isPublished)
+        .text(item.isPublished ? "Published" : "Archived")
+        .appendTo($topline);
+      $("<h2 class='gallery-card-title'>")
+        .text(item.name || "Wedding highlight")
+        .appendTo($body);
+
+      const $actions = $("<div class='gallery-card-actions'>");
+      $("<button type='button' class='gallery-view-button'>")
+        .attr("data-gallery-preview", item.id)
+        .text("View photo")
+        .appendTo($actions);
+      $("<button type='button' class='gallery-status-button'>")
+        .attr("data-gallery-status", item.isPublished ? "unpublish" : "publish")
         .attr("data-id", item.id)
-        .appendTo($meta);
-      $card.append($meta);
+        .text(item.isPublished ? "Archive" : "Restore")
+        .appendTo($actions);
+
+      $body.append($topline, $actions);
+      $card.append($imageButton, $body);
       $grid.append($card);
     });
   }
 
   async function loadGallery() {
-    $grid.html('<p class="empty-gallery">Loading gallery...</p>');
+    const request = ++loadSequence;
+    $grid.html("<p class='empty-gallery'>Loading wedding photos...</p>");
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(`${endpoint}?scope=admin`, {
         credentials: "same-origin",
         cache: "no-store",
+        headers: { Accept: "application/json" },
       });
       const data = await response.json();
-      if (!response.ok || !data.ok)
-        throw new Error(data.message || "Could not load gallery.");
+      if (request !== loadSequence) return false;
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Could not load the wedding gallery.");
+      }
       images = Array.isArray(data.images) ? data.images : [];
+      renderCategoryFilters();
+      updateSummary();
       render();
+      return true;
     } catch (error) {
-      $grid.text(error.message || "Could not load gallery.");
+      if (request !== loadSequence) return false;
+      $grid.text(error.message || "Could not load the wedding gallery.");
+      return false;
     }
   }
 
-  $(".add-btn").on("click", () => $input.trigger("click"));
-  $(".nav-btn").on("click", function () {
-    $(".nav-btn").removeClass("active");
-    $(this).addClass("active");
-    category = $(this).text().trim();
+  function openPreview(item, trigger) {
+    if (!previewModal || !item) return;
+    previewReturnFocus = trigger;
+    previewImageId = Number(item.id);
+    const previewImage = document.getElementById("galleryPreviewImage");
+    previewImage.classList.remove("is-revealed");
+    previewImage.alt =
+      item.alt || item.name || "Wedding gallery image";
+    previewImage.onload = () => previewImage.classList.add("is-revealed");
+    previewImage.onerror = () => {
+      previewImage.onerror = null;
+      previewImage.classList.remove("is-revealed");
+      previewImage.alt = "Wedding gallery photo could not be loaded; upload a replacement image.";
+      previewImage.src = "../../images/hero/placeholder.svg";
+    };
+    previewImage.src = item.src;
+    document.getElementById("galleryPreviewTitle").textContent =
+      item.name || "Wedding highlight";
+    document.getElementById("galleryPreviewCategory").textContent =
+      item.category || "Wedding";
+    document.getElementById("galleryPreviewStatus").textContent =
+      item.isPublished
+        ? "Published on the customer site"
+        : "Archived and hidden from the customer site";
+    document.getElementById("galleryEditTitle").value = item.name || "";
+    document.getElementById("galleryEditCategory").value = item.category || "Wedding";
+    document.getElementById("galleryEditAlt").value = item.alt || "";
+    window.clearTimeout(previewCloseTimer);
+    window.cancelAnimationFrame(previewOpenFrame);
+    previewModal.hidden = false;
+    previewModal.setAttribute("aria-hidden", "false");
+    previewOpenFrame = requestAnimationFrame(() => {
+      if (!previewModal.hidden && previewModal.getAttribute("aria-hidden") === "false") {
+        previewModal.classList.add("is-open");
+      }
+    });
+    document.getElementById("galleryPreviewClose").focus();
+  }
+
+  function closePreview() {
+    if (!previewModal || previewModal.hidden) return;
+    window.cancelAnimationFrame(previewOpenFrame);
+    previewModal.classList.remove("is-open");
+    previewModal.setAttribute("aria-hidden", "true");
+    if (previewReturnFocus?.isConnected) previewReturnFocus.focus();
+    else $(".add-btn").trigger("focus");
+    previewReturnFocus = null;
+    previewImageId = null;
+    window.clearTimeout(previewCloseTimer);
+    previewCloseTimer = window.setTimeout(() => {
+      if (!previewModal.classList.contains("is-open")) previewModal.hidden = true;
+    }, 240);
+  }
+
+  $("#galleryEditForm").on("submit", async function (event) {
+    event.preventDefault();
+    if (!previewImageId) return;
+    const form = this;
+    const saveButton = form.querySelector("button[type='submit']");
+    const payload = {
+      action: "update",
+      id: previewImageId,
+      title: document.getElementById("galleryEditTitle").value.trim(),
+      category: document.getElementById("galleryEditCategory").value.trim(),
+      alt: document.getElementById("galleryEditAlt").value.trim(),
+    };
+    if (!payload.title || !payload.category) {
+      window.IslaDeleteConfirm.error("Photo title and category are required.");
+      return;
+    }
+
+    saveButton.disabled = true;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        credentials: "same-origin",
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Could not save photo details.");
+      }
+      if (!(await loadGallery())) {
+        window.IslaDeleteConfirm.error(
+          "Photo details were saved, but the gallery could not refresh. Please reload the page.",
+        );
+        return;
+      }
+      const updatedItem = images.find((item) => Number(item.id) === previewImageId);
+      if (updatedItem) {
+        document.getElementById("galleryPreviewTitle").textContent = updatedItem.name;
+        document.getElementById("galleryPreviewCategory").textContent = updatedItem.category;
+        const previewImage = document.getElementById("galleryPreviewImage");
+        previewImage.classList.remove("is-revealed");
+        previewImage.alt = updatedItem.alt;
+        previewImage.src = updatedItem.src;
+      }
+      window.IslaDeleteConfirm.success(data.message || "Photo details saved.");
+    } catch (error) {
+      window.IslaDeleteConfirm.error(error.message || "Could not save photo details.");
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  $("#galleryPreviewClose").on("click", closePreview);
+  $(previewModal).on("click", function (event) {
+    if (event.target === previewModal || $(event.target).is("[data-gallery-preview-close]")) {
+      closePreview();
+    }
+  });
+  $(document).on("keydown", function (event) {
+    if (!previewModal || previewModal.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePreview();
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      $("#galleryPreviewClose").trigger("focus");
+    }
+  });
+
+  $(".add-btn:not(.gallery-organize-btn)").on("click", () => $input.trigger("click"));
+  $("#galleryOrganizeFolders").on("click", async function () {
+    const button = this;
+    if (!await window.IslaUI.confirm(
+      "Move locally managed gallery photos into folders named after their saved categories? Missing and external images will be skipped.",
+      { confirmLabel: "Organize", cancelLabel: "Cancel" },
+    )) return;
+    button.disabled = true;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        credentials: "same-origin",
+        body: JSON.stringify({ action: "organize" }),
+      });
+      const data = await response.json();
+      const refreshed = await loadGallery();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Some gallery photos could not be organized.");
+      }
+      if (!refreshed) {
+        throw new Error("Photos were organized, but the gallery could not refresh. Reload the page to see the current list.");
+      }
+      window.IslaDeleteConfirm.success(data.message);
+    } catch (error) {
+      window.IslaDeleteConfirm.error(error.message || "Gallery folders could not be organized.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $categoryFilters.on("click", "[data-category]", function () {
+    selectedCategory = String($(this).attr("data-category") || "All");
+    renderCategoryFilters();
     render();
+  });
+  $statusFilter.on("change", function () {
+    selectedStatus = String(this.value || "all");
+    render();
+  });
+  $search.on("input", function () {
+    searchTerm = String(this.value || "").trim().toLowerCase();
+    render();
+  });
+  $grid.on("click", "[data-gallery-preview]", function () {
+    const item = images.find(
+      (image) => Number(image.id) === Number($(this).attr("data-gallery-preview")),
+    );
+    openPreview(item, this);
   });
 
   $input.on("change", async function () {
     const files = Array.from(this.files || []);
     if (!files.length) return;
-    const selectedCategory = await window.IslaUI.input(
-      "Choose category: Beach, Garden, or Resort",
-      "Beach",
+    const category = await window.IslaUI.input(
+      "Enter a wedding photo category (for example: Beach Ceremony, Garden, Reception, Bridal Details)",
+      "Wedding Moments",
     );
-    if (selectedCategory === null) {
+    if (category === null) {
       this.value = "";
       return;
     }
-    const normalized = ["Beach", "Garden", "Resort"].find(
-      (x) => x.toLowerCase() === selectedCategory.trim().toLowerCase(),
-    );
-    if (!normalized) {
-      window.IslaUI.notice("Please use Beach, Garden, or Resort.");
+    const normalizedCategory = category.trim();
+    if (!normalizedCategory || normalizedCategory.length > 100) {
+      window.IslaUI.notice("Enter a category between 1 and 100 characters.");
       this.value = "";
       return;
     }
 
+    let uploaded = 0;
     for (const file of files) {
-      if (
-        !["image/jpeg", "image/png", "image/gif", "image/webp"].includes(
-          file.type,
-        )
-      ) {
-        window.IslaUI.notice(file.name + ": only JPG, PNG, GIF, and WEBP images are allowed.");
+      if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
+        window.IslaUI.notice(`${file.name}: only JPG, PNG, GIF, and WEBP images are allowed.`);
         continue;
       }
       if (file.size > 4 * 1024 * 1024) {
-        window.IslaUI.notice(file.name + ": image must be 4 MB or smaller.");
+        window.IslaUI.notice(`${file.name}: image must be 4 MB or smaller.`);
         continue;
       }
+      const title = file.name.replace(/\.[^.]+$/, "");
       const form = new FormData();
       form.append("action", "upload");
-      form.append("category", normalized);
-      form.append("title", file.name.replace(/\.[^.]+$/, ""));
-      form.append("alt", file.name.replace(/\.[^.]+$/, ""));
+      form.append("category", normalizedCategory);
+      form.append("title", title);
+      form.append("alt", title);
       form.append("image", file);
       try {
         const response = await fetch(endpoint, {
@@ -163,44 +415,66 @@ $(function () {
           credentials: "same-origin",
         });
         const data = await response.json();
-        if (!response.ok || !data.ok)
+        if (!response.ok || !data.ok) {
           throw new Error(data.message || "Upload failed.");
+        }
+        uploaded += 1;
       } catch (error) {
-        window.IslaUI.notice(file.name + ": " + (error.message || "Upload failed."));
+        window.IslaUI.notice(`${file.name}: ${error.message || "Upload failed."}`);
       }
     }
     this.value = "";
-    await loadGallery();
+    const refreshed = await loadGallery();
+    if (uploaded && refreshed) {
+      window.IslaDeleteConfirm.success(
+        `${uploaded} wedding photo${uploaded === 1 ? "" : "s"} uploaded and saved.`,
+      );
+    } else if (uploaded) {
+      window.IslaDeleteConfirm.error(
+        "The upload was saved, but the gallery could not refresh. Please reload the page.",
+      );
+    }
   });
 
-  $(document).on("click", ".delete-image-btn", async function () {
-    const id = Number($(this).attr("data-id"));
-    if (!id) return;
-    await window.IslaDeleteConfirm.run(
-      {
-        title: "Remove Gallery Image?",
+  $grid.on("click", "[data-gallery-status]", async function () {
+    const button = this;
+    const id = Number($(button).attr("data-id"));
+    const action = String($(button).attr("data-gallery-status") || "");
+    if (!id || !["publish", "unpublish"].includes(action)) return;
+    if (action === "unpublish") {
+      const confirmed = await window.IslaDeleteConfirm.confirm({
+        title: "Archive this wedding photo?",
         description:
-          "This removes the image from the public gallery. The original uploaded file will be preserved.",
-        confirmLabel: "Remove Image",
-        word: "DELETE",
-      },
-      async () => {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
-          credentials: "same-origin",
-          body: JSON.stringify({ action: "unpublish", id }),
-        });
-        const data = await response.json();
-        if (!response.ok || !data.ok)
-          throw new Error(data.message || "Could not remove image.");
-        await loadGallery();
-      },
-    ).catch((error) =>
-      window.IslaDeleteConfirm.error(
-        error.message || "Could not remove image.",
-      ),
-    );
+          "The photo will be hidden from the customer site. The uploaded file and gallery record will be kept.",
+        confirmLabel: "Archive Photo",
+        requireWord: false,
+      });
+      if (!confirmed) return;
+    }
+
+    button.disabled = true;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        credentials: "same-origin",
+        body: JSON.stringify({ action, id }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Could not update the photo.");
+      }
+      if (!(await loadGallery())) {
+        window.IslaDeleteConfirm.error(
+          "The photo status was saved, but the gallery could not refresh. Please reload the page.",
+        );
+        return;
+      }
+      window.IslaDeleteConfirm.success(data.message || "Gallery photo updated.");
+    } catch (error) {
+      button.disabled = false;
+      window.IslaDeleteConfirm.error(error.message || "Could not update the photo.");
+    }
   });
 
   loadGallery();
@@ -252,339 +526,8 @@ $(function () {
 })();
 
 /* Isla De Amor delete-confirmation helper embedded in existing page JS */
-/* Shared Isla De Amor confirmation dialog for irreversible actions. */
-(function () {
-  "use strict";
-  if (window.IslaDeleteConfirm) return;
-  const esc = (value) =>
-    String(value ?? "").replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[c],
-    );
-  let modal = null,
-    resolver = null,
-    busy = false,
-    runBusy = false;
-  function toast(message, type) {
-    let node = document.querySelector(".ida-global-toast");
-    if (!node) {
-      node = document.createElement("div");
-      node.className = "ida-global-toast";
-      node.setAttribute("role", "status");
-      document.body.appendChild(node);
-    }
-    node.textContent = String(message || "");
-    node.dataset.type = type || "success";
-    node.classList.add("visible");
-    clearTimeout(node._hideTimer);
-    node._hideTimer = setTimeout(() => node.classList.remove("visible"), 3600);
-  }
-  function ensure() {
-    if (modal) return;
-    modal = document.createElement("div");
-    modal.className = "ida-delete-overlay";
-    modal.hidden = true;
-    modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">⌫</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
-    document.body.appendChild(modal);
-    const input = modal.querySelector("#ida-delete-word"),
-      button = modal.querySelector(".ida-delete-confirm");
-    input.addEventListener("input", () => {
-      const word = modal.dataset.required || "";
-      const valid = input.value.trim() === word;
-      button.disabled = !valid || busy;
-      modal.querySelector(".ida-delete-validation").textContent = valid
-        ? "Confirmation word accepted."
-        : "The word must match exactly (case-sensitive).";
-    });
-    modal
-      .querySelector(".ida-delete-cancel")
-      .addEventListener("click", () => close(false));
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal && !busy) close(false);
-    });
-    modal.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !busy) close(false);
-    });
-    button.addEventListener("click", () => {
-      if (busy) return;
-      const word = modal.dataset.required || "";
-      if (word && input.value.trim() !== word) return;
-      busy = true;
-      button.disabled = true;
-      modal.querySelector(".ida-delete-cancel").disabled = true;
-      button.querySelector(".ida-delete-btn-text").textContent = "Processing…";
-      button.querySelector(".ida-delete-spinner").hidden = false;
-      if (modal.dataset.keepOpen === "1") {
-        const done = resolver;
-        resolver = null;
-        if (done) done(true);
-        return;
-      }
-      close(true);
-    });
-  }
-  function close(value) {
-    if (!modal) return;
-    const done = resolver;
-    resolver = null;
-    busy = false;
-    modal.classList.remove("is-open");
-    modal.querySelector(".ida-delete-confirm").disabled = true;
-    modal.querySelector(".ida-delete-cancel").disabled = false;
-    modal.querySelector(".ida-delete-spinner").hidden = true;
-    modal.querySelector(".ida-delete-btn-text").textContent =
-      modal.dataset.confirmLabel || "Confirm Delete";
-    modal.querySelector("#ida-delete-word").value = "";
-    setTimeout(() => {
-      modal.hidden = true;
-      document.body.classList.remove("ida-delete-modal-open");
-      done(value);
-    }, 180);
-  }
-  function confirm(options = {}) {
-    ensure();
-    if (resolver || runBusy) return Promise.resolve(false);
-    const word = options.requireWord === false ? "" : options.word || "DELETE";
-    modal.dataset.required = word;
-    modal.dataset.confirmLabel = options.confirmLabel || "Confirm Delete";
-    modal.dataset.keepOpen = options.keepOpen ? "1" : "0";
-    modal.querySelector("#ida-delete-title").textContent =
-      options.title || "Delete Confirmation?";
-    modal.querySelector(".ida-delete-description").textContent =
-      options.description ||
-      "This action cannot be undone. Please review before continuing.";
-    modal.querySelector(".ida-delete-icon").innerHTML =
-      options.icon || '<span aria-hidden="true">⌫</span>';
-    modal.querySelector(".ida-delete-confirm").className =
-      "ida-delete-confirm " + (options.dangerClass || "");
-    modal.querySelector(".ida-delete-btn-text").textContent =
-      options.confirmLabel || "Confirm Delete";
-    modal.querySelector(".ida-delete-typed-wrap").hidden = !word;
-    modal.querySelector(".ida-delete-required-word").textContent = word;
-    modal.querySelector("#ida-delete-word").value = "";
-    modal.querySelector(".ida-delete-validation").textContent = word
-      ? "Enter the exact confirmation word."
-      : "";
-    modal.querySelector(".ida-delete-confirm").disabled = !!word;
-    modal.hidden = false;
-    document.body.classList.add("ida-delete-modal-open");
-    requestAnimationFrame(() => {
-      modal.classList.add("is-open");
-      if (word) modal.querySelector("#ida-delete-word").focus();
-      else modal.querySelector(".ida-delete-cancel").focus();
-    });
-    return new Promise((resolve) => {
-      resolver = resolve;
-    });
-  }
-  async function run(options, action) {
-    if (runBusy) return false;
-    if (!(await confirm({ ...options, keepOpen: true }))) return false;
-    runBusy = true;
-    try {
-      const result = await action();
-      close(true);
-      return result;
-    } catch (error) {
-      close(false);
-      toast(error?.message || "The action failed.", "error");
-      throw error;
-    } finally {
-      runBusy = false;
-    }
-  }
-  window.IslaDeleteConfirm = {
-    confirm,
-    run,
-    success: (message) => toast(message, "success"),
-    error: (message) => toast(message, "error"),
-  };
-})();
 
-/* Admin notification center. Migrated from the former shared admin notifications file. */
-(() => {
-  "use strict";
-  if (window.IslaAdminNotifications) return;
-  const api = "../../api/admin_notifications.php";
-  let csrf = "",
-    baseline = true,
-    lastIds = new Set(),
-    busy = false;
-  const esc = (v) =>
-    String(v ?? "").replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[c],
-    );
-  const style = document.createElement("style");
-  style.textContent = `.ida-notif-bell{position:fixed;right:20px;top:20px;z-index:1080;border:0;border-radius:50%;width:54px;height:54px;background:#d94f7d;color:#fff;box-shadow:0 8px 24px #b53a6240;font-size:20px;cursor:pointer}.ida-notif-count{position:absolute;top:-4px;right:-3px;background:#7b263f;color:#fff;border-radius:20px;min-width:20px;height:20px;padding:0 5px;font:700 11px/20px system-ui}.ida-notif-panel{position:fixed;right:20px;top:84px;width:min(380px,calc(100vw - 28px));max-height:65vh;overflow:auto;z-index:1080;background:#fffaf8;color:#513642;border:1px solid #f1c9d6;border-radius:18px;box-shadow:0 18px 48px #4c23302b;padding:14px;display:none}.ida-notif-panel.open{display:block}.ida-notif-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}.ida-notif-head button{border:0;background:transparent;color:#a64a69;cursor:pointer}.ida-notif-item{display:block;text-align:left;width:100%;border:1px solid #f2dce2;background:#fff;border-radius:12px;padding:10px;margin:7px 0;color:inherit;cursor:pointer}.ida-notif-item.unread{border-color:#e9a7bd;background:#fff3f7}.ida-notif-item strong{display:block;font-size:13px}.ida-notif-item span{display:block;font-size:12px;opacity:.8;margin-top:3px}.ida-notif-empty{padding:20px;text-align:center;color:#927783;font-size:13px}.ida-notif-toast{position:fixed;top:84px;right:20px;z-index:1090;width:min(390px,calc(100vw - 28px));border:1px solid #f0c4d3;border-left:5px solid #d94f7d;border-radius:15px;background:#fffaf8;color:#513642;padding:14px 16px;box-shadow:0 14px 36px #5a2d3929;opacity:0;transform:translateY(-14px);transition:.25s;cursor:pointer}.ida-notif-toast.show{transform:translateY(0);opacity:1}@media(max-width:575px){.ida-notif-bell{right:14px;top:12px}.ida-notif-panel,.ida-notif-toast{right:14px;top:76px}}`;
-  style.textContent +=
-    '.ida-notif-bell{top:auto!important;right:24px!important;bottom:84px!important}.ida-notif-panel{top:auto!important;right:24px!important;bottom:146px!important}.ida-notif-toast{top:auto!important;right:24px!important;bottom:146px!important}.ida-notif-item[data-tone="danger"],.ida-notif-toast[data-tone="danger"]{background:#fff0f0!important;border-color:#dc3545!important;color:#842029!important}.ida-notif-item[data-tone="success"],.ida-notif-toast[data-tone="success"]{background:#edfff3!important;border-color:#198754!important;color:#146c43!important}.ida-notif-item[data-tone="message"],.ida-notif-toast[data-tone="message"]{background:#eef7ff!important;border-color:#0d6efd!important;color:#084298!important}@media(max-width:575px){.ida-notif-bell{right:14px!important;bottom:84px!important}.ida-notif-panel,.ida-notif-toast{right:14px!important;bottom:146px!important}}';
-  const notificationToneObserver = new MutationObserver(() => {
-    document
-      .querySelectorAll(".ida-notif-item,.ida-notif-toast")
-      .forEach((node) => {
-        const text = (
-          (node.dataset.type || "") +
-          " " +
-          node.textContent
-        ).toLowerCase();
-        node.dataset.tone = /cancel|declin|reject|failed|refund|delet/.test(
-          text,
-        )
-          ? "danger"
-          : /accept|confirm|approv|paid|complete|success/.test(text)
-            ? "success"
-            : /message|reply|inquiry|contact/.test(text)
-              ? "message"
-              : "general";
-      });
-  });
-  notificationToneObserver.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
-  document.head.appendChild(style);
-  const bell = document.createElement("button");
-  bell.className = "ida-notif-bell";
-  bell.type = "button";
-  bell.title = "Notifications";
-  bell.setAttribute("aria-label", "Notifications");
-  bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
-  const panel = document.createElement("section");
-  panel.className = "ida-notif-panel";
-  panel.setAttribute("aria-label", "Notification center");
-  panel.innerHTML =
-    '<div class="ida-notif-head"><span>Notifications</span><button type="button" class="ida-notif-read">Mark all read</button></div><div class="ida-notif-list"></div>';
-  document.body.append(bell, panel);
-  const count = bell.querySelector(".ida-notif-count"),
-    list = panel.querySelector(".ida-notif-list");
-  function go(n) {
-    panel.classList.remove("open");
-    if (n.link) location.href = n.link;
-    else if (n.booking_id || n.booking_code)
-      location.href = "../pages/Bookings_admin.php";
-  }
-  function toast(n) {
-    const t = document.createElement("div");
-    t.className = "ida-notif-toast";
-    t.innerHTML = `<b>${esc(n.title)}</b><small>${esc(n.body || "")}</small>`;
-    document.body.appendChild(t);
-    requestAnimationFrame(() => t.classList.add("show"));
-    t.onclick = () => go(n);
-    setTimeout(() => {
-      t.classList.remove("show");
-      setTimeout(() => t.remove(), 300);
-    }, 7000);
-  }
-  function render(rows) {
-    list.innerHTML = "";
-    if (!rows.length) {
-      list.innerHTML =
-        '<div class="ida-notif-empty">No notifications yet.</div>';
-      return;
-    }
-    rows.forEach((n) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "ida-notif-item" + (!Number(n.is_read) ? " unread" : "");
-      b.innerHTML = `<strong>${esc(n.title)}</strong><span>${esc(n.body || "")} · ${esc(n.created_at || "")}</span>`;
-      b.onclick = () => {
-        if (!Number(n.is_read)) markRead(n.id);
-        go(n);
-      };
-      list.appendChild(b);
-    });
-  }
-  async function markRead(id) {
-    const fd = new FormData();
-    fd.set("action", "read");
-    fd.set("id", id);
-    fetch(api, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "X-CSRF-Token": csrf },
-      body: fd,
-    }).catch(() => {});
-  }
-  async function poll() {
-    if (busy || document.hidden) return;
-    busy = true;
-    try {
-      const r = await fetch(api, {
-        credentials: "same-origin",
-        headers: { Accept: "application/json" },
-      });
-      if (r.status === 401) {
-        bell.hidden = true;
-        panel.hidden = true;
-        return;
-      }
-      if (!r.ok) return;
-      const d = await r.json();
-      if (!d.success) return;
-      csrf = d.csrf_token || csrf;
-      count.textContent = d.unread > 99 ? "99+" : String(d.unread || 0);
-      count.hidden = Number(d.unread || 0) === 0;
-      const rows = Array.isArray(d.notifications) ? d.notifications : [];
-      render(rows);
-      if (baseline) {
-        lastIds = new Set(rows.map((x) => String(x.id)));
-        baseline = false;
-      } else {
-        rows
-          .slice()
-          .reverse()
-          .forEach((n) => {
-            const id = String(n.id);
-            if (!lastIds.has(id)) {
-              lastIds.add(id);
-              toast(n);
-            }
-          });
-        if (lastIds.size > 100)
-          lastIds = new Set(rows.map((x) => String(x.id)));
-      }
-    } catch (_) {
-    } finally {
-      busy = false;
-    }
-  }
-  bell.onclick = () => panel.classList.toggle("open");
-  panel.querySelector(".ida-notif-read").onclick = () => {
-    const fd = new FormData();
-    fd.set("action", "read_all");
-    fetch(api, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "X-CSRF-Token": csrf },
-      body: fd,
-    }).then(poll);
-  };
-  document.addEventListener("click", (e) => {
-    if (!panel.contains(e.target) && !bell.contains(e.target))
-      panel.classList.remove("open");
-  });
-  poll();
-  setInterval(poll, 15000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) poll();
-  });
-  window.IslaAdminNotifications = { refresh: poll };
-})();
+
 
 (() => {
   "use strict";

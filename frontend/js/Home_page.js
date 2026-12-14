@@ -189,7 +189,7 @@
             applyTheme(nextTheme, true);
         });
 
-       
+
 /* ====================================================
    3. ACCOUNT / HEART MENU
    ISLA DE AMOR — JQUERY + BOOTSTRAP 5
@@ -361,7 +361,7 @@
             }
         }
 
-    
+
         closeAccountMenu();
         closeProfileMenu();
     }
@@ -384,15 +384,15 @@
     window.closeProfileMenu = closeProfileMenu;
     window.refreshIslaAccountMenu = renderAccountMenu;
 
-  
+
     renderAccountMenu();
 
-  
+
     $(document)
         .off("click.islaHomeAccount", accountToggleSelector)
         .on("click.islaHomeAccount", accountToggleSelector, toggleAccountMenu);
 
- 
+
     $(document)
         .off("click.islaHomeProfile", ".profile-img")
         .on("click.islaHomeProfile", ".profile-img", function (event) {
@@ -1674,13 +1674,20 @@ return fetch(base, {
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin'
     })
-      .then(response => response.json())
-      .then(data =>
-        data && data.ok && Array.isArray(data.images)
-          ? data.images.filter(item => item && typeof item.src === 'string' && item.src)
-          : []
-      )
-      .catch(() => []); // network/API fail -> fallback sa localStorage
+  .then(response => {
+    if (!response.ok) throw new Error('The wedding gallery could not be loaded.');
+    return response.json();
+  })
+  .then(data => {
+    if (!data || !data.ok || !Array.isArray(data.images)) {
+      throw new Error('The wedding gallery returned an invalid response.');
+    }
+    return data.images.filter(item => item && typeof item.src === 'string' && item.src);
+  })
+  .catch(error => {
+    console.warn('Isla De Amor wedding gallery is using its local fallback:', error);
+    return null;
+  });
   }
 
 function buildCard(item) {
@@ -1740,7 +1747,7 @@ function renderEmpty() {
 
 // DB muna, localStorage fallback, i-render pagtapos
   readDatabaseGallery().then(dbImages => {
-    if (dbImages.length) {
+    if (dbImages !== null) {
       render(dbImages);
       return;
     }
@@ -1756,10 +1763,12 @@ function renderEmpty() {
   window.addEventListener('storage', event => {
     if (event.key === 'galleryImages' || event.key === null) {
       readDatabaseGallery().then(dbImages => {
-        if (!dbImages.length) {
+        if (dbImages === null) {
           const localImages = readLocalGallery();
           if (localImages.length) render(localImages);
+          return;
         }
+        render(dbImages);
       });
     }
   });

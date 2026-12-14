@@ -243,7 +243,9 @@ if (empty($_SESSION['admin_login_csrf'])) {
 
     <!-- ADMIN LOGIN CSS -->
     <link rel="stylesheet" href="../css/admin-login.css?v=20261202-brand-logo-1">
+    <link rel="stylesheet" href="../css/delete-confirm.css?v=20261210-unified-delete-confirm">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
+    <script src="../js/delete-confirm.js?v=20261210-shared-confirm-focus-fallback"></script>
 </head>
 
 <body class="admin-page admin-login-page">
@@ -575,7 +577,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
     </main>
 
     <!-- ADMIN LOGIN JAVASCRIPT -->
-    <script src="../js/admin-login.js?v=20261206-reveal"></script>
+    <script src="../js/admin-login.js?v=20261210-badge-order"></script>
 </body>
 
 </html>

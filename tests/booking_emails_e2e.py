@@ -1,7 +1,6 @@
 """Booking email tests. Run only with a disposable DB and local test SMTP."""
 import concurrent.futures, datetime, email, email.policy, email.utils, http.cookiejar, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
-from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
 
 base=os.environ.get('ISLA_EMAIL_TEST_URL','').rstrip('/')
@@ -49,28 +48,19 @@ def set_brand(c,csrf,name,image):
     req=urllib.request.Request(base+'/api/homepage_content.php',data=data,headers={'Content-Type':'multipart/form-data; boundary='+boundary,'X-CSRF-Token':csrf})
     result=json.load(c.open(req)); assert result['success'],result
     return result['logo_path']
-def check_brand(name,image,subject_text):
+def check_brand(name,image,subject_text,logo_path):
     msg=email.message_from_bytes(mailbox.read_bytes(),policy=email.policy.default)
     assert str(msg['Subject'])=='Your '+name+' '+subject_text
-    assert email.utils.parseaddr(str(msg['From']))[0]==name
+    display_name,from_address=email.utils.parseaddr(str(msg['From']))
+    assert display_name==name and from_address=='reset@example.test'
     plain=msg.get_body(preferencelist=('plain',)).get_content()
     html=msg.get_body(preferencelist=('html',)).get_content()
     assert 'Synthetic Client' in plain and 'Synthetic Client' in html
-    assert 'cid:site-logo' in html
-    class LogoLinkParser(HTMLParser):
-        def __init__(self):
-            super().__init__(); self.href=None; self.logo_links=[]
-        def handle_starttag(self,tag,attrs):
-            attrs=dict(attrs)
-            if tag=='a': self.href=attrs.get('href')
-            if tag=='img' and attrs.get('src')=='cid:site-logo': self.logo_links.append(self.href)
-        def handle_endtag(self,tag):
-            if tag=='a': self.href=None
-    parser=LogoLinkParser(); parser.feed(html)
-    assert parser.logo_links==[base+'/'],parser.logo_links
+    logo_url=base+'/'+logo_path.lstrip('/')
+    assert logo_url in html
+    assert urllib.request.urlopen(logo_url).read()==image
+    assert 'cid:site-logo' not in html
     assert base+'/' in plain
-    images=[part for part in msg.walk() if part.get('Content-ID')=='<site-logo>']
-    assert len(images)==1 and images[0].get_payload(decode=True)==image
     return html
 def create(c,csrf,date,address):
     code,result=request(c,base,'/api/admin_bookings.php',{'action':'create','client_name':'Synthetic Client','client_email':address,'wedding_date':date,'guest_count':'20','total_amount':'1000'},csrf)
@@ -94,20 +84,42 @@ try:
     html=page(client(),base,'/frontend/pages/Book_Now.php')
     assert 'Your booking request has been received.' in html and 'Your Wedding Booking is Confirmed!' not in html
     first_image=Path('images/logo/isla_de_amor.png').read_bytes()
-    uploaded.append(set_brand(c,csrf,'Test Garden & <Joy>',first_image))
+    first_logo_path=set_brand(c,csrf,'Test Garden & <Joy>',first_image)
+    uploaded.append(first_logo_path)
     pending=create(c,csrf,seven,'mail-test-7@example.test')
     assert sql('SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id='+str(pending))=='0'
     worker(); assert sql('SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id='+str(pending))=='0'
     code,result=status(c,csrf,pending,'confirmed'); assert code==200 and result['emailStatus']=='sent',result
     subject,body=contents(); assert 'booking is confirmed' in subject and seven in body
-    assert 'Test Garden &amp; &lt;Joy&gt;' in check_brand('Test Garden & <Joy>',first_image,'booking is confirmed')
+    assert 'Test Garden &amp; &lt;Joy&gt;' in check_brand('Test Garden & <Joy>',first_image,'booking is confirmed',first_logo_path)
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='confirmation' AND status='sent'")=='1'
     assert status(c,csrf,pending,'confirmed')[0]==200
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='confirmation'")=='1'
+    sql("INSERT INTO payments(booking_id,amount,payment_method,status,notes) VALUES ("+str(pending)+",'500.00','GCash','pending','Synthetic payment email test')")
+    payment_id=sql("SELECT id FROM payments WHERE booking_id="+str(pending)+" ORDER BY id DESC LIMIT 1")
+    code,result=request(c,base,'/api/admin_payments.php',{'action':'status','id':payment_id,'status':'paid'},csrf)
+    assert code==200 and result['email_status']=='sent',result
+    subject,body=contents()
+    assert subject=='Payment verified for your Test Garden & <Joy> booking' and 'PHP 500.00' in body
+    assert 'PHP 500.00 remains outstanding' in body
+    assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE payment_id="+payment_id+" AND kind='payment_verified' AND status='sent'")=='1'
+    code,result=request(c,base,'/api/admin_payments.php',{'action':'status','id':payment_id,'status':'paid'},csrf)
+    assert code==200 and result['email_status']=='sent',result
+    assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE payment_id="+payment_id+" AND kind='payment_verified'")=='1'
+    sql("INSERT INTO payments(booking_id,amount,payment_method,status,notes) VALUES ("+str(pending)+",'500.00','GCash','pending','Synthetic full-payment email test')")
+    full_payment_id=sql("SELECT id FROM payments WHERE booking_id="+str(pending)+" ORDER BY id DESC LIMIT 1")
+    code,result=request(c,base,'/api/admin_payments.php',{'action':'status','id':full_payment_id,'status':'paid'},csrf)
+    assert code==200 and result['email_status']=='sent',result
+    subject,body=contents()
+    assert subject=='Your Test Garden & <Joy> booking is fully paid'
+    assert 'Your wedding booking is now fully paid' in body
     second_image=Path('images/logo/logo.png').read_bytes()
-    uploaded.append(set_brand(c,csrf,'New Wedding Name',second_image))
+    second_logo_path=set_brand(c,csrf,'New Wedding Name',second_image)
+    uploaded.append(second_logo_path)
     worker(); subject,body=contents(); assert 'reminder' in subject and seven in body
-    assert 'New Wedding Name' in check_brand('New Wedding Name',second_image,'wedding reminder')
+    assert 'Your booking is fully paid.' in body
+    assert 'remains outstanding' not in body
+    assert 'New Wedding Name' in check_brand('New Wedding Name',second_image,'wedding reminder',second_logo_path)
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='reminder' AND status='sent' AND reminder_days=7")=='1'
     worker(); assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(pending)+" AND kind='reminder'")=='1'
     # Two workers must not deliver the same pending job twice.
@@ -142,15 +154,30 @@ try:
     assert sql("SELECT status FROM booking_email_jobs WHERE booking_id="+str(soon)+" AND kind='confirmation'")=='sent'
     assert sql("SELECT status FROM booking_email_jobs WHERE event_key='test-older-reminder'")=='cancelled'
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(soon)+" AND kind='reminder' AND status='sent' AND reminder_days=1")=='1'
+    subject,body=contents()
+    assert 'wedding reminder' in subject and 'PHP 1,000.00 remains outstanding' in body
     # Reconfirming on the same reminder date creates a reminder for the new confirmation.
     assert status(c,csrf,soon,'cancelled')[0]==200
     assert status(c,csrf,soon,'confirmed')[1]['emailStatus']=='sent'
     worker()
     assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(soon)+" AND kind='reminder' AND status='sent' AND reminder_days=1")=='2'
+    newlywed=create(c,csrf,later,'mail-test-newlywed@example.test')
+    assert status(c,csrf,newlywed,'confirmed')[0]==200
+    wedding_day=(today-datetime.timedelta(days=1)).isoformat()
+    sql("UPDATE bookings SET wedding_date='"+wedding_day+"' WHERE id="+str(newlywed))
+    worker()
+    subject,body=contents()
+    assert subject=='Congratulations on your wedding!' and wedding_day in body
+    assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(newlywed)+" AND kind='congratulations' AND status='sent'")=='1'
     # A cancelled booking must not send its queued confirmation.
     cancelled=create(c,csrf,later,'mail-test-cancel@example.test')
     assert status(c,csrf,cancelled,'confirmed',fail_base)[1]['emailStatus']=='queued'
-    assert status(c,csrf,cancelled,'cancelled')[0]==200
+    code,result=status(c,csrf,cancelled,'cancelled')
+    assert code==200 and result['emailStatus']=='sent',result
+    subject,body=contents()
+    assert subject=='Your New Wedding Name booking was cancelled'
+    assert 'has been cancelled by our team' in body
+    assert sql("SELECT COUNT(*) FROM booking_email_jobs WHERE booking_id="+str(cancelled)+" AND kind='cancellation' AND status='sent'")=='1'
     sql('UPDATE booking_email_jobs SET next_attempt_at=NULL WHERE booking_id='+str(cancelled)); worker()
     assert sql("SELECT status FROM booking_email_jobs WHERE booking_id="+str(cancelled)+" AND kind='confirmation'")=='cancelled'
     code,result=status(c,csrf,cancelled,'confirmed'); assert code==200 and result['emailStatus']=='sent'
@@ -174,7 +201,7 @@ try:
         locker.terminate(); locker.wait(timeout=5)
     _,bookings=request(c,base,'/api/admin_bookings.php?list=1')
     row=next(x for x in bookings['bookings'] if int(x['id'])==cancelled); assert row['confirmationEmailStatus']=='sent',row
-    print('Passed: branded confirmation and reminders, admin name and logo changes, retries, cancellation, re-confirmation and deduplication.')
+    print('Passed: branded confirmation, payment verification, balance reminders, post-wedding congratulations, admin branding, retries, cancellation and deduplication.')
 finally:
     sql(cleanup)
     for path in uploaded:

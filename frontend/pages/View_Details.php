@@ -24,16 +24,103 @@ function detailImageUrls($gallery, $cover): array
     return array_values(array_unique($urls));
 }
 
+function detailInclusionImageUrls(mixed $images): array
+{
+    if (!is_array($images)) {
+        return [];
+    }
+    $result = [];
+    foreach ($images as $name => $path) {
+        if (!is_string($name) || trim($name) === '' || !is_string($path) || trim($path) === '') {
+            continue;
+        }
+        $urls = detailImageUrls(json_encode([$path], JSON_UNESCAPED_SLASHES), null);
+        if ($urls) {
+            $result[$name] = $urls[0];
+        }
+    }
+    return $result;
+}
+
+function detailGuestCapacity(mixed $value): ?int
+{
+    $capacity = filter_var(
+        $value,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1, 'max_range' => 50000]]
+    );
+    return $capacity === false ? null : $capacity;
+}
+
+function detailInclusionCatalogData(PDO $pdo, array $inclusions): array
+{
+    if (!$inclusions) {
+        return ['availability' => [], 'images' => []];
+    }
+
+    $normalizeName = static function (string $name): string {
+        $name = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+        $name = str_replace('&', ' and ', $name);
+        return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $name) ?? '');
+    };
+    $catalog = [];
+    $statement = $pdo->query(
+        "SELECT name, is_available, image_path, gallery_images
+         FROM services
+         WHERE status = 'published' AND category <> 'packages'"
+    );
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $service) {
+        $key = $normalizeName((string)$service['name']);
+        if ($key === '') {
+            continue;
+        }
+        $images = detailImageUrls($service['gallery_images'] ?? '', $service['image_path'] ?? null);
+        if (!isset($catalog[$key])) {
+            $catalog[$key] = ['available' => false, 'image' => ''];
+        }
+        $catalog[$key]['available'] = $catalog[$key]['available'] || (int)$service['is_available'] === 1;
+        if ($catalog[$key]['image'] === '' && $images) {
+            $catalog[$key]['image'] = $images[0];
+        }
+    }
+
+    $availability = [];
+    $images = [];
+    foreach ($inclusions as $inclusion) {
+        if (!is_string($inclusion)) {
+            continue;
+        }
+        $key = $normalizeName($inclusion);
+        if ($key === '' || !isset($catalog[$key])) {
+            continue;
+        }
+        $availability[$inclusion] = $catalog[$key]['available'];
+        if ($catalog[$key]['image'] !== '') {
+            $images[$inclusion] = $catalog[$key]['image'];
+        }
+    }
+
+    return ['availability' => $availability, 'images' => $images];
+}
+
 $databaseServiceDetails = null;
 $serviceKey = is_string($_GET['id'] ?? null) ? trim($_GET['id']) : '';
 $requestedServiceId = filter_var($serviceKey, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
     try {
-        $column = $requestedServiceId !== false ? 'id' : 'service_key';
+        $column = $requestedServiceId !== false ? 's.id' : 's.service_key';
         $detailStatement = islaDatabase()->prepare(
-            "SELECT id, service_key, name, description, category, price, image_path, gallery_images, freebies, extra_data
-             FROM services
-             WHERE $column = :id AND status = 'published' AND is_available = 1
+            "SELECT s.id, s.service_key, s.name, s.description, s.category, s.price,
+                    s.image_path, s.gallery_images, s.freebies, s.extra_data, s.is_available,
+                    p.inclusions AS package_inclusions
+             FROM services s
+             LEFT JOIN packages p
+                 ON s.category = 'packages'
+                 AND p.package_code = CASE
+                     WHEN s.service_key LIKE 'pkg-%' THEN SUBSTRING(s.service_key, 5)
+                     ELSE s.service_key
+                 END
+             WHERE $column = :id AND s.status = 'published'
              LIMIT 1"
         );
         $detailStatement->execute(['id' => $serviceKey]);
@@ -46,7 +133,25 @@ if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
             }
             $extraData = json_decode((string)($serviceRow['extra_data'] ?? ''), true);
             if (!is_array($extraData)) $extraData = [];
-            $inclusions = is_array($extraData['inclusions'] ?? null) ? $extraData['inclusions'] : [];
+            $guestCapacity = detailGuestCapacity($extraData['guest_capacity'] ?? null);
+            $inclusions = is_array($extraData['inclusions'] ?? null)
+                ? array_values(array_filter($extraData['inclusions'], static fn($item): bool => is_string($item) && trim($item) !== ''))
+                : [];
+            if (!$inclusions && $serviceRow['category'] === 'packages') {
+                $packageInclusions = json_decode((string)($serviceRow['package_inclusions'] ?? ''), true);
+                if (!is_array($packageInclusions)) {
+                    $packageInclusions = preg_split('/[\r\n|,]+/', (string)($serviceRow['package_inclusions'] ?? '')) ?: [];
+                }
+                $inclusions = array_values(array_filter(
+                    $packageInclusions,
+                    static fn($item): bool => is_string($item) && trim($item) !== ''
+                ));
+            }
+            $inclusionCatalogData = detailInclusionCatalogData(islaDatabase(), $inclusions);
+            $inclusionImageUrls = array_merge(
+                $inclusionCatalogData['images'],
+                detailInclusionImageUrls($extraData['inclusion_images'] ?? [])
+            );
             $imageUrls = detailImageUrls($serviceRow['gallery_images'], $serviceRow['image_path']);
             if (!$imageUrls) {
                 $fallbacks = [
@@ -66,9 +171,13 @@ if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
                 'name' => $serviceRow['name'],
                 'desc' => $serviceRow['description'] ?? '',
                 'category' => $categoryLabels[$serviceRow['category']] ?? $serviceRow['category'],
+                'isAvailable' => (int)$serviceRow['is_available'] === 1,
+                'guests' => $guestCapacity === null ? '' : 'Up to ' . number_format($guestCapacity) . ' Guests',
                 'price' => '₱' . number_format((float)$serviceRow['price'], ((float)$serviceRow['price'] === floor((float)$serviceRow['price'])) ? 0 : 2),
                 'images' => $imageUrls,
                 'inclusions' => $inclusions,
+                'inclusionImages' => $inclusionImageUrls,
+                'inclusionAvailability' => $inclusionCatalogData['availability'],
                 'freebies' => $freebies,
             ];
         }
@@ -82,13 +191,15 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
     try {
         $packageStatement = islaDatabase()->prepare(
             "SELECT p.package_code, p.name, p.description, p.price, p.image_path, p.inclusions,
-                    COALESCE(mirror.gallery_images, legacy.gallery_images) AS gallery_images
+                    COALESCE(mirror.gallery_images, legacy.gallery_images) AS gallery_images,
+                    COALESCE(NULLIF(mirror.extra_data, ''), NULLIF(legacy.extra_data, '')) AS extra_data,
+                    COALESCE(mirror.is_available, legacy.is_available, CASE WHEN p.is_active = 1 THEN 1 ELSE 0 END) AS is_available
              FROM packages p
              LEFT JOIN services mirror ON mirror.service_key = CONCAT('pkg-', p.package_code)
-                 AND mirror.category = 'packages' AND mirror.status = 'published' AND mirror.is_available = 1
+                 AND mirror.category = 'packages' AND mirror.status = 'published'
              LEFT JOIN services legacy ON legacy.service_key = p.package_code
-                 AND legacy.category = 'packages' AND legacy.status = 'published' AND legacy.is_available = 1
-             WHERE p.package_code = :code AND p.is_active = 1 LIMIT 1"
+                 AND legacy.category = 'packages' AND legacy.status = 'published'
+             WHERE p.package_code = :code LIMIT 1"
         );
         $packageStatement->execute(['code' => $requestedPackageCode]);
         $packageRow = $packageStatement->fetch();
@@ -99,14 +210,27 @@ if ($databaseServiceDetails === null && $requestedPackageCode !== '') {
             if (!is_array($inclusions)) {
                 $inclusions = array_values(array_filter(array_map('trim', preg_split('/[\\r\\n|,]+/', (string)$packageRow['inclusions']) ?: [])));
             }
+            $packageExtraData = json_decode((string)($packageRow['extra_data'] ?? ''), true);
+            if (!is_array($packageExtraData)) {
+                $packageExtraData = [];
+            }
+            $guestCapacity = detailGuestCapacity($packageExtraData['guest_capacity'] ?? null);
+            $inclusionCatalogData = detailInclusionCatalogData(islaDatabase(), $inclusions);
             $databaseServiceDetails = [
                 'id' => (string)$packageRow['package_code'],
                 'name' => $packageRow['name'],
                 'desc' => $packageRow['description'] ?? '',
                 'category' => 'packages',
+                'isAvailable' => (int)$packageRow['is_available'] === 1,
+                'guests' => $guestCapacity === null ? '' : 'Up to ' . number_format($guestCapacity) . ' Guests',
                 'price' => '₱' . number_format((float)$packageRow['price'], ((float)$packageRow['price'] === floor((float)$packageRow['price'])) ? 0 : 2),
                 'images' => $imageUrls ?: [url('images/beach_bless_wedding.jpg')],
                 'inclusions' => $inclusions,
+                'inclusionImages' => array_merge(
+                    $inclusionCatalogData['images'],
+                    detailInclusionImageUrls($packageExtraData['inclusion_images'] ?? [])
+                ),
+                'inclusionAvailability' => $inclusionCatalogData['availability'],
                 'freebies' => [],
             ];
         }
@@ -144,7 +268,7 @@ if ($databaseServiceDetails === null) {
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet"
-        href="../css/View_Details.css?v=20261208-related-columns">
+        href="../css/View_Details.css?v=20261211-food-highlight-category-only">
 
 
     <!-- =====================================================
@@ -379,6 +503,13 @@ if ($databaseServiceDetails === null) {
 
                     </button>
 
+                    <button class="slider-autoplay-toggle"
+                        id="galleryAutoplayToggle"
+                        type="button"
+                        aria-label="Pause slideshow"
+                        aria-pressed="false">
+                        <i class="fas fa-pause" aria-hidden="true"></i>
+                    </button>
 
                     <span class="gallery-counter" id="galleryCounter">
 
@@ -441,9 +572,9 @@ if ($databaseServiceDetails === null) {
                     <span class="availability-badge"
                         id="service-availability">
 
-                        <i class="fas fa-check-circle"></i>
+                        <i class="fas <?= !empty($databaseServiceDetails['isAvailable']) ? 'fa-check-circle' : 'fa-ban' ?>"></i>
 
-                        Available for Booking
+                        <?= !empty($databaseServiceDetails['isAvailable']) ? 'Available for Booking' : 'Not available for booking' ?>
 
                     </span>
 
@@ -673,7 +804,7 @@ if ($databaseServiceDetails === null) {
 
 
 
-                        <div class="stat-item">
+                        <div class="stat-item" id="food-inclusion-highlight" <?= ($databaseServiceDetails['category'] ?? '') !== 'food' ? 'hidden' : '' ?>>
 
                             <div class="stat-icon">
 
@@ -864,15 +995,16 @@ if ($databaseServiceDetails === null) {
                 <div class="btn-group">
 
 
-                    <a href="Book_Now.php<?= $databaseServiceDetails ? (($databaseServiceDetails['category'] === 'packages') ? '?package=' . rawurlencode($databaseServiceDetails['name']) : '?service=' . $databaseServiceDetails['id']) : '' ?>"
-                        class="btn-book rotating-border"
-                        id="confirmBooking">
-
-                        <span>Confirm Booking</span>
-
-                        <i class="fas fa-arrow-right"></i>
-
-                    </a>
+                    <?php if (!array_key_exists('isAvailable', $databaseServiceDetails) || $databaseServiceDetails['isAvailable']): ?>
+                        <a href="Book_Now.php<?= $databaseServiceDetails['category'] === 'packages' ? '?package=' . rawurlencode($databaseServiceDetails['name']) : '?service=' . rawurlencode((string)$databaseServiceDetails['id']) ?>"
+                            class="btn-book rotating-border"
+                            id="confirmBooking">
+                            <span>Confirm Booking</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    <?php else: ?>
+                        <span class="btn-book service-unavailable" aria-disabled="true">Not available for booking</span>
+                    <?php endif; ?>
 
 
                     <a href="Contact_Us.php"
@@ -1265,16 +1397,16 @@ if ($databaseServiceDetails === null) {
      FREEBIE PREVIEW MODAL
 ====================================================== -->
 
-    <div class="modal"
+    <div class="modal inclusion-preview-modal"
         id="freebie-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        aria-hidden="true">
+        aria-hidden="true"
+        tabindex="-1">
 
 
-        <div class="modal-backdrop"
-            onclick="closeFreebie()">
+        <div class="modal-backdrop" data-close-freebie>
 
         </div>
 
@@ -1283,7 +1415,7 @@ if ($databaseServiceDetails === null) {
 
 
             <button class="close-modal"
-                onclick="closeFreebie()"
+                data-close-freebie
                 type="button"
                 aria-label="Close modal">
 
@@ -1292,9 +1424,9 @@ if ($databaseServiceDetails === null) {
             </button>
 
 
-            <span class="modal-eyebrow">
+            <span class="modal-eyebrow" id="modal-eyebrow">
 
-                EXCLUSIVE INCLUSION
+                INCLUSION PHOTO
 
             </span>
 
@@ -1313,8 +1445,7 @@ if ($databaseServiceDetails === null) {
 
             <p id="modal-description">
 
-                Enjoy this exclusive inclusion
-                from <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?>.
+                View the photo for this wedding inclusion from <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?>.
 
             </p>
 
@@ -1648,7 +1779,7 @@ if ($databaseServiceDetails === null) {
     <script>
         window.islaDatabaseService = <?= json_encode($databaseServiceDetails, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
     </script>
-    <script src="../js/View_Details.js?v=20261206-reveal"></script>
+    <script src="../js/View_Details.js?v=20261212-inclusion-availability"></script>
 <?php app_analytics_controls($databaseServiceDetails ? ($databaseServiceDetails['category'] === 'packages' ? 'package_view' : 'service_view') : ''); ?>
 </body>
 

@@ -1029,6 +1029,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     ${escapeHTML(displayValue(booking.paymentMethod))}
                 </p>
 
+                <p>
+                    <strong>Reservation payment:</strong>
+                    ${escapeHTML(displayValue(booking.reservationPaymentStatus, booking.bookingPaymentStatus || "Awaiting confirmation"))}
+                </p>
+
                 <p class="booking-total">
                     <strong>Total:</strong>
                     ${escapeHTML(formatTotal(total))}
@@ -1316,7 +1321,7 @@ document.addEventListener("DOMContentLoaded", () => {
             await syncBookingsFromDatabase();
             window.IslaGlobalNotifications?.refresh();
             closeCancellationModal();
-            showNotification("Your booking has been cancelled.");
+            showNotification(result.message || "Your booking has been cancelled.");
         } catch(error) {
             closeCancellationModal();
             showNotification(error.message || "Unable to cancel your booking. Please try again.");
@@ -1520,6 +1525,111 @@ document.addEventListener("DOMContentLoaded", () => {
     const BOOKINGS_API = window.location.pathname.indexOf("/pages/") !== -1
         ? "../../api/bookings.php"
         : "api/bookings.php";
+    const CUSTOMER_PAYMENTS_API = window.location.pathname.indexOf("/pages/") !== -1
+        ? "../../api/customer_payments.php"
+        : "api/customer_payments.php";
+    const customerPaymentForm = document.getElementById("customerPaymentForm");
+    const customerPaymentRows = document.getElementById("customerPaymentRows");
+    const customerPaymentBooking = document.getElementById("customerPaymentBooking");
+    const customerPaymentMessage = document.getElementById("customerPaymentMessage");
+    let customerPayments = [];
+
+    function renderCustomerPaymentOptions() {
+        if (!customerPaymentForm || !customerPaymentBooking) return;
+        const pendingProofs = new Set(customerPayments
+            .filter(payment => payment.status === "pending" && payment.has_receipt)
+            .map(payment => String(payment.booking_id)));
+        const options = getUserBookings().filter(booking => {
+            const method = String(booking.paymentMethod || "");
+            const balance = Number(booking.paymentBalance);
+            return ["pending", "confirmed"].includes(getStatus(booking))
+                && ["GCash", "Bank Transfer"].includes(method)
+                && booking.paymentBalance !== null
+                && Number.isFinite(balance) && balance > 0
+                && !pendingProofs.has(String(booking.id));
+        });
+        customerPaymentBooking.innerHTML = '<option value="">Select a booking</option>' + options.map(booking =>
+            `<option value="${escapeHTML(booking.id)}">${escapeHTML(booking.bookingCode || booking.bookingId || `Booking #${booking.id}`)} · balance ${escapeHTML(formatTotal(booking.paymentBalance))}</option>`
+        ).join("");
+        customerPaymentForm.hidden = options.length === 0;
+    }
+
+    function renderCustomerPayments(rows) {
+        if (!customerPaymentRows) return;
+        if (!rows.length) {
+            customerPaymentRows.innerHTML = '<tr><td colspan="12">No payment records yet. Payment records will appear after you submit a booking.</td></tr>';
+            return;
+        }
+        customerPaymentRows.innerHTML = rows.map(payment => {
+            const receipt = payment.has_receipt
+                ? `<a href="../../api/admin_payment_receipt.php?payment_id=${encodeURIComponent(String(payment.id))}" target="_blank" rel="noopener">View receipt</a>`
+                : "Not submitted";
+            const balance = payment.balance === null ? "Under review" : formatTotal(payment.balance);
+            return `<tr>
+                <td>${escapeHTML(payment.reference_code || "—")}</td>
+                <td>${escapeHTML(payment.booking_code || "—")}</td>
+                <td>${escapeHTML(formatTotal(payment.amount))}</td>
+                <td>${payment.verified_record_amount === null ? "Pending review" : escapeHTML(formatTotal(payment.verified_record_amount))}</td>
+                <td>${payment.refunded_amount === null ? "—" : escapeHTML(formatTotal(payment.refunded_amount))}</td>
+                <td>${escapeHTML(formatTotal(payment.booking_total))}</td>
+                <td>${escapeHTML(formatTotal(payment.verified_total))}</td>
+                <td>${escapeHTML(balance)}</td>
+                <td>${escapeHTML(payment.payment_method || "—")}</td>
+                <td>${escapeHTML(String(payment.status || "pending").replace(/_/g, " "))}</td>
+                <td>${escapeHTML(payment.created_at || "")}</td>
+                <td>${receipt}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    async function loadCustomerPayments() {
+        if (!customerPaymentRows) return;
+        try {
+            const response = await fetch(CUSTOMER_PAYMENTS_API, {
+                credentials: "same-origin",
+                headers: { Accept: "application/json" },
+                cache: "no-store"
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || "Payment history could not be loaded.");
+            customerPayments = Array.isArray(result.payments) ? result.payments : [];
+            renderCustomerPayments(customerPayments);
+            renderCustomerPaymentOptions();
+        } catch (error) {
+            customerPaymentRows.innerHTML = `<tr><td colspan="12">${escapeHTML(error.message || "Payment history could not be loaded. Refresh and try again.")}</td></tr>`;
+        }
+    }
+
+    if (customerPaymentForm) {
+        customerPaymentForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (!customerPaymentForm.reportValidity()) return;
+            const submit = document.getElementById("customerPaymentSubmit");
+            const formData = new FormData(customerPaymentForm);
+            formData.set("action", "submit_receipt");
+            const csrf = bookingCsrfToken || document.querySelector('meta[name="csrf-token"]')?.content || "";
+            try {
+                submit.disabled = true;
+                customerPaymentMessage.textContent = "Submitting payment proof…";
+                const response = await fetch(CUSTOMER_PAYMENTS_API, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "X-CSRF-Token": csrf, Accept: "application/json" },
+                    body: formData
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message || "Payment proof could not be submitted.");
+                customerPaymentForm.reset();
+                customerPaymentMessage.textContent = result.message || "Payment proof submitted for admin verification.";
+                await Promise.all([loadCustomerPayments(), syncBookingsFromDatabase()]);
+                window.IslaGlobalNotifications?.refresh();
+            } catch (error) {
+                customerPaymentMessage.textContent = error.message || "Payment proof could not be submitted.";
+            } finally {
+                submit.disabled = false;
+            }
+        });
+    }
 
     function syncBookingsFromDatabase() {
         return fetch(BOOKINGS_API + "?list=1", {
@@ -1544,6 +1654,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Render these rows directly so stale localStorage email/ID cannot hide them.
                 bookingCsrfToken = String(data.csrf_token || bookingCsrfToken || "");
                 databaseBookings = rows;
+                renderCustomerPaymentOptions();
 
 
                 if (rows.length && rows[0].email) {
@@ -1561,6 +1672,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     checkBookingUpdates();
     renderBookings();
+    loadCustomerPayments();
     syncBookingsFromDatabase();
 
     window.addEventListener("focus", syncBookingsFromDatabase);

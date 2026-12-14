@@ -356,6 +356,7 @@ function normalizeAdminService(service) {
 
     return {
         category: service.category || 'services',
+        isAvailable: service.isAvailable !== false,
         title: service.name || 'Wedding Service',
         price: service.price || 'Contact for price',
         tagline: service.desc || 'Beautiful wedding service package.',
@@ -366,6 +367,9 @@ function normalizeAdminService(service) {
         wine: service.wine || '',
         flowers: service.flowers || '',
         features: Array.isArray(service.inclusions) ? service.inclusions : (service.features || []),
+        inclusionImages: service.inclusionImages && typeof service.inclusionImages === 'object'
+            ? service.inclusionImages
+            : {},
         specs: service.specs || [],
         freebies: freebies.filter(name => typeof name === 'string').map(name => ({ name, img: images[0] || '' }))
     };
@@ -389,7 +393,7 @@ if (data) {
     document.getElementById('stat-guest').innerText = data.guests;
     document.getElementById('stat-wine').innerText = data.wine;
     document.getElementById('stat-flower').innerText = data.flowers;
-    
+
     // SET CATEGORY LABEL (venue, gown, suit, food)
     const categoryLabel = document.getElementById('service-category');
     const categoryText = {
@@ -400,6 +404,14 @@ if (data) {
         "packages": "💍 Wedding Package"
     };
     categoryLabel.innerText = categoryText[data.category] || "Wedding Service";
+
+    const availabilityBadge = document.getElementById('service-availability');
+    if (availabilityBadge) {
+        availabilityBadge.classList.toggle('is-unavailable', !data.isAvailable);
+        availabilityBadge.innerHTML = data.isAvailable
+            ? '<i class="fas fa-check-circle" aria-hidden="true"></i> Available for Booking'
+            : '<i class="fas fa-ban" aria-hidden="true"></i> Not available for booking';
+    }
 
     // RENDER FREEBIES WITH MODAL FUNCTIONALITY
     const freebiesContainer = document.querySelector('.freebies');
@@ -433,9 +445,14 @@ if (data) {
     // CONFIRM BOOKING SHOULD CARRY THE SERVICE SELECTION
     const bookLink = document.querySelector('.btn-book');
     if (bookLink) {
-        if (data.category === 'packages' && window.islaDatabaseService) {
+        if (!data.isAvailable) {
+            bookLink.removeAttribute('href');
+            bookLink.setAttribute('aria-disabled', 'true');
+            bookLink.classList.add('service-unavailable');
+            bookLink.textContent = 'Not available for booking';
+        } else if (data.category === 'packages' && window.islaDatabaseService) {
             bookLink.href = `Book_Now.php?package=${encodeURIComponent(data.title)}`;
-        } else {
+        } else if (bookLink instanceof HTMLAnchorElement) {
             bookLink.href = `Book_Now.php?service=${encodeURIComponent(serviceId)}`;
             bookLink.addEventListener('click', () => {
                 try {
@@ -524,6 +541,52 @@ if (data) {
         });
     }
 
+    const autoplayToggle = document.getElementById('galleryAutoplayToggle');
+    let autoplayTimer = 0;
+    let autoplayPaused = Boolean(
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+    let galleryHovered = false;
+    if (autoplayToggle && galleryRoot) {
+        autoplayToggle.hidden = photoList.length < 2;
+        const syncAutoplay = () => {
+            window.clearInterval(autoplayTimer);
+            autoplayTimer = 0;
+            autoplayToggle.setAttribute('aria-pressed', String(autoplayPaused));
+            autoplayToggle.setAttribute(
+                'aria-label',
+                autoplayPaused ? 'Play slideshow' : 'Pause slideshow'
+            );
+            autoplayToggle.innerHTML = `<i class="fas fa-${autoplayPaused ? 'play' : 'pause'}" aria-hidden="true"></i>`;
+            if (photoList.length > 1 && !autoplayPaused && !galleryHovered && !document.hidden) {
+                autoplayTimer = window.setInterval(() => window.changeImage(1), 6500);
+            }
+        };
+        autoplayToggle.addEventListener('click', () => {
+            autoplayPaused = !autoplayPaused;
+            syncAutoplay();
+        });
+        galleryRoot.addEventListener('pointerenter', () => {
+            galleryHovered = true;
+            syncAutoplay();
+        });
+        galleryRoot.addEventListener('pointerleave', () => {
+            galleryHovered = false;
+            syncAutoplay();
+        });
+        galleryRoot.addEventListener('focusin', () => {
+            if (!autoplayPaused) {
+                autoplayPaused = true;
+                syncAutoplay();
+            }
+        });
+        document.addEventListener('visibilitychange', syncAutoplay);
+        window.addEventListener('pagehide', () => window.clearInterval(autoplayTimer));
+        window.addEventListener('pageshow', syncAutoplay);
+        syncAutoplay();
+    }
+
     function goToGalleryImage(index) {
         if (!photoList.length) return;
         currentImgIndex = ((index % photoList.length) + photoList.length) % photoList.length;
@@ -535,13 +598,102 @@ if (data) {
         renderGallery();
     }
 
-    // FEATURES LIST
+    // FEATURES / INCLUSIONS (with pictures)
     const featuresList = document.getElementById('service-features');
-    data.features.forEach(f => {
-        const li = document.createElement('li');
-        li.innerText = f;
-        featuresList.appendChild(li);
-    });
+    if (featuresList) {
+        featuresList.innerHTML = '';
+        const normalizeInclusionName = name => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const inclusionAvailability = data.inclusionAvailability || {};
+        const pickImage = (name, index) => {
+            const normalizedName = normalizeInclusionName(name);
+            const uploadedImage = Object.entries(data.inclusionImages).find(([includedName, src]) =>
+                normalizeInclusionName(includedName) === normalizedName && typeof src === 'string' && src.trim() !== ''
+            );
+            if (uploadedImage) return uploadedImage[1];
+            const lower = String(name || '').toLowerCase();
+            const rules = [
+                [/(flower girl|girls?.*(gown|dress))/, '../../images/garden_ceremony_gown.jpg'],
+                [/(boys?|ring bearer|young gentlemen)/, '../../images/classic_black_suit.jpg'],
+                [/(garden estate)/, '../../images/garden_estate.jpg'],
+                [/(wedding car|bridal car|transportation|transport|car)/, '../../images/beachside_bliss1.jpg'],
+                [/(beach|seaside|shore)/, '../../images/beach_bless_wedding.jpg'],
+                [/(venue|reception|hall)/, '../../images/garden_estate.jpg'],
+                [/(garden|lawn)/, '../../images/garden_estate1.jpg'],
+                [/(decor|decoration|styling|setup)/, '../../images/decoration_styling.jpg'],
+                [/(bouquet|boutonniere|flower|floral)/, '../../images/decoration_styling2.jpg'],
+                [/(catering|buffet|menu|dinner|lunch|feast|food)/, '../../images/catering_service.jpg'],
+                [/(cake|dessert)/, '../../images/premium_buffet1.jpg'],
+                [/(photo|photography|videography|coverage)/, '../../images/photography_videography.jpg'],
+                [/(coordination|coordinator|planning|planner)/, '../../images/on_the_day_coordination1.jpg'],
+                [/(sound|music|dj|light|lighting)/, '../../images/services.jpg'],
+                [/(bridal suite|suite|room)/, '../../images/garden_estate3.jpg'],
+                [/(gown|bridal|bride|dress)/, '../../images/classic_bridal_gown.jpg'],
+                [/(suit|groom|tuxedo|attire|barong)/, '../../images/classic_black_suit.jpg'],
+                [/(make ?up|hair)/, '../../images/classic_bridal_gown3.jpg'],
+                [/(invitation|stationery)/, '../../images/services.jpg'],
+                [/(souvenir|giveaway|gift)/, '../../images/classic_filipino_set.jpg'],
+                [/(wine|toast|drink)/, '../../images/premium_buffet.jpg'],
+                [/(table)/, '../../images/decoration_styling2.jpg'],
+                [/(chair|seating)/, '../../images/decoration_styling3.jpg'],
+                [/(tent|canopy)/, '../../images/garden_estate2.jpg'],
+                [/(accessory|accessories|jewelry|ring)/, '../../images/classic_bridal_gown2.jpg'],
+            ];
+            for (const [pattern, src] of rules) {
+                if (pattern.test(lower)) return src;
+            }
+            const gallery = Array.isArray(data.images) ? data.images.filter(Boolean) : [];
+            if (gallery.length) return gallery[index % gallery.length];
+            return '../../images/hero/placeholder.svg';
+        };
+        data.features.forEach((f, index) => {
+            const item = document.createElement('li');
+            item.className = 'inclusion-card';
+            const img = document.createElement('img');
+            img.className = 'inclusion-card-img';
+            img.src = pickImage(f, index);
+            img.style.display = 'block';
+            img.alt = String(f);
+            img.loading = 'lazy';
+            img.onerror = function () {
+                this.onerror = null;
+                this.src = '../../images/hero/placeholder.svg';
+                this.alt = `${String(f)} photo unavailable; ask the planner to upload an image`;
+            };
+            const body = document.createElement('div');
+            body.className = 'inclusion-card-body';
+            const icon = document.createElement('i');
+            const availabilityEntry = Object.entries(inclusionAvailability).find(([includedName]) =>
+                normalizeInclusionName(includedName) === normalizeInclusionName(f)
+            );
+            const unavailable = availabilityEntry && availabilityEntry[1] === false;
+            icon.className = `fas ${unavailable ? 'fa-ban' : 'fa-check-circle'}`;
+            icon.setAttribute('aria-hidden', 'true');
+            const text = document.createElement('span');
+            text.textContent = String(f);
+            body.append(icon, text);
+            if (unavailable) {
+                item.classList.add('is-unavailable');
+                const status = document.createElement('span');
+                status.className = 'inclusion-availability-status';
+                status.textContent = 'Not available';
+                body.appendChild(status);
+            }
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-label', `View picture of ${String(f)}`);
+            const showPicture = () =>
+                window.showFreebie(String(f), img.currentSrc || img.src, img);
+            img.addEventListener('click', showPicture);
+            img.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    showPicture();
+                }
+            });
+            item.append(img, body);
+            featuresList.appendChild(item);
+        });
+    }
 
 } else if (/^\d+$/.test(serviceId || '')) {
     document.getElementById('service-title').textContent = 'Service unavailable';
@@ -588,25 +740,62 @@ window.changeImage = function(dir) {
     });
 };
 
-// MODAL FUNCTIONS
-window.showFreebie = function(name, imgSrc) {
-    const modal = document.getElementById('freebie-modal');
-    document.getElementById('modal-title').innerText = name;
-    document.getElementById('modal-img').src = imgSrc;
-    modal.style.display = "block";
-}
+// Inclusion photo preview modal.
+let freebieReturnFocus = null;
+const freebieModal = document.getElementById('freebie-modal');
+window.showFreebie = function(name, imgSrc, trigger) {
+    if (!freebieModal) return;
+    freebieReturnFocus = trigger || document.activeElement;
+    document.getElementById('modal-title').textContent = String(name || 'Wedding inclusion');
+    document.getElementById('modal-description').textContent =
+        `${String(name || 'This item')} is included with this wedding service.`;
+    const image = document.getElementById('modal-img');
+    image.alt = `${String(name || 'Wedding inclusion')} photo`;
+    image.classList.remove('preview-image-reveal');
+    image.onload = function() {
+        image.onload = null;
+        image.classList.add('preview-image-reveal');
+    };
+    image.onerror = function() {
+        image.onerror = null;
+        this.src = '../../images/hero/placeholder.svg';
+        this.alt = `${String(name || 'Wedding inclusion')} photo unavailable; ask the planner to upload an image`;
+    };
+    image.src = imgSrc || '../../images/hero/placeholder.svg';
+    freebieModal.classList.add('active');
+    freebieModal.setAttribute('aria-hidden', 'false');
+    window.setTimeout(() =>
+        freebieModal.querySelector('.close-modal')?.focus(),
+        0
+    );
+};
 
 window.closeFreebie = function() {
-    document.getElementById('freebie-modal').style.display = "none";
-}
-
-// CLOSE MODAL IF CLICK OUTSIDE CONTENT
-window.onclick = function(event) {
-    const modal = document.getElementById('freebie-modal');
-    if (event.target == modal) {
-        modal.style.display = "none";
-    }
+    if (!freebieModal || !freebieModal.classList.contains('active')) return;
+    freebieModal.classList.remove('active');
+    freebieModal.setAttribute('aria-hidden', 'true');
+    if (freebieReturnFocus?.isConnected) freebieReturnFocus.focus();
+    freebieReturnFocus = null;
 };
+
+if (freebieModal) {
+    freebieModal.addEventListener('click', event => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target === freebieModal || target?.closest('[data-close-freebie]')) {
+            window.closeFreebie();
+        }
+    });
+    document.addEventListener('keydown', event => {
+        if (!freebieModal.classList.contains('active')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            window.closeFreebie();
+        } else if (event.key === 'Tab') {
+            event.preventDefault();
+            freebieModal.querySelector('.close-modal')?.focus();
+        }
+    });
+}
 
 
 /* jQuery theme switch shared through the islaTheme preference key. */

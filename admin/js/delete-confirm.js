@@ -230,6 +230,9 @@
   let resolver = null;
   let busy = false;
   let runBusy = false;
+  let closing = false;
+  let returnFocus = null;
+  let inertedElements = [];
 
   function toast(message, type) {
     let node = document.querySelector(".ida-global-toast");
@@ -275,12 +278,38 @@
       if (event.target === modal && !busy) close(false);
     });
     modal.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !busy) close(false);
+      if (event.key === "Escape" && !busy) {
+        close(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = modal.querySelector(".ida-delete-modal");
+      const focusable = [
+        ...modal.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => !element.closest("[hidden]") && element.getClientRects().length);
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
+    modal.querySelector(".ida-delete-modal").tabIndex = -1;
     confirmButton.addEventListener("click", () => {
       if (busy) return;
       const word = modal.dataset.required || "";
       if (word && input.value.trim() !== word) return;
+      modal.querySelector(".ida-delete-modal").focus();
       busy = true;
       confirmButton.disabled = true;
       modal.querySelector(".ida-delete-cancel").disabled = true;
@@ -296,10 +325,13 @@
     });
   }
 
-  function close(value) {
-    if (!modal) return;
+  function close(value, fallbackFocus = null) {
+    if (!modal || closing) return;
+    closing = true;
     const done = resolver;
     resolver = null;
+    const focusTarget = returnFocus;
+    returnFocus = null;
     busy = false;
     modal.classList.remove("is-open");
     modal.querySelector(".ida-delete-confirm").disabled = true;
@@ -311,15 +343,29 @@
     window.setTimeout(() => {
       modal.hidden = true;
       document.body.classList.remove("ida-delete-modal-open");
+      inertedElements.forEach((element) => {
+        element.inert = false;
+      });
+      inertedElements = [];
+      closing = false;
       if (done) done(value);
+      if (focusTarget && focusTarget.isConnected && !focusTarget.disabled)
+        focusTarget.focus();
+      else if (
+        fallbackFocus &&
+        fallbackFocus.isConnected &&
+        !fallbackFocus.disabled
+      )
+        fallbackFocus.focus();
     }, 180);
   }
 
   function confirm(options) {
     options = options || {};
     ensure();
-    if (resolver || runBusy) return Promise.resolve(false);
+    if (resolver || runBusy || closing) return Promise.resolve(false);
 
+    returnFocus = document.activeElement;
     const word = options.requireWord === false ? "" : options.word || "DELETE";
     modal.dataset.required = word;
     modal.dataset.confirmLabel = options.confirmLabel || "Confirm Delete";
@@ -345,6 +391,12 @@
       ? "Enter the exact confirmation word."
       : "";
     modal.querySelector(".ida-delete-confirm").disabled = Boolean(word);
+    inertedElements = [...document.body.children].filter(
+      (element) => element !== modal && !element.inert,
+    );
+    inertedElements.forEach((element) => {
+      element.inert = true;
+    });
     modal.hidden = false;
     document.body.classList.add("ida-delete-modal-open");
     window.requestAnimationFrame(() => {
@@ -409,7 +461,19 @@
     runBusy = true;
     try {
       const result = await action();
-      close(true);
+      const stableFocus = [
+        document.querySelector("#backupRefresh"),
+        document.querySelector(".ida-notif-bell"),
+        document.querySelector("a[href='Home_admin.php']"),
+      ].find(
+        (element) =>
+          element &&
+          element.isConnected &&
+          !element.disabled &&
+          element.getClientRects().length > 0 &&
+          window.getComputedStyle(element).visibility !== "hidden",
+      );
+      close(true, stableFocus);
       return result;
     } catch (error) {
       close(false);

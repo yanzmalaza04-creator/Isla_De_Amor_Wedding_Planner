@@ -1,4 +1,4 @@
-Booking email integration test (disposable local environment only)
+Booking confirmation, cancellation, payment verification, balance reminder, and post-wedding congratulations integration test (disposable local environment only)
 
 Follow README_password_reset.txt to start a disposable ida_reset_test_...
 database and local aiosmtpd inbox. Apply 2026_12_booking_emails.sql or import a
@@ -19,6 +19,15 @@ it at real data or a real mail service.
 
 Use an isolated checkout with no config/mail.php and no SMTP credentials in
 the environment. The test router reports only whether those settings exist.
+Production mail delivery requires APP_PUBLIC_URL and SMTP_HOST, SMTP_PORT,
+SMTP_ENCRYPTION, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM, and SMTP_FROM_NAME
+to be configured in the server environment. Schedule
+scripts/send_booking_emails.php at least every 15 minutes to retry queued
+messages and deliver upcoming reminders and post-wedding congratulations.
+For Gmail SMTP, use smtp.gmail.com with port 587 and TLS, an authorized sender
+Gmail address, and that account's Google App Password; keep credentials in the
+hosting environment, not in this repository. APP_PUBLIC_URL must be the public
+HTTPS site URL so Gmail can load the linked logo and booking pages.
 
 For migration compatibility, use a separate disposable ida_reset_test_...
 database without booking_email_jobs and a local test-router PHP server. Set

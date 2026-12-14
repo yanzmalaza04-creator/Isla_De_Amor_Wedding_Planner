@@ -23,6 +23,7 @@ if (empty($_SESSION['csrf_token'])) {
         content="Manage and review your <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> wedding reservations, packages, and booking status.">
 
     <meta name="theme-color" content="#fffaf7">
+    <meta name="csrf-token" content="<?= htmlspecialchars((string)$_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
     <title>My Bookings | <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
@@ -31,7 +32,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <!-- MY BOOKINGS CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/My_bookings.css?v=20261205-refunds">
+    <link rel="stylesheet" href="../css/My_bookings.css?v=20261212-payment-form">
 
     <!-- GOOGLE FONTS -->
     <link
@@ -436,6 +437,35 @@ if (empty($_SESSION['csrf_token'])) {
                     <p>View verified payments, recorded refunds and booking balances.</p>
                 </div><i class="fas fa-receipt"></i>
             </div>
+            <form id="customerPaymentForm" class="customer-payment-submit" hidden>
+                <h3>Submit a deposit or final payment</h3>
+                <p>After booking, submit your GCash/bank reference and receipt here. The team manually verifies transfers; this website does not process payments.</p>
+                <div class="customer-payment-fields">
+                    <div>
+                        <label for="customerPaymentBooking">Booking</label>
+                        <select id="customerPaymentBooking" name="booking_id" required>
+                            <option value="">Loading eligible bookings…</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="customerPaymentStage">Payment stage</label>
+                        <select id="customerPaymentStage" name="stage" required>
+                            <option value="deposit">50% deposit</option>
+                            <option value="full">Remaining balance / full payment</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="customerPaymentReference">Transfer reference</label>
+                        <input id="customerPaymentReference" name="reference_code" type="text" maxlength="120" required>
+                    </div>
+                    <div>
+                        <label for="customerPaymentReceipt">Receipt image</label>
+                        <input id="customerPaymentReceipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    </div>
+                </div>
+                <button class="btn-create" type="submit" id="customerPaymentSubmit">Submit for verification</button>
+                <p id="customerPaymentMessage" class="customer-payment-message" role="status" aria-live="polite"></p>
+            </form>
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>
@@ -555,7 +585,7 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- Load booking logic first. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_bookings.js?v=20261205-refunds" defer></script>
+    <script src="../js/My_bookings.js?v=20261211-cancellation-email" defer></script>
     <script src="../js/Home_page.js?v=20261206-reveal" defer></script>
 
 </body>

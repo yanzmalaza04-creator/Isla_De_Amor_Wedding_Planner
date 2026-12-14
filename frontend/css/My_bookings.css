@@ -2696,6 +2696,15 @@ body.booking-page .ida-reveal {
 /* End migrated motion styles. */
 
 .customer-payments-panel{margin:34px auto;padding:24px;background:var(--card-bg,#fff);border:1px solid rgba(185,145,132,.25);border-radius:18px;box-shadow:0 12px 35px rgba(60,40,40,.07)}.customer-pay-status{display:inline-block;border-radius:20px;padding:5px 10px;text-transform:capitalize;font-size:12px;font-weight:700;background:#fff1d8;color:#94620d}.customer-pay-status.paid{background:#e5f4eb;color:#27734a}.customer-pay-status.failed,.customer-pay-status.refunded{background:#fae6e6;color:#a23d45}.customer-receipt{border:1px solid #b77b83;color:#8e5965;background:transparent;border-radius:8px;padding:6px 10px}
+.customer-payment-submit{margin:20px 0;padding:20px;border:1px solid rgba(185,145,132,.3);border-radius:14px;background:rgba(255,250,247,.8)}
+.customer-payment-submit[hidden]{display:none!important}
+.customer-payment-submit h3{margin:0 0 6px;font-size:1.05rem}
+.customer-payment-submit>p{margin:0 0 14px;color:var(--text-muted,#786b69)}
+.customer-payment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.customer-payment-fields label{display:block;margin-bottom:5px;font-weight:600}
+.customer-payment-fields :is(input,select){width:100%;min-height:44px;padding:9px 11px;border:1px solid rgba(185,145,132,.35);border-radius:9px;background:var(--card-bg,#fff);color:inherit}
+.customer-payment-message{margin:12px 0 0!important;font-weight:600}
+@media(max-width:640px){.customer-payment-fields{grid-template-columns:1fr}}
 .customer-payments-panel .table-responsive { overflow-x: auto; }
 .customer-payments-panel table th, .customer-payments-panel table td { white-space: nowrap; }
 
@@ -3811,6 +3820,7 @@ body.dark-mode .customer-payments-panel {
     color: #d0e0e8 !important;
     box-shadow: 0 12px 35px rgba(0, 0, 0, .22) !important;
 }
+body.dark-mode .customer-payment-submit{background:rgba(16,45,64,.55);border-color:rgba(101,184,203,.25)}
 body.dark-mode .customer-payments-panel :is(h2, p, th, td) {
     color: #d0e0e8 !important;
 }

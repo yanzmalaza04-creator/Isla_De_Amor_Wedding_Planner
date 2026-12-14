@@ -147,6 +147,12 @@ try {
             acJson(422, ['success' => false, 'message' => 'That status is not valid.']);
         }
 
+        $customer = $pdo->prepare('SELECT id FROM users WHERE id = :id LIMIT 1');
+        $customer->execute(['id' => (int)$userId]);
+        if (!$customer->fetchColumn()) {
+            acJson(404, ['success' => false, 'message' => 'That customer no longer exists.']);
+        }
+
         $exists = $pdo->prepare('SELECT id FROM users WHERE email = :email AND id <> :id LIMIT 1');
         $exists->execute(['email' => $email, 'id' => (int)$userId]);
         if ($exists->fetchColumn()) {
@@ -190,7 +196,7 @@ try {
             acJson(422, ['success' => false, 'message' => 'A customer with this email already exists.']);
         }
 
-        $passwordHash = password_hash('Isla2026!' . uniqid(), PASSWORD_DEFAULT);
+        $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
 
         $insert = $pdo->prepare(
             "INSERT INTO users (full_name, email, phone, status, password_hash, created_at)
@@ -208,7 +214,7 @@ try {
 
         acJson(200, [
             'success' => true,
-            'message' => 'Customer created successfully.',
+            'message' => 'Customer created. They must use Forgot Password to set a password before logging in.',
             'data'    => [
                 'id'      => $newId,
                 'name'    => $name,

@@ -199,7 +199,7 @@
                         .trim();
                 }
 
-                
+
         /* ============================================================
         ISLA DE AMOR — SHARED HELPER FUNCTIONS
         Fixed • Consolidated • Safe Storage Values
@@ -348,7 +348,7 @@
                     });
                 }
 
-                
+
         /* ====================================================
         3. ACCOUNT / HEART MENU
         ISLA DE AMOR — JQUERY + BOOTSTRAP 5
@@ -407,7 +407,7 @@
                     <span>My Favorites</span>
                 </a>
 
-                
+
         <!-- WEDDING INVITATION LINK -->
         <a href="Wedding_Invitation.php"
         class="dropdown-item"
@@ -446,13 +446,13 @@
 
                     event.preventDefault();
 
-                    
+
                     if (readStorage("isLoggedIn") !== "true") {
                         window.location.href = ISLA_LOGIN_URL;
                         return;
                     }
 
-                
+
                     window.location.href = "Wedding_Invitation.php";
                 }
             );
@@ -593,7 +593,7 @@
             menuToggle?.setAttribute("aria-expanded", "false");
         });
 
-                
+
         /* ====================================================
         4. LOGOUT
         Preserves bookings, users, admin services and theme
@@ -668,6 +668,17 @@
                         totalDisplay.textContent = formatPrice(total);
                     }
 
+                    const depositEstimate = getEl("#paymentDepositEstimate");
+                    const paymentMethod = getEl("#paymentMethod")?.value || "";
+                    if (depositEstimate) {
+                        depositEstimate.textContent =
+                            paymentMethod === "GCash" || paymentMethod === "Bank Transfer"
+                                ? `Required 50% deposit: ${formatPrice(Math.round(total * 50) / 100)}. Upload proof after transferring.`
+                                : paymentMethod === "Cash / On-site"
+                                    ? "No upfront receipt is required for cash / on-site payment."
+                                    : "Choose GCash or bank transfer to see the required 50% deposit.";
+                    }
+
                     return total;
                 }
 
@@ -676,7 +687,8 @@
                     if (
                         event.target.matches(".price-select") ||
                         event.target.matches(".price-check") ||
-                        event.target.matches("#selectedPackage")
+                        event.target.matches("#selectedPackage") ||
+                        event.target.matches("#paymentMethod")
                     ) {
                         if (event.target.matches("#selectedPackage")) {
                             selectedPackage = event.target.value || "";
@@ -1319,8 +1331,14 @@
                         venueId: selectedOptionId(venueSelect),
                         gown: getSelectedOptionText(gownSelect),
                         gownId: selectedOptionId(gownSelect),
+                        gownSize: getValue("gownSize", "gownSize", 0),
+                        gownHeightCm: getValue("gownHeightCm", "gownHeightCm", 0),
+                        gownWeightKg: getValue("gownWeightKg", "gownWeightKg", 0),
                         suit: getSelectedOptionText(suitSelect),
                         suitId: selectedOptionId(suitSelect),
+                        suitSize: getValue("suitSize", "suitSize", 0),
+                        suitHeightCm: getValue("suitHeightCm", "suitHeightCm", 0),
+                        suitWeightKg: getValue("suitWeightKg", "suitWeightKg", 0),
 
                         foodPackages,
                         otherServices,
@@ -1344,6 +1362,7 @@
 
                         packageName: selectedPackage,
                         paymentMethod: getValue("paymentMethod", "paymentMethod", 0),
+                        paymentReference: getValue("paymentReference", "paymentReference", 0),
                         total: calculateTotal(),
                         formEmail: formData.get("email") || ""
                     };
@@ -2043,24 +2062,35 @@
                             return;
                         }
 
+                        const method = String(bookingData.paymentMethod || '');
                         isSubmitting = true;
                         const submitButton = bookingForm.querySelector('[type="submit"]');
                         if (submitButton) submitButton.disabled = true;
                         showBookingLoader();
 
                         try {
-                            const response = await fetch("Book_Now.php", {
-                                method: "POST",
-                                credentials: "same-origin",
-                                headers: {
-                                    "Content-Type": "application/json",
-                                    "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || ""
-                                },
-                                body: JSON.stringify({
-                                    ...bookingData,
-                                    bookingSubmissionToken: document.querySelector('meta[name="booking-submission-token"]')?.content || ""
-                                })
-                            });
+                            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+                            const submissionToken = document.querySelector('meta[name="booking-submission-token"]')?.content || "";
+                            const payload = { ...bookingData, bookingSubmissionToken: submissionToken };
+                            const receiptInput = document.getElementById('paymentReceipt');
+                            const receiptFile = receiptInput && receiptInput.files ? receiptInput.files[0] : null;
+                            let response;
+                            if (receiptFile) {
+                                const fd = new FormData();
+                                Object.entries(payload).forEach(([key, value]) => {
+                                    if (Array.isArray(value) || (value && typeof value === 'object')) fd.append(key, JSON.stringify(value));
+                                    else fd.append(key, value == null ? '' : String(value));
+                                });
+                                fd.append('paymentReceipt', receiptFile);
+                                response = await fetch("Book_Now.php", { method: "POST", credentials: "same-origin", headers: { "X-CSRF-Token": csrfToken }, body: fd });
+                            } else {
+                                response = await fetch("Book_Now.php", {
+                                    method: "POST",
+                                    credentials: "same-origin",
+                                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+                                    body: JSON.stringify(payload)
+                                });
+                            }
                             const result = await response.json();
                             if (!response.ok || !result.success) {
                                 throw new Error(result.message || "Your booking could not be saved.");

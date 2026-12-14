@@ -12,8 +12,7 @@ $(document).ready(function () {
 
     const csrf = $('meta[name="csrf-token"]').attr("content") || "";
 
-    // Resolve the homepage relative to this page for root or subdirectory installs.
-    const HOME_URL = new URL("../../index.php", window.location.href).href;
+    const LOGIN_URL = new URL("Login.php", window.location.href).href;
 
     // Allowed pages for Stay Logged In
     const allowedPages = [
@@ -106,8 +105,11 @@ $(document).ready(function () {
                     try { sessionStorage.removeItem(key); } catch (error) {}
                 });
 
-                // Always redirect to the project root homepage
-                window.location.replace(HOME_URL);
+                document.body.classList.add("is-signing-out");
+                const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.setTimeout(function () {
+                    window.location.replace(LOGIN_URL);
+                }, reduceMotion ? 0 : 1850);
             },
 
             error: function (xhr) {

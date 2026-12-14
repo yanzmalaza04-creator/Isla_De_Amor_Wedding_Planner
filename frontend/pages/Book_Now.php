@@ -9,6 +9,7 @@ if (empty($_SESSION['csrf_token'])) {
 require_once dirname(__DIR__, 2) . '/api/database.php';
 require_once dirname(__DIR__, 2) . '/api/calendar_blocks_store.php';
 require_once dirname(__DIR__, 2) . '/api/package_inclusions.php';
+require_once dirname(__DIR__, 2) . '/api/payment_accounting.php';
 $bookingCsrfToken = $_SESSION['csrf_token'];
 if (empty($_SESSION['booking_submission_token'])) {
     $_SESSION['booking_submission_token'] = bin2hex(random_bytes(32));
@@ -17,7 +18,16 @@ $bookingSubmissionToken = (string)$_SESSION['booking_submission_token'];
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    $reply = static function (int $status, array $payload): void {
+    $receiptPath = null;
+    $bookingCommitted = false;
+    $reply = static function (int $status, array $payload) use (&$receiptPath, &$bookingCommitted): void {
+        if ($status >= 400 && !$bookingCommitted && $receiptPath !== null) {
+            $receiptFile = dirname(__DIR__, 2) . '/' . ltrim($receiptPath, '/');
+            if (is_file($receiptFile) && !@unlink($receiptFile)) {
+                error_log('Unable to remove orphaned booking receipt: ' . $receiptPath);
+            }
+            $receiptPath = null;
+        }
         http_response_code($status);
         echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         exit;
@@ -35,7 +45,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
     // Keep both keys synchronized for the rest of the booking workflow.
     $_SESSION['user_id'] = (int) $userId;
-    $input = json_decode((string)file_get_contents('php://input'), true);
+    $contentType = (string)($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
+    $isMultipart = stripos($contentType, 'multipart/form-data') !== false;
+    if ($isMultipart) {
+        $input = $_POST;
+        foreach (['serviceIds', 'otherServices', 'honeymoonExperience', 'romanticExtras', 'selectedServiceDetails', 'exclusiveFreebies', 'packageFreebies'] as $jsonField) {
+            if (isset($input[$jsonField]) && is_string($input[$jsonField])) {
+                $decoded = json_decode($input[$jsonField], true);
+                $input[$jsonField] = is_array($decoded) ? $decoded : [];
+            }
+        }
+    } else {
+        $input = json_decode((string)file_get_contents('php://input'), true);
+    }
     if (!is_array($input)) {
         $reply(400, ['success' => false, 'message' => 'Invalid booking data.']);
     }
@@ -58,6 +80,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $allowedPaymentMethods = ['GCash', 'Bank Transfer', 'Cash / On-site'];
         if (!in_array($paymentMethod, $allowedPaymentMethods, true)) {
             $reply(422, ['success' => false, 'message' => 'Please choose a valid payment method.']);
+        }
+
+        $paymentReference = trim((string)($input['paymentReference'] ?? ''));
+        if (strlen($paymentReference) > 120) { $paymentReference = substr($paymentReference, 0, 120); }
+        $receiptRequired = in_array($paymentMethod, ['GCash', 'Bank Transfer'], true);
+        if (isset($_FILES['paymentReceipt']) && is_array($_FILES['paymentReceipt']) && (int)($_FILES['paymentReceipt']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $file = $_FILES['paymentReceipt'];
+            $err = (int)($file['error'] ?? UPLOAD_ERR_OK);
+            if ($err !== UPLOAD_ERR_OK) { $reply(422, ['success' => false, 'message' => 'The payment receipt could not be uploaded. Please try again.']); }
+            $size = (int)($file['size'] ?? 0);
+            if ($size <= 0 || $size > 5 * 1024 * 1024) { $reply(422, ['success' => false, 'message' => 'Receipt must be a JPG, PNG, or WEBP image up to 5 MB.']); }
+            $tmp = (string)($file['tmp_name'] ?? '');
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $tmp !== '' ? (string)$finfo->file($tmp) : '';
+            $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            if (!isset($allowed[$mime])) { $reply(422, ['success' => false, 'message' => 'Receipt must be a JPG, PNG, or WEBP image.']); }
+            $dir = dirname(__DIR__, 2) . '/uploads/payments';
+            if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
+            $name = 'receipt_' . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $allowed[$mime];
+            if (!@move_uploaded_file($tmp, $dir . '/' . $name)) { $reply(500, ['success' => false, 'message' => 'Could not save the receipt image. Please try again.']); }
+            $receiptPath = 'uploads/payments/' . $name;
+        }
+        $paymentCols = $pdo->query("SHOW COLUMNS FROM payments")->fetchAll(PDO::FETCH_COLUMN);
+        $hasRef = in_array('reference_code', $paymentCols, true);
+        $hasReceipt = in_array('receipt_path', $paymentCols, true);
+        if ($receiptPath !== null && !$hasReceipt) {
+            $reply(503, ['success' => false, 'message' => 'Receipt storage is not available right now. Please try again later or contact the administrator.']);
         }
 
         $clientName = trim((string)($input['clientName'] ?? ''));
@@ -181,7 +230,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if ($selectedIds) {
             $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
             $serviceQuery = $pdo->prepare(
-                "SELECT id, name, category, price, freebies FROM services
+                "SELECT id, name, category, price, image_path, freebies FROM services
                  WHERE id IN ($placeholders) AND status = 'published' AND is_available = 1
                  FOR UPDATE"
             );
@@ -227,6 +276,44 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $venueName = $getName($venueId) ?? (trim((string)($input['venue'] ?? '')) ?: null);
         $gownName = $getName($gownId) ?? (trim((string)($input['gown'] ?? '')) ?: null);
         $suitName = $getName($suitId) ?? (trim((string)($input['suit'] ?? '')) ?: null);
+        $parseFitSize = static function (string $key, array $allowedSizes) use ($input, $reply): ?string {
+            $value = $input[$key] ?? '';
+            if (!is_scalar($value)) {
+                $reply(422, ['success' => false, 'message' => 'Choose a valid clothing size.']);
+            }
+            $value = trim((string)$value);
+            if ($value === '') {
+                return null;
+            }
+            if (!in_array($value, $allowedSizes, true)) {
+                $reply(422, ['success' => false, 'message' => 'Choose a valid clothing size.']);
+            }
+            return $value;
+        };
+        $parseFitMeasurement = static function (string $key, string $label, float $minimum, float $maximum) use ($input, $reply): ?float {
+            $value = $input[$key] ?? '';
+            if ($value === null || $value === '') {
+                return null;
+            }
+            if (!is_scalar($value) || !is_numeric($value)) {
+                $reply(422, ['success' => false, 'message' => 'Enter a valid ' . $label . '.']);
+            }
+            $value = (float)$value;
+            if ($value < $minimum || $value > $maximum) {
+                $reply(422, ['success' => false, 'message' => 'Enter a valid ' . $label . '.']);
+            }
+            return round($value, 1);
+        };
+        $gownFit = [
+            'size' => $parseFitSize('gownSize', array_merge(range(0, 30, 2), ['custom'])),
+            'heightCm' => $parseFitMeasurement('gownHeightCm', 'gown height between 80 and 250 cm', 80, 250),
+            'weightKg' => $parseFitMeasurement('gownWeightKg', 'gown weight between 10 and 350 kg', 10, 350),
+        ];
+        $suitFit = [
+            'size' => $parseFitSize('suitSize', array_merge(range(34, 60, 2), ['custom'])),
+            'heightCm' => $parseFitMeasurement('suitHeightCm', 'suit height between 80 and 250 cm', 80, 250),
+            'weightKg' => $parseFitMeasurement('suitWeightKg', 'suit weight between 10 and 350 kg', 10, 350),
+        ];
         $total = 0.0;
         foreach ($servicesById as $row) {
             if (!isset($includedIdSet[(int)$row['id']])) $total += (float)$row['price'];
@@ -261,6 +348,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 'name' => (string)$service['name'],
                 'category' => (string)$service['category'],
                 'price' => isset($includedIdSet[(int)$serviceId]) ? 0.0 : (float)$service['price'],
+                'image' => (string)($service['image_path'] ?? ''),
                 'packageIncluded' => isset($includedIdSet[(int)$serviceId]),
                 'freebies' => $decodeFreebies($service['freebies'] ?? ''),
             ];
@@ -305,7 +393,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             'weddingPackage' => $packageRow ? ['name' => (string)$packageRow['name'], 'price' => (float)$packageRow['price'], 'freebies' => $packageFreebies] : null,
             'weddingVenue' => $venueName,
             'weddingGown' => $gownName,
+            'weddingGownFit' => $gownFit,
             'groomSuit' => $suitName,
+            'groomSuitFit' => $suitFit,
             'foodPackages' => array_values(array_filter($selectedServiceSnapshots, static fn($row) => $row['category'] === 'food')),
             'additionalWeddingServices' => array_values(array_filter($selectedServiceSnapshots, static fn($row) => in_array($row['category'], ['services', 'add_ons', 'additional_services'], true))),
             'honeymoonExperience' => array_values(array_filter($selectedServiceSnapshots, static fn($row) => $row['category'] === 'honeymoon_experience')),
@@ -389,18 +479,52 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 'line_total' => $packagePrice,
             ]);
         }
-        // Record the customer's preferred payment method. This is a
-        // pending payment record; no third-party gateway is charged here.
-        $paymentInsert = $pdo->prepare(
-            "INSERT INTO payments (booking_id, amount, payment_method, status, notes)
-             VALUES (:booking_id, :amount, :payment_method, 'pending', :notes)"
-        );
-        $paymentInsert->execute([
+        // GCash/bank submissions represent a 50% deposit awaiting manual verification.
+        // Cash/on-site remains a full-balance payment recorded as pending.
+        $paymentAmount = number_format($total, 2, '.', '');
+        if ($receiptRequired) {
+            $paymentAmount = paymentDepositAmount($paymentAmount);
+            if ($paymentAmount === null) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $reply(422, ['success' => false, 'message' => 'The booking total must be greater than zero to calculate the required deposit.']);
+            }
+        }
+        $paymentNotes = $receiptPath !== null
+            ? 'Customer submitted 50% deposit proof; awaiting admin verification. No online payment was processed.'
+            : ($receiptRequired
+                ? 'Customer booking payment. 50% deposit due after booking confirmation. No online payment was processed.'
+                : 'Customer booking payment. Payment due after booking confirmation. No online payment was processed.');
+        if ($paymentReference !== '') {
+            $paymentNotes .= ' Customer reference: ' . $paymentReference;
+        }
+        if ($receiptPath !== null) {
+            $paymentNotes .= ' Receipt uploaded.';
+        }
+        $payCols = ['booking_id', 'amount', 'payment_method', 'status', 'notes'];
+        $payVals = [':booking_id', ':amount', ':payment_method', "'pending'", ':notes'];
+        $payParams = [
             'booking_id' => $bookingId,
-            'amount' => number_format($total, 2, '.', ''),
+            'amount' => $paymentAmount,
             'payment_method' => $paymentMethod,
-            'notes' => 'Awaiting admin verification. No online payment was processed.',
-        ]);
+            'notes' => $paymentNotes,
+        ];
+        if ($hasRef) {
+            $payCols[] = 'reference_code';
+            $payVals[] = ':reference_code';
+            $payParams['reference_code'] = ($paymentReference !== '' ? $paymentReference : null);
+        }
+        if ($hasReceipt) {
+            if ($receiptPath !== null && trim((string)$receiptPath) === '') {
+                $reply(503, ['success' => false, 'message' => 'Receipt storage is not available right now. Please try again later or contact the administrator.']);
+            }
+            $payCols[] = 'receipt_path';
+            $payVals[] = ':receipt_path';
+            $payParams['receipt_path'] = $receiptPath;
+        } elseif ($receiptPath !== null) {
+            $reply(503, ['success' => false, 'message' => 'Receipt storage is not available right now. Please try again later or contact the administrator.']);
+        }
+        $paymentInsert = $pdo->prepare("INSERT INTO payments (" . implode(',', $payCols) . ") VALUES (" . implode(',', $payVals) . ")");
+        $paymentInsert->execute($payParams);
 
         $pdo->prepare(
             "INSERT INTO booking_status_events
@@ -427,6 +551,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         ]);
 
         $pdo->commit();
+        $bookingCommitted = true;
         $_SESSION['booking_submission_token'] = bin2hex(random_bytes(32));
         $reply(201, [
             'success' => true,
@@ -623,7 +748,7 @@ function bookingPackageFeatures(mixed $value): array
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- MAIN CSS (custom theme overrides Bootstrap to preserve the original design) -->
-    <link rel="stylesheet" href="../css/Book_Now.css?v=20261208-mobile-gallery">
+    <link rel="stylesheet" href="../css/Book_Now.css?v=20261210-fit-details">
     <link rel="stylesheet" href="../css/booking-date-calendar.css?v=20261206">
 
     <!-- GOOGLE FONTS -->
@@ -1254,6 +1379,27 @@ function bookingPackageFeatures(mixed $value): array
                             </select>
                         </div>
 
+                        <div class="fit-fields">
+                            <div class="field">
+                                <label for="gownSize">Gown Size (optional)</label>
+                                <select id="gownSize" name="gownSize">
+                                    <option value="">Not provided</option>
+                                    <?php for ($size = 0; $size <= 30; $size += 2): ?>
+                                        <option value="<?= $size ?>">US <?= $size ?></option>
+                                    <?php endfor; ?>
+                                    <option value="custom">Custom / not sure</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="gownHeightCm">Height (cm, optional)</label>
+                                <input id="gownHeightCm" name="gownHeightCm" type="number" min="80" max="250" step="0.1" inputmode="decimal">
+                            </div>
+                            <div class="field">
+                                <label for="gownWeightKg">Weight (kg, optional)</label>
+                                <input id="gownWeightKg" name="gownWeightKg" type="number" min="10" max="350" step="0.1" inputmode="decimal">
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
@@ -1303,6 +1449,27 @@ function bookingPackageFeatures(mixed $value): array
                                 <?php endif; ?>
 
                             </select>
+                        </div>
+
+                        <div class="fit-fields">
+                            <div class="field">
+                                <label for="suitSize">Suit Size (optional)</label>
+                                <select id="suitSize" name="suitSize">
+                                    <option value="">Not provided</option>
+                                    <?php for ($size = 34; $size <= 60; $size += 2): ?>
+                                        <option value="<?= $size ?>"><?= $size ?></option>
+                                    <?php endfor; ?>
+                                    <option value="custom">Custom / not sure</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="suitHeightCm">Height (cm, optional)</label>
+                                <input id="suitHeightCm" name="suitHeightCm" type="number" min="80" max="250" step="0.1" inputmode="decimal">
+                            </div>
+                            <div class="field">
+                                <label for="suitWeightKg">Weight (kg, optional)</label>
+                                <input id="suitWeightKg" name="suitWeightKg" type="number" min="10" max="350" step="0.1" inputmode="decimal">
+                            </div>
                         </div>
 
                     </div>
@@ -1487,7 +1654,7 @@ function bookingPackageFeatures(mixed $value): array
                 ?>
                     <div class="form-panel custom-category-panel" data-category="<?= bookingCatalogEscape($categoryKey) ?>">
                         <div class="panel-heading">
-                            <span class="panel-number">＋</span>
+                            <span class="panel-number">ï¼‹</span>
                             <div>
                                 <h3><?= bookingCatalogEscape($categoryTitle) ?></h3>
                                 <p>Choose any additional experience you would like included in your celebration.</p>
@@ -1663,8 +1830,8 @@ function bookingPackageFeatures(mixed $value): array
                     <div class="panel-heading">
                         <span class="panel-number">11</span>
                         <div>
-                            <h3 id="paymentMethodHeading">Preferred Payment Method</h3>
-                            <p>Choose how you would like to settle your reservation. Payment remains pending until the team verifies it.</p>
+                            <h3 id="paymentMethodHeading">Payment &amp; Deposit</h3>
+                            <p>GCash and bank transfers require a 50% deposit with receipt proof. Your booking stays pending until the team verifies it.</p>
                         </div>
                     </div>
 
@@ -1673,10 +1840,21 @@ function bookingPackageFeatures(mixed $value): array
                         <select id="paymentMethod" name="paymentMethod" required>
                             <option value="">Choose a payment method</option>
                             <option value="GCash">GCash (manual verification)</option>
-                            <option value="Bank Transfer">Bank Transfer (manual verification)</option>
+                            <option value="Bank Transfer">Bank Transfer (your bank app)</option>
                             <option value="Cash / On-site">Cash / On-site payment</option>
                         </select>
-                        <small class="form-text">This records your preferred method only. It does not charge your account or process an online payment.</small>
+                        <small class="form-text">This site does not charge your account. For GCash or bank transfer, get official recipient details from <a href="Contact_Us.php">our team</a> before sending money. Transfers are verified manually.</small>
+                    </div>
+                    <p class="form-text" id="paymentDepositEstimate" aria-live="polite">Choose a payment method to see any required deposit.</p>
+
+                    <div class="field">
+                        <label for="paymentReference">Reference number (optional)</label>
+                        <input type="text" id="paymentReference" name="paymentReference" maxlength="120" placeholder="GCash / bank reference number">
+                    </div>
+                    <div class="field" id="paymentReceiptWrap">
+                        <label for="paymentReceipt">Deposit receipt screenshot <span class="receipt-required-mark" id="receiptRequiredMark">(optional during booking)</span></label>
+                        <input type="file" id="paymentReceipt" name="paymentReceipt" accept="image/png,image/jpeg,image/webp">
+                        <small class="form-text" id="paymentReceiptHelp">You may book first, then submit GCash/bank proof from My Bookings after confirmation. Uploading proof here is optional. Files: JPG, PNG, or WEBP up to 5 MB.</small>
                     </div>
                 </section>
 
@@ -1760,9 +1938,8 @@ function bookingPackageFeatures(mixed $value): array
             <p class="booking-success-label"><strong>Pending admin approval</strong></p>
 
             <p>
-                Our wedding planning team will review
-                your reservation details and verify your preferred
-                payment method. No online payment has been charged.
+                Our wedding planning team will review your reservation and manually verify your deposit.
+                No payment is processed automatically by this website.
             </p>
 
             <button type="button" id="closeSuccess">
@@ -2005,7 +2182,7 @@ function bookingPackageFeatures(mixed $value): array
 
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Book_Now.js?v=20261206-reveal" defer></script>
+    <script src="../js/Book_Now.js?v=20261210-deposit-flow" defer></script>
     <script src="../js/package-inclusions.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/booking-date-availability.js?v=20261209" defer></script>
 <?php app_analytics_controls(''); ?>

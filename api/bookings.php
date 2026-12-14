@@ -188,7 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') ==
         bookingReleaseDateLock($pdo, $dateLock);
         $dateLock = null;
 
-        bkJson(200, [ 
+        bkJson(200, [
             'success'    => true,
             'message'    => 'Your booking has been submitted successfully!',
             'booking'    => [
@@ -292,9 +292,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $verifiedTotal = (float)$row['verified_total'];
             $bookingTotal = (float)$row['total_amount'];
             $unknownPayments = (int)$row['unknown_count'] > 0;
+            $depositAmount = paymentDepositAmount((string)$row['total_amount']);
+            $depositTotal = $depositAmount !== null ? (float)$depositAmount : 0.0;
             $bookingPaymentStatus = $unknownPayments || in_array($row['status'], ['cancelled', 'rejected'], true) ? 'Under review' :
                 ($bookingTotal <= 0 ? 'No payment due' :
                 ($verifiedTotal >= $bookingTotal ? 'Paid' : ($verifiedTotal > 0 ? 'Partially paid' : 'Pending verification')));
+            $reservationPaymentStatus = $unknownPayments || in_array($row['status'], ['cancelled', 'rejected'], true)
+                ? 'Under review'
+                : ($bookingTotal <= 0
+                    ? 'No payment due'
+                    : ($verifiedTotal >= $bookingTotal
+                        ? 'Fully paid'
+                        : ($verifiedTotal >= $depositTotal
+                            ? 'Ready to reserve'
+                            : ($row['status'] === 'confirmed' ? '50% deposit due' : 'Awaiting booking confirmation'))));
             $payload[] = [
                 'id'               => (int)$row['id'],
                 'bookingId'        => (string)$row['booking_code'],
@@ -333,6 +344,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 'paymentMethod'    => (string)($row['payment_method'] ?? ''),
                 'paymentStatus'    => (string)($row['payment_status'] ?? 'not recorded'),
                 'bookingPaymentStatus' => $bookingPaymentStatus,
+                'reservationPaymentStatus' => $reservationPaymentStatus,
+                'depositAmount' => $depositAmount,
                 'verifiedPaymentTotal' => $verifiedTotal,
                 'paymentBalance' => $unknownPayments || in_array($row['status'], ['cancelled', 'rejected'], true) ? null : max(0, round($bookingTotal - $verifiedTotal, 2)),
                 'customerNotes'    => (string)($row['customer_notes'] ?? ''),
@@ -382,6 +395,7 @@ try {
     $pdo = islaDatabase();
 
     if ($action === 'cancel') {
+        require_once __DIR__ . '/booking_email.php';
         if (trim((string)($_POST['confirm_word'] ?? '')) !== 'CANCEL') { bkJson(422, ['success'=>false,'message'=>'Cancellation confirmation is required.']); }
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($id === false || $id === null) {
@@ -408,9 +422,18 @@ try {
         }
 
         $bookingRow=$beforeBooking;
+        $emailJobId = null;
+        $emailStatus = null;
         if($bookingRow){
             $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'customer',?,?,'cancelled','customer_cancelled','Customer cancelled booking')")
                 ->execute([(int)$id,$bookingRow['booking_code'],(int)$user['id'],(int)$user['id'],$bookingRow['status']]);
+            $statusEventId = (int)$pdo->lastInsertId();
+            try {
+                $emailJobId = queueBookingCancellation($pdo, (int)$id, $statusEventId);
+            } catch (BookingEmailSetupException $error) {
+                $emailStatus = 'not_configured';
+                error_log('Customer cancelled booking, but cancellation email setup is incomplete.');
+            }
             $pdo->prepare("INSERT INTO admin_notifications (title,body,type,booking_id,booking_code,link) VALUES ('Customer Cancelled a Booking',:body,'booking',:booking_id,:code,'../pages/Bookings_admin.php')")
                 ->execute(['body'=>$bookingRow['client_name'].' cancelled booking '.$bookingRow['booking_code'].'.','booking_id'=>(int)$id,'code'=>$bookingRow['booking_code']]);
             $pdo->prepare(
@@ -424,7 +447,24 @@ try {
             ]);
         }
         $pdo->commit();
-        bkJson(200, ['success'=>true,'message'=>'Your booking has been cancelled.','data'=>['status'=>'cancelled']]);
+        if ($emailJobId !== null) {
+            try {
+                $emailStatus = deliverBookingEmail($pdo, $emailJobId);
+            } catch (Throwable $error) {
+                error_log('Customer cancellation email remains queued.');
+                $emailStatus = 'queued';
+            }
+        }
+        $message = 'Your booking has been cancelled.';
+        if ($emailStatus === 'queued') $message .= ' The email notice is queued for retry.';
+        elseif ($emailStatus === 'not_configured') $message .= ' An email notice is unavailable until the latest booking email migration is applied.';
+        elseif ($emailStatus === 'mail_not_configured') $message .= ' The email notice was not sent because SMTP is not configured on the server.';
+        bkJson(200, [
+            'success'=>true,
+            'message'=>$message,
+            'emailStatus'=>$emailStatus,
+            'data'=>['status'=>'cancelled'],
+        ]);
     }
 
     bkJson(400, ['success' => false, 'message' => 'Unknown action.']);

@@ -862,6 +862,38 @@ tbody tr:hover {
     600 26px "Playfair Display",
     serif;
 }
+.dashboard-activity-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.dashboard-activity-filters label {
+  color: var(--adm-muted, #897b78);
+  font-size: 11px;
+  font-weight: 700;
+}
+.dashboard-activity-filters :is(select, input) {
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--adm-line, #eee3df);
+  border-radius: 9px;
+  background: var(--adm-paper, #fffdfb);
+  color: var(--adm-ink, #403333);
+  font: inherit;
+  font-size: 12px;
+}
+.dashboard-activity-apply {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #b97978;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
 .activity-chart {
   display: flex;
   align-items: flex-end;
@@ -1000,9 +1032,9 @@ tbody tr:hover {
 }
 .activity-chart {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--activity-columns, 6), minmax(0, 1fr));
   align-items: stretch;
-  gap: clamp(8px, 2vw, 18px);
+  gap: clamp(2px, 0.8vw, 10px);
   min-height: 242px;
   margin-top: 14px;
   padding: 13px 10px 0;
@@ -1037,7 +1069,7 @@ tbody tr:hover {
 .chart-count {
   align-self: center;
   color: #8f716d;
-  font-size: 10px;
+  font-size: clamp(7px, 0.8vw, 10px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1070,7 +1102,8 @@ tbody tr:hover {
 .chart-month {
   align-self: center;
   color: #887672;
-  font-size: 10px;
+  font-size: clamp(7px, 0.8vw, 10px);
+  overflow: hidden;
   font-weight: 600;
   letter-spacing: 0.2px;
 }
@@ -3628,3 +3661,18 @@ body.dark-mode
   :is(span, i, svg) {
   color: inherit !important;
 }
+
+/* Moved from Home_admin.php */
+.sidebar-count {
+        margin-left: auto;
+        min-width: 19px;
+        padding: 2px 6px;
+        border-radius: 20px;
+        background: #b97978;
+        color: #fff;
+        text-align: center;
+        font-size: 10px;
+        line-height: 1.4;
+    }
+    .sidebar-count[hidden] { display: none !important; }
+    .sidebar-menu a .nav-current { margin-left: 4px; }

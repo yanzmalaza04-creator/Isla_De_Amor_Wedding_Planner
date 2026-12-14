@@ -56,15 +56,32 @@ $servicesHeroImage = preg_match('#\Auploads/gallery/homepage-[a-z0-9_-]+-[a-f0-9
     && is_file(app_path($servicesHeroPath))
         ? url($servicesHeroPath)
         : url('images/services.jpg');
- 
+
 
 try {
     $pdo = islaDatabase();
 
     $packageRows = $pdo->query(
-        "SELECT id, package_code, name, description, price, image_path, inclusions, is_featured, sort_order
-         FROM packages
-         WHERE is_active = 1
+        "SELECT p.id, p.package_code, p.name, p.description, p.price, p.image_path, p.inclusions, p.is_featured, p.sort_order,
+                COALESCE(
+                    (SELECT s.is_available FROM services s
+                     WHERE s.service_key = CONCAT('pkg-', p.package_code)
+                       AND s.category = 'packages' AND s.status = 'published'
+                     ORDER BY s.id LIMIT 1),
+                    (SELECT s.is_available FROM services s
+                     WHERE s.service_key = p.package_code
+                       AND s.category = 'packages' AND s.status = 'published'
+                     ORDER BY s.id LIMIT 1),
+                    p.is_active
+                ) AS is_available
+         FROM packages p
+         WHERE p.is_active = 1
+            OR EXISTS (SELECT 1 FROM services s
+                       WHERE s.service_key = CONCAT('pkg-', p.package_code)
+                         AND s.category = 'packages' AND s.status = 'published')
+            OR EXISTS (SELECT 1 FROM services s
+                       WHERE s.service_key = p.package_code
+                         AND s.category = 'packages' AND s.status = 'published')
          ORDER BY sort_order, id"
     )->fetchAll();
 
@@ -82,14 +99,15 @@ try {
             'image'       => (string)($row['image_path'] ?? ''),
             'inclusions'  => $inclusions,
             'featured'    => (int)$row['is_featured'] === 1,
+            'is_available' => (int)$row['is_available'] === 1,
         ];
     }
 
     $serviceRows = $pdo->query(
-        "SELECT id, service_key, name, category, description, price, image_path,
+        "        SELECT id, service_key, name, category, description, price, image_path, is_available,
                 gallery_images, freebies, icon, extra_data
          FROM services
-         WHERE status = 'published' AND is_available = 1
+        WHERE status = 'published'
          ORDER BY sort_order, id"
     )->fetchAll();
 
@@ -106,6 +124,7 @@ try {
             'category'    => in_array((string)$row['category'], ['add_ons', 'additional_services'], true) ? 'services' : ((string)$row['service_key'] === 'honeymoon_resort' && (string)$row['category'] === 'services' ? 'honeymoon_experience' : (in_array((string)$row['service_key'], ['fireworks', 'sky_lanterns', 'violin_perf'], true) && (string)$row['category'] === 'services' ? 'romantic_extras' : (string)$row['category'])),
             'description' => (string)($row['description'] ?? ''),
             'price'       => (float)$row['price'],
+            'is_available' => (int)$row['is_available'] === 1,
             'image'       => (string)($row['image_path'] ?? ''),
             'images'      => json_decode((string)($row['gallery_images'] ?? ''), true) ?: [],
             'freebies'    => (static function ($value): array {
@@ -211,7 +230,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
     $name = (string)($service['name'] ?? 'Wedding service');
     $description = (string)($service['description'] ?? '');
 ?>
-    <article class="card catalog-extra-card"
+    <article class="card catalog-extra-card" id="service-<?= (int)($service['id'] ?? 0) ?>"
         data-service="<?= servicesEscape($service['key'] ?? $service['id'] ?? '') ?>"
         data-price="<?= servicesEscape((string)($service['price'] ?? 0)) ?>">
         <div class="image-wrapper">
@@ -236,7 +255,11 @@ function servicesRenderCard(array $service, array $fallbacks): void
             <?php endif; ?>
             <div class="card-actions">
                 <a class="btn-secondary" href="View_Details.php?id=<?= (int)($service['id'] ?? 0) ?>">View Details</a>
-                <a class="btn-primary" href="Book_Now.php?service=<?= (int)($service['id'] ?? 0) ?>">Book Now</a>
+                <?php if (!empty($service['is_available'])): ?>
+                    <a class="btn-primary" href="Book_Now.php?service=<?= (int)($service['id'] ?? 0) ?>">Book Now</a>
+                <?php else: ?>
+                    <span class="btn-primary service-unavailable" aria-disabled="true">Not available</span>
+                <?php endif; ?>
             </div>
         </div>
     </article>
@@ -275,7 +298,7 @@ function servicesRenderCard(array $service, array $fallbacks): void
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- Original Isla De Amor CSS: preserve custom design -->
-    <link rel="stylesheet" href="../css/Services.css?v=20261208-package-buttons">
+    <link rel="stylesheet" href="../css/Services.css?v=20261212-package-availability">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
@@ -588,6 +611,10 @@ function servicesRenderCard(array $service, array $fallbacks): void
 
                             <div class="package-image">
 
+                                <?php if (empty($package['is_available'])): ?>
+                                    <span class="service-availability-badge">Not available</span>
+                                <?php endif; ?>
+
                                 <img
                                     src="<?= servicesEscape($packageImage) ?>"
                                     alt="<?= servicesEscape($package['name']) ?> wedding package"
@@ -634,17 +661,19 @@ function servicesRenderCard(array $service, array $fallbacks): void
                                         View Details
                                         <i class="fas fa-eye" aria-hidden="true"></i>
                                     </a>
-                                    <a
-                                        href="Book_Now.php?package=<?= rawurlencode($package['name']) ?>"
-                                        class="package-btn"
-                                        aria-label="Choose <?= servicesEscape($package['name']) ?> wedding package for <?= servicesEscape((string)(int)$package['price']) ?> pesos">
+                                    <?php if (!empty($package['is_available'])): ?>
+                                        <a
+                                            href="Book_Now.php?package=<?= rawurlencode($package['name']) ?>"
+                                            class="package-btn"
+                                            aria-label="Choose <?= servicesEscape($package['name']) ?> wedding package for <?= servicesEscape((string)(int)$package['price']) ?> pesos">
 
-                                        Choose <?= servicesEscape($package['name']) ?>
+                                            Choose <?= servicesEscape($package['name']) ?>
 
-                                        <i
-                                            class="fas fa-arrow-right"
-                                            aria-hidden="true"></i>
-                                    </a>
+                                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                        </a>
+                                    <?php else: ?>
+                                        <span class="package-btn service-unavailable" aria-disabled="true">Not available</span>
+                                    <?php endif; ?>
                                 </div>
 
                             </div>
@@ -694,11 +723,14 @@ function servicesRenderCard(array $service, array $fallbacks): void
                         $serviceImage = servicesImage($service['image'], 'venues', $serviceFallbackImage);
                         $serviceAlt = $service['alt'] !== '' ? $service['alt'] : $service['name'];
                     ?>
-                        <article class="card"
+                        <article class="card" id="service-<?= (int)$service['id'] ?>"
                             data-service="<?= servicesEscape($service['key']) ?>"
                             data-price="<?= servicesEscape((string)(int)$service['price']) ?>">
 
                             <div class="image-wrapper">
+                                <?php if (empty($service['is_available'])): ?>
+                                    <span class="service-availability-badge">Not available</span>
+                                <?php endif; ?>
                                 <?php if ($service['badge'] !== ''): ?>
                                     <span class="service-badge"><?= servicesEscape($service['badge']) ?></span>
                                 <?php endif; ?>
@@ -724,8 +756,12 @@ function servicesRenderCard(array $service, array $fallbacks): void
                                 <div class="card-actions">
                                     <a href="View_Details.php?id=<?= (int)$service['id'] ?>"
                                         class="btn-secondary">View Details</a>
-                                    <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
-                                        class="btn-primary">Book Now</a>
+                                    <?php if (!empty($service['is_available'])): ?>
+                                        <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
+                                            class="btn-primary">Book Now</a>
+                                    <?php else: ?>
+                                        <span class="btn-primary service-unavailable" aria-disabled="true">Not available</span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
@@ -761,11 +797,14 @@ function servicesRenderCard(array $service, array $fallbacks): void
                         $serviceImage = servicesImage($service['image'], 'gowns', $serviceFallbackImage);
                         $serviceAlt = $service['alt'] !== '' ? $service['alt'] : $service['name'];
                     ?>
-                        <article class="card"
+                        <article class="card" id="service-<?= (int)$service['id'] ?>"
                             data-service="<?= servicesEscape($service['key']) ?>"
                             data-price="<?= servicesEscape((string)(int)$service['price']) ?>">
 
                             <div class="image-wrapper">
+                                <?php if (empty($service['is_available'])): ?>
+                                    <span class="service-availability-badge">Not available</span>
+                                <?php endif; ?>
                                 <?php if ($service['badge'] !== ''): ?>
                                     <span class="service-badge"><?= servicesEscape($service['badge']) ?></span>
                                 <?php endif; ?>
@@ -791,8 +830,12 @@ function servicesRenderCard(array $service, array $fallbacks): void
                                 <div class="card-actions">
                                     <a href="View_Details.php?id=<?= (int)$service['id'] ?>"
                                         class="btn-secondary">View Details</a>
-                                    <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
-                                        class="btn-primary">Book Now</a>
+                                    <?php if (!empty($service['is_available'])): ?>
+                                        <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
+                                            class="btn-primary">Book Now</a>
+                                    <?php else: ?>
+                                        <span class="btn-primary service-unavailable" aria-disabled="true">Not available</span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
@@ -828,11 +871,14 @@ function servicesRenderCard(array $service, array $fallbacks): void
                         $serviceImage = servicesImage($service['image'], 'suits', $serviceFallbackImage);
                         $serviceAlt = $service['alt'] !== '' ? $service['alt'] : $service['name'];
                     ?>
-                        <article class="card"
+                        <article class="card" id="service-<?= (int)$service['id'] ?>"
                             data-service="<?= servicesEscape($service['key']) ?>"
                             data-price="<?= servicesEscape((string)(int)$service['price']) ?>">
 
                             <div class="image-wrapper">
+                                <?php if (empty($service['is_available'])): ?>
+                                    <span class="service-availability-badge">Not available</span>
+                                <?php endif; ?>
                                 <?php if ($service['badge'] !== ''): ?>
                                     <span class="service-badge"><?= servicesEscape($service['badge']) ?></span>
                                 <?php endif; ?>
@@ -858,8 +904,12 @@ function servicesRenderCard(array $service, array $fallbacks): void
                                 <div class="card-actions">
                                     <a href="View_Details.php?id=<?= (int)$service['id'] ?>"
                                         class="btn-secondary">View Details</a>
-                                    <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
-                                        class="btn-primary">Book Now</a>
+                                    <?php if (!empty($service['is_available'])): ?>
+                                        <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
+                                            class="btn-primary">Book Now</a>
+                                    <?php else: ?>
+                                        <span class="btn-primary service-unavailable" aria-disabled="true">Not available</span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
@@ -895,11 +945,14 @@ function servicesRenderCard(array $service, array $fallbacks): void
                         $serviceImage = servicesImage($service['image'], 'food', $serviceFallbackImage);
                         $serviceAlt = $service['alt'] !== '' ? $service['alt'] : $service['name'];
                     ?>
-                        <article class="card"
+                        <article class="card" id="service-<?= (int)$service['id'] ?>"
                             data-service="<?= servicesEscape($service['key']) ?>"
                             data-price="<?= servicesEscape((string)(int)$service['price']) ?>">
 
                             <div class="image-wrapper">
+                                <?php if (empty($service['is_available'])): ?>
+                                    <span class="service-availability-badge">Not available</span>
+                                <?php endif; ?>
                                 <?php if ($service['badge'] !== ''): ?>
                                     <span class="service-badge"><?= servicesEscape($service['badge']) ?></span>
                                 <?php endif; ?>
@@ -925,8 +978,12 @@ function servicesRenderCard(array $service, array $fallbacks): void
                                 <div class="card-actions">
                                     <a href="View_Details.php?id=<?= (int)$service['id'] ?>"
                                         class="btn-secondary">View Details</a>
-                                    <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
-                                        class="btn-primary">Book Now</a>
+                                    <?php if (!empty($service['is_available'])): ?>
+                                        <a href="Book_Now.php?service=<?= (int)$service['id'] ?>"
+                                            class="btn-primary">Book Now</a>
+                                    <?php else: ?>
+                                        <span class="btn-primary service-unavailable" aria-disabled="true">Not available</span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>

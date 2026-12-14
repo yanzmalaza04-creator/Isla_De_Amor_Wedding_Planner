@@ -1,6 +1,6 @@
 <?php
-
 declare(strict_types=1);
+
 require_once dirname(__DIR__, 2) . '/config/admin.php';
 admin_require_login();
 $currentAdminPage = 'Calendar.php';
@@ -18,11 +18,12 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/bookings.css">
+    <link rel="stylesheet" href="../css/bookings.css?v=20261210-nav-indicator">
+    <link rel="stylesheet" href="../css/notifications.css?v=20261210-shared-sidebar-counts">
     <link rel="stylesheet" href="../../api/theme.css.php">
-    <link rel="stylesheet" href="../css/calendar.css?v=20261206-page-motion">
+    <link rel="stylesheet" href="../css/calendar.css?v=20261210-notification-toast-dark">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
-    <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
+    <script src="../js/delete-confirm.js?v=20261210-shared-confirm-focus-fallback"></script>
 </head>
 
 <body class="admin-page">
@@ -31,7 +32,8 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
         <aside class="sidebar" id="adminSidebar" aria-label="Admin navigation">
             <div class="logo-section"><a class="brand-lockup" href="Home_admin.php"><img src="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>" alt=""><span><strong><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></strong><small>WEDDING ADMIN</small></span></a></div>
             <p class="sidebar-label">WORKSPACE</p>
-            <nav class="sidebar-menu" aria-label="Workspace"><a href="Home_admin.php"><i class="fa-solid fa-chart-pie"></i> Dashboard</a><a href="Bookings_admin.php"><i class="fa-regular fa-calendar-check"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" hidden>0</span></a><a class="active" href="Calendar.php" aria-current="page"><i class="fa-solid fa-calendar-days"></i> Booking Calendar <span class="sidebar-count calendar-booking-count" data-calendar-booking-count title="Active bookings" hidden>0</span><span class="nav-current" aria-hidden="true">●</span></a><a href="Customers.php"><i class="fa-solid fa-user-group"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" hidden>0</span></a><a href="Message.php"><i class="fa-regular fa-message"></i> Messages <span class="sidebar-count" data-sidebar-count="messages" hidden>0</span></a><a href="Services_admin.php"><i class="fa-solid fa-ring"></i> Services</a><a href="Payments.php"><i class="fa-solid fa-credit-card"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" hidden>0</span></a><a href="Gallery.php"><i class="fa-regular fa-images"></i> Gallery</a></nav>
+            <nav class="sidebar-menu" aria-label="Workspace"><a href="Home_admin.php"><i class="fa-solid fa-chart-pie"></i> Dashboard</a><a href="Bookings_admin.php"><i class="fa-regular fa-calendar-check"></i> Bookings <span class="sidebar-count" data-sidebar-count="bookings" hidden>0</span></a><a class="active" href="Calendar.php" aria-current="page"><i class="fa-solid fa-calendar-days"></i> Booking Calendar <span class="sidebar-count calendar-booking-count" data-calendar-booking-count title="Active bookings" hidden>0</span><span class="nav-current" aria-hidden="true">●</span></a><a href="Customers.php"><i class="fa-solid fa-user-group"></i> Customers <span class="sidebar-count" data-sidebar-count="customers" hidden>0</span></a><a href="Message.php"><i class="fa-regular fa-message"></i> Messages <span class="sidebar-count" data-sidebar-count="messages" hidden>0</span></a><a href="Services_admin.php"><i class="fa-solid fa-ring"></i> Services</a><a href="Payments.php"><i class="fa-solid fa-credit-card"></i> Payments <span class="sidebar-count" data-sidebar-count="payments" hidden>0</span></a>                <a href="Reports.php" <?= $isAdminPage('Reports.php') ? ' class="active" aria-current="page"' : '' ?>><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Reports<?= $isAdminPage('Reports.php') ? ' <span class="nav-current" aria-hidden="true">●</span>' : '' ?></a>
+<a href="Gallery.php"><i class="fa-regular fa-images"></i> Gallery</a></nav>
             <p class="sidebar-label sidebar-label-bottom">PREFERENCES</p>
             <nav class="sidebar-menu" aria-label="Preferences"><a href="../../index.php" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> View customer site</a><a href="Website_Content.php"><i class="fa-solid fa-palette"></i> Website Content &amp; Theme</a><a href="Settings.php"><i class="fa-solid fa-gear"></i> Settings</a><a href="Backup.php"><i class="fa-solid fa-database"></i> Backup &amp; Recovery</a><a href="Logout.php" class="logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</a></nav>
             <div class="sidebar-footer"><span class="status-dot"></span><span><strong>Workspace active</strong><small><?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> · Siargao</small></span></div>
@@ -104,7 +106,8 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
     <script>
         window.calendarCsrfToken = <?= json_encode(admin_csrf_token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
-    <script src="../js/calendar.js?v=20261211-notifications" defer></script>
+    <script src="../js/calendar.js?v=20261210-calendar-request-order"></script>
+    <script src="../js/notifications.js?v=20261210-a11y-stack"></script>
 </body>
 
 </html>

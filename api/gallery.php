@@ -7,7 +7,9 @@ declare(strict_types=1);
    connection, one place to change the credentials. */
 require_once __DIR__ . '/database.php';
 
-require_once dirname(__DIR__) . (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? '/config/admin.php' : '/config/session.php');
+$requestMethod = (string)($_SERVER['REQUEST_METHOD'] ?? 'GET');
+$adminListing = $requestMethod === 'GET' && ($_GET['scope'] ?? '') === 'admin';
+require_once dirname(__DIR__) . (($requestMethod === 'POST' || $adminListing) ? '/config/admin.php' : '/config/session.php');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
 
@@ -18,9 +20,39 @@ function galleryResponse(int $code, array $payload): never
     exit;
 }
 
+function galleryTextLength(string $value): int
+{
+    return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+}
+
+function galleryCategoryFolder(string $category): string
+{
+    $ascii = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $category) : $category;
+    if (!is_string($ascii)) $ascii = $category;
+    $slug = strtolower(trim((string)preg_replace('/[^a-z0-9]+/i', '-', $ascii), '-'));
+    return $slug !== '' ? substr($slug, 0, 60) : 'category-' . substr(hash('sha256', $category), 0, 10);
+}
+
+function galleryManagedImage(string $relativePath): ?array
+{
+    $path = str_replace('\\', '/', $relativePath);
+    if (!preg_match(
+        '#\Auploads/gallery/(?:[a-z0-9-]+/)?(gallery-[a-f0-9]{24}\.(?:jpg|png|gif|webp))\z#i',
+        $path,
+        $matches
+    )) {
+        return null;
+    }
+    return [
+        'relative' => $path,
+        'filename' => $matches[1],
+        'absolute' => app_path($path),
+    ];
+}
+
 try {
     $pdo    = islaDatabase();
-    $method = (string)($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $method = $requestMethod;
     $rawInput = file_get_contents('php://input');
     $input = json_decode((string)$rawInput, true);
     if (!is_array($input)) {
@@ -30,12 +62,18 @@ try {
 
 // ---------- READ (public) ----------
     if ($method === 'GET') {
+        if ($adminListing && !admin_is_authorized()) {
+            galleryResponse(403, ['ok' => false, 'message' => 'Administrator login required.']);
+        }
+
+        $limit = $adminListing ? 500 : 24;
+        $publishedFilter = $adminListing ? '' : 'WHERE is_published = 1';
         $stmt = $pdo->prepare(
-            "SELECT id, image_url, title, category, alt_text
+            "SELECT id, image_url, title, category, alt_text, is_published
              FROM gallery_images
-             WHERE is_published = 1
+             $publishedFilter
              ORDER BY sort_order ASC, id DESC
-             LIMIT 24"
+             LIMIT $limit"
         );
         $stmt->execute();
 
@@ -53,6 +91,7 @@ $images = array_map(static function (array $row): array {
                 'name'     => $row['title'] ?: 'Wedding highlight',
                 'category' => $row['category'] ?: 'Wedding',
                 'alt'      => $row['alt_text'] ?: ($row['title'] ?: 'Wedding highlight'),
+                'isPublished' => (int)($row['is_published'] ?? 1) === 1,
             ];
         }, $stmt->fetchAll());
 
@@ -90,27 +129,39 @@ if ($action === 'upload') {
         if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
             galleryResponse(400, ['ok' => false, 'message' => 'The uploaded file is invalid.']);
         }
+        $defaultTitle = pathinfo((string)($file['name'] ?? ''), PATHINFO_FILENAME);
+        $title = trim((string)($_POST['title'] ?? $defaultTitle));
+        $category = trim((string)($_POST['category'] ?? 'Wedding'));
+        $alt = trim((string)($_POST['alt'] ?? $title));
+        if (galleryTextLength($title) > 180 || galleryTextLength($category) < 1 || galleryTextLength($category) > 100 || galleryTextLength($alt) > 255) {
+            galleryResponse(422, ['ok' => false, 'message' => 'Enter a valid photo title, category, and alt text.']);
+        }
         $imageInfo = @getimagesize($file['tmp_name']);
         $mime = $imageInfo['mime'] ?? '';
         $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
         if (!isset($allowed[$mime])) {
             galleryResponse(400, ['ok' => false, 'message' => 'Only JPG, PNG, GIF, and WEBP images are allowed.']);
         }
-        $directory = UPLOADS_PATH . '/gallery';
+        $categoryFolder = galleryCategoryFolder($category);
+        $directory = UPLOADS_PATH . '/gallery/' . $categoryFolder;
         if (!is_dir($directory) && !@mkdir($directory, 0775, true) && !is_dir($directory)) {
-            galleryResponse(500, ['ok' => false, 'message' => 'The gallery upload directory could not be created.']);
+            galleryResponse(500, ['ok' => false, 'message' => 'The category folder could not be created in the gallery.']);
         }
         $filename = 'gallery-' . bin2hex(random_bytes(12)) . '.' . $allowed[$mime];
         if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $filename)) {
             galleryResponse(500, ['ok' => false, 'message' => 'The image could not be saved. Check uploads directory permissions.']);
         }
-        $relativePath = 'uploads/gallery/' . $filename;
-        $title = trim((string)($_POST['title'] ?? pathinfo((string)$file['name'], PATHINFO_FILENAME)));
-        $category = trim((string)($_POST['category'] ?? 'Beach'));
-        $alt = trim((string)($_POST['alt'] ?? $title));
-        $pdo->prepare(
-            "INSERT INTO gallery_images (image_url, title, category, alt_text, is_published, sort_order) VALUES (?, ?, ?, ?, 1, 0)"
-        )->execute([$relativePath, $title ?: 'Wedding highlight', $category ?: 'Wedding', $alt ?: 'Wedding highlight']);
+        $relativePath = 'uploads/gallery/' . $categoryFolder . '/' . $filename;
+        try {
+            $pdo->prepare(
+                "INSERT INTO gallery_images (image_url, title, category, alt_text, is_published, sort_order) VALUES (?, ?, ?, ?, 1, 0)"
+            )->execute([$relativePath, $title ?: 'Wedding highlight', $category ?: 'Wedding', $alt ?: 'Wedding highlight']);
+        } catch (Throwable $error) {
+            if (is_file($directory . '/' . $filename) && !@unlink($directory . '/' . $filename)) {
+                error_log('Unable to remove a gallery upload after its database insert failed.');
+            }
+            throw $error;
+        }
         galleryResponse(201, ['ok' => true, 'message' => 'Image uploaded.', 'src' => upload_url($relativePath)]);
     }
 
@@ -138,14 +189,133 @@ $pdo->prepare(
 galleryResponse(201, ['ok' => true, 'message' => 'Image added to gallery.']);
     }
 
-if ($action === 'unpublish') {
-        $id = (int)($input['id'] ?? 0);
-        if ($id <= 0) {
+if ($action === 'update') {
+    $id = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
+        galleryResponse(400, ['ok' => false, 'message' => 'A valid image id is required.']);
+    }
+    $title = trim((string)($input['title'] ?? ''));
+    $category = trim((string)($input['category'] ?? ''));
+    $alt = trim((string)($input['alt'] ?? ''));
+    if (
+        $title === '' || $category === ''
+        || galleryTextLength($title) > 180
+        || galleryTextLength($category) > 100
+        || galleryTextLength($alt) > 255
+    ) {
+        galleryResponse(422, ['ok' => false, 'message' => 'Enter a photo title and category within the allowed lengths.']);
+    }
+    $check = $pdo->prepare('SELECT id, image_url FROM gallery_images WHERE id = ? LIMIT 1');
+    $check->execute([$id]);
+    $existing = $check->fetch(PDO::FETCH_ASSOC);
+    if (!$existing) {
+        galleryResponse(404, ['ok' => false, 'message' => 'That gallery image no longer exists.']);
+    }
+    $storedImage = galleryManagedImage((string)$existing['image_url']);
+    $newRelativePath = (string)$existing['image_url'];
+    $movedImage = false;
+    if ($storedImage && is_file($storedImage['absolute'])) {
+        $newRelativePath = 'uploads/gallery/' . galleryCategoryFolder($category) . '/' . $storedImage['filename'];
+    }
+    if ($storedImage && $storedImage['relative'] !== $newRelativePath && is_file($storedImage['absolute'])) {
+        $targetDirectory = UPLOADS_PATH . '/gallery/' . galleryCategoryFolder($category);
+        if (!is_dir($targetDirectory) && !@mkdir($targetDirectory, 0775, true) && !is_dir($targetDirectory)) {
+            galleryResponse(500, ['ok' => false, 'message' => 'The category folder could not be created in the gallery.']);
+        }
+        $targetPath = app_path($newRelativePath);
+        if (file_exists($targetPath) || !@rename($storedImage['absolute'], $targetPath)) {
+            galleryResponse(500, ['ok' => false, 'message' => 'The photo could not be moved into its category folder.']);
+        }
+        $movedImage = true;
+    }
+    try {
+        $update = $pdo->prepare('UPDATE gallery_images SET image_url = ?, title = ?, category = ?, alt_text = ? WHERE id = ?');
+        $update->execute([$newRelativePath, $title, $category, $alt, $id]);
+        if ($movedImage && $update->rowCount() !== 1) {
+            throw new RuntimeException('The gallery photo changed while its category was being updated.');
+        }
+    } catch (Throwable $error) {
+        if ($movedImage && !@rename(app_path($newRelativePath), $storedImage['absolute'])) {
+            error_log('Unable to restore a gallery image after its category update failed.');
+        }
+        throw $error;
+    }
+    galleryResponse(200, ['ok' => true, 'message' => 'Photo details saved.']);
+}
+
+if ($action === 'organize') {
+    $stmt = $pdo->query('SELECT id, image_url, category FROM gallery_images ORDER BY id');
+    $update = $pdo->prepare('UPDATE gallery_images SET image_url = ? WHERE id = ?');
+    $moved = 0;
+    $skipped = 0;
+    $failed = 0;
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $image) {
+        $storedImage = galleryManagedImage((string)$image['image_url']);
+        if (!$storedImage || !is_file($storedImage['absolute'])) {
+            $skipped++;
+            continue;
+        }
+        $categoryFolder = galleryCategoryFolder((string)($image['category'] ?? 'Wedding'));
+        $newRelativePath = 'uploads/gallery/' . $categoryFolder . '/' . $storedImage['filename'];
+        if ($storedImage['relative'] === $newRelativePath) {
+            $skipped++;
+            continue;
+        }
+        $targetDirectory = UPLOADS_PATH . '/gallery/' . $categoryFolder;
+        if (!is_dir($targetDirectory) && !@mkdir($targetDirectory, 0775, true) && !is_dir($targetDirectory)) {
+            error_log('Unable to create a gallery category folder for image ' . (int)$image['id'] . '.');
+            $failed++;
+            continue;
+        }
+        $targetPath = app_path($newRelativePath);
+        if (file_exists($targetPath) || !@rename($storedImage['absolute'], $targetPath)) {
+            error_log('Unable to move gallery image ' . (int)$image['id'] . ' into its category folder.');
+            $failed++;
+            continue;
+        }
+        try {
+            $update->execute([$newRelativePath, (int)$image['id']]);
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('The gallery photo changed while folders were being organized.');
+            }
+            $moved++;
+        } catch (Throwable $error) {
+            if (!@rename($targetPath, $storedImage['absolute'])) {
+                error_log('Unable to restore a gallery image after its organization update failed.');
+            }
+            error_log('Gallery image organization failed for image ' . (int)$image['id'] . ': ' . $error->getMessage());
+            $failed++;
+        }
+    }
+    $message = $failed
+        ? "Moved {$moved} photo(s); {$skipped} skipped and {$failed} could not be moved."
+        : "Moved {$moved} photo(s) into category folders; {$skipped} already organized or not locally managed.";
+    galleryResponse($failed ? 207 : 200, [
+        'ok' => $failed === 0,
+        'message' => $message,
+        'moved' => $moved,
+        'skipped' => $skipped,
+        'failed' => $failed,
+    ]);
+}
+
+if ($action === 'unpublish' || $action === 'publish') {
+    $id = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
             galleryResponse(400, ['ok' => false, 'message' => 'A valid image id is required.']);
         }
-        $pdo->prepare('UPDATE gallery_images SET is_published = 0 WHERE id = ?')
-            ->execute([$id]);
-        galleryResponse(200, ['ok' => true, 'message' => 'Image removed from public gallery.']);
+    $published = $action === 'publish' ? 1 : 0;
+    $check = $pdo->prepare('SELECT id FROM gallery_images WHERE id = ? LIMIT 1');
+    $check->execute([$id]);
+    if (!$check->fetchColumn()) {
+        galleryResponse(404, ['ok' => false, 'message' => 'That gallery image no longer exists.']);
+    }
+    $pdo->prepare('UPDATE gallery_images SET is_published = ? WHERE id = ?')
+        ->execute([$published, $id]);
+    galleryResponse(200, [
+        'ok' => true,
+        'message' => $published ? 'Image restored to the public gallery.' : 'Image removed from the public gallery.',
+    ]);
     }
 
 galleryResponse(400, ['ok' => false, 'message' => 'Unknown action.']);

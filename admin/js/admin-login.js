@@ -259,7 +259,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (localStorage.getItem("adminTheme") === "dark")
       b.classList.add("dark-mode");
     else b.classList.remove("dark-mode");
+    if (!reduce) t += 0.2;
     paint();
+    wake();
   }
   addEventListener("resize", paint, { passive: true });
   addEventListener("admin:themechange", sync);
@@ -502,3 +504,205 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 760);
   });
 })();
+
+
+    (() => {
+      'use strict';
+
+      const sidebar = document.getElementById('adminSidebar');
+      const toggle = document.querySelector('.sidebar-toggle');
+      const backdrop = document.querySelector('.sidebar-backdrop');
+
+      if (!sidebar || !toggle || !backdrop) {
+        return;
+      }
+
+      // Keep the unread-message badge consistent across every admin page.
+      let messageBadgeRequest = 0;
+      let lastAppliedMessageBadgeRequest = 0;
+      function refreshAdminMessageBadge() {
+        const requestId = ++messageBadgeRequest;
+        fetch('../../api/contact.php?action=list_threads', {
+            credentials: 'same-origin',
+            headers: {
+              Accept: 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(result => {
+            if (!result || !result.success || !Array.isArray(result.threads)) return;
+            if (requestId < lastAppliedMessageBadgeRequest) return;
+            lastAppliedMessageBadgeRequest = requestId;
+            const unread = result.threads.reduce((total, thread) =>
+              total + (thread.status === 'archived' ? 0 : Number(thread.unread_count || 0)), 0);
+            document.querySelectorAll('.message-badge').forEach(badge => {
+              badge.textContent = unread > 99 ? '99+' : String(unread);
+              badge.hidden = unread < 1;
+            });
+          })
+          .catch(() => {});
+      }
+
+      refreshAdminMessageBadge();
+
+      // Refresh when returning to the tab and when the message nav is used.
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshAdminMessageBadge();
+      });
+
+      document.querySelectorAll('.sidebar-menu a[href*="Message.php"]').forEach(link => {
+        link.addEventListener('click', refreshAdminMessageBadge);
+      });
+
+      window.setInterval(() => {
+        if (!document.hidden) refreshAdminMessageBadge();
+      }, 30000);
+
+      const mobileBreakpoint = 1023.98;
+
+      const isMobile = () => {
+        return window.innerWidth <= mobileBreakpoint;
+      };
+
+      const setOpen = open => {
+        const shouldOpen = Boolean(open) && isMobile();
+
+        document.body.classList.toggle(
+          'sidebar-open',
+          shouldOpen
+        );
+
+        document.body.style.overflow = shouldOpen ? 'hidden' : '';
+
+        toggle.setAttribute(
+          'aria-expanded',
+          String(shouldOpen)
+        );
+
+        toggle.setAttribute(
+          'aria-label',
+          shouldOpen ?
+          'Close admin navigation' :
+          'Open admin navigation'
+        );
+
+        backdrop.hidden = !shouldOpen;
+      };
+
+      toggle.addEventListener('click', () => {
+        const currentlyOpen =
+          toggle.getAttribute('aria-expanded') === 'true';
+
+        setOpen(!currentlyOpen);
+      });
+
+      backdrop.addEventListener('click', () => {
+        setOpen(false);
+      });
+
+      sidebar.addEventListener('click', event => {
+        const link = event.target.closest('a');
+
+        if (link) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          setOpen(false);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!isMobile()) {
+          setOpen(false);
+        }
+      });
+
+      // Initial state.
+      setOpen(false);
+    })();
+
+    /* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
+    (function() {
+      if (window.__idaSmoothThemeMotionInstalled) return;
+      window.__idaSmoothThemeMotionInstalled = true;
+      var timer = 0;
+      document.addEventListener('click', function(event) {
+        var toggle = event.target && event.target.closest && event.target.closest('#themeToggle, #pageThemeToggle, #guestThemeToggle, .theme-toggle, [data-theme-toggle]');
+        if (!toggle) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.body.classList.add('theme-transitioning');
+        if (timer) window.clearTimeout(timer);
+        timer = window.setTimeout(function() {
+          document.body.classList.remove('theme-transitioning');
+          timer = 0;
+        }, 760);
+      }, true);
+      window.addEventListener('storage', function(event) {
+        if (event.key !== 'islaTheme' && event.key !== 'adminTheme') return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.body.classList.add('theme-transitioning');
+        if (timer) window.clearTimeout(timer);
+        timer = window.setTimeout(function() {
+          document.body.classList.remove('theme-transitioning');
+          timer = 0;
+        }, 760);
+      });
+    })();
+
+
+    /* Shared admin theme controller + animated ocean topography for every admin page.
+       One delegated click handler prevents pages from toggling the theme twice. */
+    (function() {
+      'use strict';
+      if (window.__islaAdminSharedVisuals) return;
+      window.__islaAdminSharedVisuals = true;
+      const body = document.body,
+        key = 'adminTheme';
+
+      function getButton() {
+        return document.querySelector('.admin-page-header .theme-toggle, .logout-theme-toggle');
+      }
+
+      function applyTheme() {
+        const dark = localStorage.getItem(key) === 'dark';
+        body.classList.toggle('dark-mode', dark);
+        body.classList.toggle('light-mode', !dark);
+        const btn = getButton();
+        if (btn) {
+          btn.innerHTML = '<i class="fa-solid ' + (dark ? 'fa-sun' : 'fa-moon') + '" aria-hidden="true"></i><span>' + (dark ? 'Light mode' : 'Dark mode') + '</span>';
+          btn.setAttribute('aria-pressed', String(dark));
+          btn.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+      }
+
+      function ensureToggle() {
+        const header = document.querySelector('.admin-page-header');
+        if (!header) return;
+        const existing = header.querySelectorAll('.theme-toggle');
+        existing.forEach((btn, index) => {
+          if (index > 0) btn.remove();
+        });
+        if (header.querySelector('.theme-toggle')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-toggle';
+        btn.setAttribute('aria-label', 'Toggle light and dark mode');
+        header.appendChild(btn);
+      }
+      ensureToggle();
+      applyTheme();
+      document.addEventListener('click', function(event) {
+        const btn = event.target.closest('.admin-page-header .theme-toggle, .logout-theme-toggle');
+        if (!btn) return;
+        localStorage.setItem(key, body.classList.contains('dark-mode') ? 'light' : 'dark');
+        applyTheme();
+        window.dispatchEvent(new Event('admin:themechange'));
+      });
+      window.addEventListener('storage', event => {
+        if (event.key === key) applyTheme();
+      });
+      window.addEventListener('admin:themechange', applyTheme);
+    })();

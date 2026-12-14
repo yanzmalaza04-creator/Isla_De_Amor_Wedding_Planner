@@ -645,6 +645,14 @@ button:focus-visible {
     line-height: 1.8;
 }
 
+.invitation-brand-logo {
+    display: block;
+    width: 68px;
+    max-height: 46px;
+    margin: 8px auto 0;
+    object-fit: contain;
+}
+
 .heart {
     display: inline-block;
     color: var(--invite-accent);

@@ -155,11 +155,6 @@ body.admin-page:before {
 .sidebar-menu a.active i {
   color: var(--adm-rose-dark);
 }
-.nav-current {
-  margin-left: auto;
-  color: var(--adm-rose);
-  font-size: 8px;
-}
 .message-badge {
   margin-left: auto;
   min-width: 19px;

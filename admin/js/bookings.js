@@ -58,6 +58,199 @@ $(function () {
       "en-PH",
       { minimumFractionDigits: 2 },
     );
+  const escapeHtml = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[character]);
+  function bookingImageUrl(value) {
+    const path = String(value || "").trim();
+    if (!path) return "";
+    try {
+      const projectBase = new URL("../../", window.location.href);
+      const isAbsoluteUrl = /^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith("//");
+      const image = isAbsoluteUrl
+        ? new URL(path, window.location.href)
+        : path.startsWith(projectBase.pathname)
+          ? new URL(path, window.location.origin)
+          : new URL(path.replace(/^\/+/, ""), projectBase);
+      return image.origin === window.location.origin ? image.href : "";
+    } catch (error) {
+      return "";
+    }
+  }
+  function makeBookingImagePreviewable($image, label) {
+    const description = String(label || "booking photo");
+    $image
+      .addClass("booking-image-preview-trigger")
+      .attr({
+        tabindex: "0",
+        role: "button",
+        title: "Double-click to view full-size",
+        "aria-label": `Double-click or press Enter to view full-size: ${description}`,
+      });
+    return $image;
+  }
+  const imagePreview = document.createElement("div");
+  imagePreview.className = "booking-image-preview";
+  imagePreview.hidden = true;
+  imagePreview.setAttribute("aria-hidden", "true");
+  imagePreview.innerHTML =
+    '<div class="booking-image-preview-backdrop"></div><section class="booking-image-preview-dialog" role="dialog" aria-modal="true" aria-label="Booking photo preview"><button type="button" class="booking-image-preview-close" aria-label="Close photo preview"><span aria-hidden="true">&times;</span></button><img class="booking-image-preview-full" alt=""><p class="booking-image-preview-caption"></p></section>';
+  document.body.appendChild(imagePreview);
+  const previewImage = imagePreview.querySelector(".booking-image-preview-full");
+  const previewCaption = imagePreview.querySelector(".booking-image-preview-caption");
+  const previewCloseButton = imagePreview.querySelector(".booking-image-preview-close");
+  let previewReturnFocus = null;
+  let previewCloseTimer = 0;
+  function closeBookingImagePreview() {
+    if (imagePreview.hidden) return;
+    imagePreview.classList.remove("is-open");
+    imagePreview.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("booking-image-preview-open");
+    window.clearTimeout(previewCloseTimer);
+    previewCloseTimer = window.setTimeout(() => {
+      imagePreview.hidden = true;
+      if (previewReturnFocus?.isConnected) previewReturnFocus.focus();
+      previewReturnFocus = null;
+    }, 180);
+  }
+  function openBookingImagePreview(image) {
+    const source = image.currentSrc || image.src;
+    if (!source) return;
+    window.clearTimeout(previewCloseTimer);
+    previewReturnFocus = image;
+    previewImage.src = source;
+    previewImage.alt = image.alt || "Booking photo";
+    previewCaption.textContent = image.alt || "Booking photo";
+    imagePreview.hidden = false;
+    imagePreview.setAttribute("aria-hidden", "false");
+    document.body.classList.add("booking-image-preview-open");
+    window.requestAnimationFrame(() => imagePreview.classList.add("is-open"));
+    previewCloseButton.focus();
+  }
+  imagePreview.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (
+      event.target === imagePreview ||
+      event.target.classList.contains("booking-image-preview-backdrop") ||
+      event.target.closest(".booking-image-preview-close")
+    ) {
+      closeBookingImagePreview();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!imagePreview.hidden && event.key === "Escape") {
+      closeBookingImagePreview();
+      return;
+    }
+    if (
+      (event.key === "Enter" || event.key === " ") &&
+      event.target instanceof Element
+    ) {
+      const image = event.target.closest(
+        ".booking-details-grid .booking-image-preview-trigger",
+      );
+      if (image) {
+        event.preventDefault();
+        openBookingImagePreview(image);
+      }
+    }
+  });
+  document.addEventListener("dblclick", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const image = event.target.closest(
+      ".booking-details-grid .booking-image-preview-trigger",
+    );
+    if (!image) return;
+    event.preventDefault();
+    openBookingImagePreview(image);
+  });
+  function printBooking(id) {
+    const booking = read().find((item) => String(item.id ?? item.bookingId) === String(id));
+    if (!booking) {
+      window.IslaUI.notice("This booking could not be found.");
+      return;
+    }
+    const details = booking.bookingDetails || {};
+    const fitLabel = (fit) => {
+      if (!fit || typeof fit !== "object") return "Not provided";
+      return [
+        fit.size ? (fit.size === "custom" ? "Custom / not sure" : `Size ${fit.size}`) : "",
+        fit.heightCm ? `${fit.heightCm} cm` : "",
+        fit.weightKg ? `${fit.weightKg} kg` : "",
+      ].filter(Boolean).join(" · ") || "Not provided";
+    };
+    const rows = [
+      ["Client", booking.clientName || booking.email],
+      ["Email", booking.email],
+      ["Phone", booking.phone],
+      ["Package", booking.package],
+      ["Wedding date", booking.weddingDate],
+      ["Guests", booking.guests],
+      ["Venue", booking.venue || booking.location],
+      ["Gown", booking.gown],
+      ["Gown size / measurements", fitLabel(details.weddingGownFit)],
+      ["Suit", booking.suit],
+      ["Suit size / measurements", fitLabel(details.groomSuitFit)],
+      ["Food packages", (booking.foodPackages || []).join(", ")],
+      ["Other services", (booking.otherServices || []).join(", ")],
+      ["Package freebies", (booking.packageFreebies || []).join(", ")],
+      ["Exclusive freebies", (booking.exclusiveFreebies || []).join(", ")],
+      ["Payment method", booking.paymentMethod],
+      ["Payment status", booking.paymentStatus],
+      ["Total", money(booking.total)],
+      ["Booking status", booking.status],
+      ["Notes", booking.notes],
+    ].filter(([, value]) => value !== undefined && value !== null && value !== "");
+    const items = Array.isArray(details.selectedServices) ? details.selectedServices : booking.items || [];
+    const photos = items.map((item) => {
+      const source = bookingImageUrl(item.image || item.image_path);
+      return source
+        ? `<figure><img src="${escapeHtml(source)}" alt="${escapeHtml(item.name || "Selected wedding service")}"><figcaption>${escapeHtml(item.name || "Selected wedding service")}</figcaption></figure>`
+        : "";
+    }).join("");
+    const popup = window.open("", "_blank");
+    if (!popup) {
+      window.IslaUI.notice("Allow pop-ups to print this booking.");
+      return;
+    }
+    popup.opener = null;
+    const siteName = document.body.dataset.printSiteName || "Wedding Planner";
+    const displayedLogo = document.querySelector(".brand-lockup img");
+    const siteLogo =
+      bookingImageUrl(displayedLogo?.currentSrc || "") ||
+      bookingImageUrl(document.body.dataset.printSiteLogo || "");
+    const printedAt = new Intl.DateTimeFormat("en-PH", {
+      dateStyle: "long",
+      timeStyle: "short",
+    }).format(new Date());
+    popup.document.open();
+    popup.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(siteName)} · Booking ${escapeHtml(booking.code || booking.id)}</title><style>
+      *{box-sizing:border-box}body{font:14px/1.5 "DM Sans",Arial,sans-serif;color:#302828;margin:32px auto;max-width:980px}
+      .brand{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid #b78a58}
+      .brand img{width:64px;height:64px;object-fit:contain}.brand-name{font:600 23px/1.2 Georgia,serif;color:#583b49}
+      .brand small{display:block;margin-top:5px;color:#78686d;letter-spacing:.11em;text-transform:uppercase;font:600 10px Arial,sans-serif}
+      .heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-top:24px}
+      h1{font:600 25px/1.2 Georgia,serif;margin:0 0 5px}.heading p,.printed-at{margin:0;color:#665b58}
+      .printed-at{text-align:right;font-size:12px}
+      table{border-collapse:collapse;width:100%;margin-top:22px}th,td{border:1px solid #e4d9d5;padding:9px 11px;text-align:left;vertical-align:top}
+      th{width:30%;background:#faf4f1;color:#583b49}section{margin-top:24px}figure{display:inline-block;width:180px;margin:8px;vertical-align:top;break-inside:avoid}
+      figure img{width:100%;height:160px;object-fit:contain;border:1px solid #eee3df;border-radius:8px;background:#fff}figcaption{margin-top:6px}
+      footer{margin-top:30px;padding-top:12px;border-top:1px solid #e4d9d5;color:#78686d;font-size:11px}
+      @media print{body{margin:12mm auto}.heading{break-inside:avoid}h1{margin-top:0}}
+      @media(max-width:600px){body{margin:16px}.heading{display:block}.printed-at{text-align:left;margin-top:8px}}
+    </style></head><body><header class="brand">${siteLogo ? `<img src="${escapeHtml(siteLogo)}" alt="${escapeHtml(siteName)} logo">` : ""}<span class="brand-name">${escapeHtml(siteName)}<small>Wedding Planner · Siargao Island</small></span></header>
+      <div class="heading"><div><h1>Wedding Booking Details</h1><p>Reservation reference: <strong>${escapeHtml(booking.code || booking.id || "—")}</strong></p></div><p class="printed-at">Printed ${escapeHtml(printedAt)}</p></div>
+      <table><tbody>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</tbody></table>
+      ${photos ? `<section><h2>Selected service photos</h2>${photos}</section>` : ""}
+      <footer>${escapeHtml(siteName)} · Wedding Planner · Siargao Island</footer>
+      <script>window.addEventListener("load",function(){window.print();});<\/script></body></html>`);
+    popup.document.close();
+  }
   let filter = "All";
   let openBookingDetailsId = "";
   const $body = $("#adminBookingsTable"),
@@ -187,13 +380,23 @@ $(function () {
     window.setInterval(() => { if (!dateCalendar.hidden && !document.hidden) refreshDateCalendar(); }, 15000);
   }
   function render() {
-    let list = read(),
+    const allBookings = read();
+    const statusCounts = {
+      all: allBookings.length,
+      confirmed: allBookings.filter((b) => (b.status || "").toLowerCase() === "confirmed").length,
+      pending: allBookings.filter((b) => (b.status || "").toLowerCase() === "pending").length,
+      cancelled: allBookings.filter((b) => ["cancelled", "rejected"].includes((b.status || "").toLowerCase())).length,
+    };
+    Object.entries(statusCounts).forEach(([status, count]) => {
+      $(`[data-booking-count="${status}"]`).text(count);
+    });
+    let list = allBookings,
       q = ($search.val() || "").toLowerCase(),
       date = $("#bookingDateFilter").val() || "";
-    if (filter !== "All")
-      list = list.filter(
-        (b) => (b.status || "Pending").toLowerCase() === filter.toLowerCase(),
-      );
+    if (filter !== "All") {
+      const statuses = filter === "Cancelled" ? ["cancelled", "rejected"] : [filter.toLowerCase()];
+      list = list.filter((b) => statuses.includes((b.status || "Pending").toLowerCase()));
+    }
     if (date)
       list = list.filter(
         (b) =>
@@ -259,6 +462,11 @@ $(function () {
         )
           .attr("data-id", id)
           .appendTo($actions);
+        $(
+          '<button type="button" class="print-booking-btn" title="Print booking" aria-label="Print booking"><i class="fa-solid fa-print"></i></button>',
+        )
+          .attr("data-id", id)
+          .appendTo($actions);
         $row.append($actions);
         const $details = $(
           '<tr class="details-row" style="display:none"><td colspan="7"><div class="booking-details-grid"></div></td></tr>',
@@ -267,37 +475,107 @@ $(function () {
           .filter((i) => (i.category || "").toLowerCase() === "packages")
           .map((i) => i.name)
           .join(", ");
-        const itemSummary = (b.items || [])
-          .map((i) => {
-            return `${i.name} × ${i.quantity || 1} (₱${Number(i.total ?? i.line_total ?? 0).toLocaleString("en-PH")})`;
-          })
-          .join("; ");
         const d = b.bookingDetails || {};
-        const packageFreebies =
-          b.packageFreebies || d.weddingPackage?.freebies || [];
+        const packageFreebiesSource = Array.isArray(b.packageFreebies)
+          ? b.packageFreebies
+          : d.weddingPackage?.freebies || [];
+        const packageFreebies = Array.isArray(packageFreebiesSource)
+          ? packageFreebiesSource
+          : [];
+        const packageFreebieNames = new Set(
+          packageFreebies.map((name) => String(name || "").trim().toLowerCase()),
+        );
+        const withoutPackageFreebies = (items) =>
+          (Array.isArray(items) ? items : items ? [items] : []).filter(
+            (item) =>
+              !packageFreebieNames.has(
+                String(item || "").trim().toLowerCase(),
+              ),
+          );
+        const formatFitDetails = (fit) => {
+          if (!fit || typeof fit !== "object") return "";
+          const parts = [];
+          if (fit.size) {
+            parts.push(
+              fit.size === "custom" ? "Custom / not sure" : `Size ${fit.size}`,
+            );
+          }
+          if (fit.heightCm != null && fit.heightCm !== "")
+            parts.push(`${fit.heightCm} cm`);
+          if (fit.weightKg != null && fit.weightKg !== "")
+            parts.push(`${fit.weightKg} kg`);
+          return parts.join(" · ");
+        };
+        const selectedItems = [];
+        const selectedItemsByKey = new Map();
+        [
+          ...(Array.isArray(d.selectedServices) ? d.selectedServices : []),
+          ...(Array.isArray(b.items) ? b.items : []),
+        ].forEach((item) => {
+          const key = `${String(item.category || "").toLowerCase()}|${String(
+            item.name || "",
+          ).toLowerCase()}`;
+          const existingItem = selectedItemsByKey.get(key);
+          if (!existingItem) {
+            const copy = { ...item };
+            selectedItemsByKey.set(key, copy);
+            selectedItems.push(copy);
+          } else {
+            if (!existingItem.image && item.image) existingItem.image = item.image;
+            if (!existingItem.image_path && item.image_path) {
+              existingItem.image_path = item.image_path;
+            }
+          }
+        });
+        const selectedItemFor = (category) =>
+          selectedItems.find(
+            (item) => String(item.category || "").toLowerCase() === category,
+          );
+        const packageFreebieItems = packageFreebies.map((freebie) => {
+          const name = String(freebie ?? "").trim();
+          const normalizedName = name.toLowerCase();
+          const selectedItem = selectedItems.find(
+            (item) => String(item.name || "").trim().toLowerCase() === normalizedName,
+          );
+          const catalogFreebie = (b.packageFreebieItems || []).find(
+            (item) => String(item.name || "").trim().toLowerCase() === normalizedName,
+          );
+          return {
+            name,
+            image: bookingImageUrl(
+              catalogFreebie?.image ||
+                selectedItem?.image ||
+                selectedItem?.image_path,
+            ),
+          };
+        });
+        const packageName = b.package || b.packageName || packageItem;
+        const packageServiceItem = selectedItemFor("packages");
+        const gownServiceItem = selectedItemFor("gowns");
+        const suitServiceItem = selectedItemFor("suits");
+        const venueServiceItem = selectedItemFor("venues");
+        const venueImage = bookingImageUrl(
+          venueServiceItem?.image || venueServiceItem?.image_path,
+        );
         const fields = {
           "Client Information": `${b.clientName || "—"} | ${b.email || "—"} | ${b.phone || "—"}`,
           "Wedding Details": `${b.weddingDate || "—"} | ${b.weddingType || "—"} | ${b.eventTime || "—"} | ${b.guests || "—"} guests`,
-          "Wedding Package": b.package || b.packageName || packageItem,
-          "Wedding Venue": b.venue,
-          "Wedding Gown Collection": b.gown,
-          "Groom Suit Collection": b.suit,
+          ...(!venueImage && b.venue ? { "Wedding Venue": b.venue } : {}),
           Guests: b.guests,
-          "Selected package/services": itemSummary,
           Location: b.location || b.eventLocation,
           "Choose Your Wedding Theme": b.weddingTheme || b.theme,
-          "Food Packages": Array.isArray(b.foodPackages)
-            ? b.foodPackages.join(", ")
-            : b.foodPackage,
-          "Additional Wedding Services": Array.isArray(b.otherServices)
-            ? b.otherServices.join(", ")
-            : b.otherServices,
-          "Honeymoon Experience": Array.isArray(b.honeymoonExperience)
-            ? b.honeymoonExperience.join(", ")
-            : "",
-          "Special Romantic Extras": Array.isArray(b.romanticExtras)
-            ? b.romanticExtras.join(", ")
-            : "",
+          "Food Packages": withoutPackageFreebies(
+            b.foodPackages || b.foodPackage,
+          ).join(", "),
+          "Additional Wedding Services": withoutPackageFreebies(
+            b.otherServices,
+          ).join(", "),
+          "Honeymoon Experience": withoutPackageFreebies(
+            b.honeymoonExperience,
+          ).join(", "),
+          "Special Romantic Extras": withoutPackageFreebies(
+            b.romanticExtras,
+          ).join(", "),
           "Your Love Story": b.loveStory || d.loveStory,
           "Your Love Meter": `${Number(b.loveMeter || d.yourLoveMeter || 0)}%`,
           "Estimated Wedding Investment": money(
@@ -338,8 +616,6 @@ $(function () {
               : itemText;
           },
         );
-        if (Array.isArray(packageFreebies) && packageFreebies.length)
-          fields["Package Freebies"] = packageFreebies.join(" • ");
         (Array.isArray(b.items) ? b.items : [])
           .filter(
             (i) =>
@@ -354,6 +630,149 @@ $(function () {
           fields["Exclusive Wedding Freebies"] =
             b.exclusiveFreebies.join(" • ");
         if (b.adminNotes) fields["Admin notes"] = b.adminNotes;
+        const $detailsGrid = $details.find(".booking-details-grid");
+        const appendDetailCard = ({
+          label,
+          name,
+          image,
+          imageAlt,
+          extraLabel,
+          extraValue,
+          freebies,
+          cardClass = "",
+          hideNameWithImage = false,
+        }) => {
+          if (!name && !image && !extraValue && !freebies?.length) return;
+          const $card = $("<section>")
+            .addClass(`booking-detail-card ${cardClass}`.trim());
+          const $heading = $("<div>").addClass("booking-detail-card-heading");
+          $("<strong>").text(label).appendTo($heading);
+          if (name && (!hideNameWithImage || !image)) {
+            $("<span>").text(name).appendTo($heading);
+          }
+          $card.append($heading);
+          if (image) {
+            const $image = $("<img>")
+              .attr({ src: image, alt: imageAlt || label, loading: "lazy" })
+              .on("error", function () {
+                $(this).remove();
+              });
+            makeBookingImagePreviewable($image, imageAlt || label).appendTo($card);
+          }
+          if (extraValue) {
+            $("<p>")
+              .addClass("booking-detail-card-extra")
+              .append(
+                $("<strong>").text(`${extraLabel}: `),
+                document.createTextNode(extraValue),
+              )
+              .appendTo($card);
+          }
+          if (freebies?.length) {
+            const $freebies = $("<div>").addClass("booking-package-freebies");
+            if (extraLabel) {
+              $("<strong>")
+                .addClass("booking-package-freebies-title")
+                .text(extraLabel)
+                .appendTo($freebies);
+            }
+            const $freebieItems = $("<div>")
+              .addClass("booking-package-freebie-items")
+              .appendTo($freebies);
+            freebies.forEach((freebie) => {
+              const $freebie = $("<div>").addClass("booking-package-freebie");
+              if (freebie.image) {
+                const $image = $("<img>")
+                  .attr({
+                    src: freebie.image,
+                    alt: freebie.name,
+                    loading: "lazy",
+                  })
+                  .on("error", function () {
+                    $(this).remove();
+                  });
+                makeBookingImagePreviewable($image, freebie.name).appendTo($freebie);
+              }
+              $("<span>").text(freebie.name).appendTo($freebie);
+              $freebieItems.append($freebie);
+            });
+            $card.append($freebies);
+          }
+          $detailsGrid.append($card);
+        };
+        appendDetailCard({
+          label: "Wedding Package",
+          name: packageName,
+          image: bookingImageUrl(
+            b.packageImage ||
+              packageServiceItem?.image ||
+              packageServiceItem?.image_path,
+          ),
+          imageAlt: packageName
+            ? `Wedding package: ${packageName}`
+            : "Wedding package photo",
+          extraLabel: "Package Freebies",
+          freebies: packageFreebieItems,
+          cardClass: "booking-detail-card--package",
+        });
+        appendDetailCard({
+          label: "Wedding Gown Collection",
+          name: b.gown || gownServiceItem?.name || "",
+          image: bookingImageUrl(gownServiceItem?.image || gownServiceItem?.image_path),
+          imageAlt: `Wedding gown: ${
+            b.gown || gownServiceItem?.name || "selected gown"
+          }`,
+          extraLabel: "Gown Size / Measurements",
+          extraValue: formatFitDetails(d.weddingGownFit),
+          cardClass: "booking-detail-card--outfit",
+          hideNameWithImage: true,
+        });
+        appendDetailCard({
+          label: "Groom Suit Collection",
+          name: b.suit || suitServiceItem?.name || "",
+          image: bookingImageUrl(suitServiceItem?.image || suitServiceItem?.image_path),
+          imageAlt: `Groom suit: ${
+            b.suit || suitServiceItem?.name || "selected suit"
+          }`,
+          extraLabel: "Suit Size / Measurements",
+          extraValue: formatFitDetails(d.groomSuitFit),
+          cardClass: "booking-detail-card--outfit",
+          hideNameWithImage: true,
+        });
+        selectedItems.forEach((item) => {
+          const category = String(item.category || "").toLowerCase();
+          if (["packages", "gowns", "suits"].includes(category)) return;
+          if (
+            packageFreebieItems.some(
+              (freebie) =>
+                freebie.name.toLowerCase() ===
+                String(item.name || "").trim().toLowerCase(),
+            )
+          ) {
+            return;
+          }
+          const imageUrl = bookingImageUrl(item.image || item.image_path);
+          if (!imageUrl) return;
+          const categoryLabel = ({
+            packages: "Package",
+            venues: "Venue",
+            gowns: "Gown",
+            suits: "Suit",
+            food: "Food",
+            honeymoon_experience: "Honeymoon",
+            romantic_extras: "Romantic extra",
+          })[category] || category.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Service";
+          const $photo = $("<figure>").addClass("booking-service-photo");
+          const $image = $("<img>")
+            .attr({ src: imageUrl, alt: `${categoryLabel}: ${item.name || "selected item"}`, loading: "lazy" })
+            .on("error", function () { $(this).remove(); });
+          makeBookingImagePreviewable(
+            $image,
+            `${categoryLabel}: ${item.name || "selected item"}`,
+          ).appendTo($photo);
+          $("<figcaption>").text(`${categoryLabel}: ${item.name || "Selected item"}`).appendTo($photo);
+          $detailsGrid.append($photo);
+        });
         Object.entries(fields).forEach(([label, value]) => {
           if (value !== undefined && value !== "" && value !== null)
             $("<p>")
@@ -361,7 +780,7 @@ $(function () {
                 $("<strong>").text(label + ": "),
                 document.createTextNode(String(value)),
               )
-              .appendTo($details.find(".booking-details-grid"));
+              .appendTo($detailsGrid);
         });
         const $paymentControls = $(
           '<div class="booking-payment-controls mt-3 d-flex flex-wrap gap-2 align-items-center">',
@@ -450,7 +869,19 @@ $(function () {
           );
         }
         if (d.emailStatus === "queued") {
-          window.IslaUI.notice("Booking confirmed. The confirmation email is queued; check the email setup and scheduled email worker.", "warning");
+          window.IslaUI.notice(
+            `Booking ${String(status).toLowerCase()} was saved. The customer email is queued; check the mail setup and scheduled email worker.`,
+            "warning",
+          );
+        } else if (
+          ["not_configured", "mail_not_configured", "failed"].includes(
+            d.emailStatus,
+          )
+        ) {
+          window.IslaUI.notice(
+            d.message || "Booking status was saved, but its customer email could not be sent.",
+            "warning",
+          );
         }
         window.IslaAdminNotifications?.refresh();
         return loadBookings();
@@ -462,7 +893,7 @@ $(function () {
   $(".booking-nav-btn").on("click", function () {
     $(".booking-nav-btn").removeClass("active");
     $(this).addClass("active");
-    filter = $(this).text().trim();
+    filter = $(this).data("booking-filter") || $(this).text().trim();
     render();
   });
   $search.on("input", render);
@@ -517,6 +948,9 @@ $(function () {
           await loadBookings();
         },
       ).catch(() => {});
+    })
+    .on("click", ".print-booking-btn", function () {
+      printBooking($(this).data("id"));
     });
   $(document).on("click", ".update-payment-btn", async function () {
     const id = $(this).data("id"),
@@ -542,7 +976,13 @@ $(function () {
           throw new Error(
             (d && d.message) || "Payment status could not be updated.",
           );
-        return loadBookings();
+        window.IslaUI.notice(d.message || "Payment status updated.", "success");
+        return loadBookings().catch(() => {
+          window.IslaUI.notice(
+            "Payment status was updated, but the booking list could not refresh. Refresh the page to see the latest status.",
+            "error",
+          );
+        });
       })
       .catch((err) =>
         window.IslaUI.notice(err.message || "Payment status could not be updated."),
@@ -718,339 +1158,8 @@ $(function () {
 })();
 
 /* Isla De Amor delete-confirmation helper embedded in existing page JS */
-/* Shared Isla De Amor confirmation dialog for irreversible actions. */
-(function () {
-  "use strict";
-  if (window.IslaDeleteConfirm) return;
-  const esc = (value) =>
-    String(value ?? "").replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[c],
-    );
-  let modal = null,
-    resolver = null,
-    busy = false,
-    runBusy = false;
-  function toast(message, type) {
-    let node = document.querySelector(".ida-global-toast");
-    if (!node) {
-      node = document.createElement("div");
-      node.className = "ida-global-toast";
-      node.setAttribute("role", "status");
-      document.body.appendChild(node);
-    }
-    node.textContent = String(message || "");
-    node.dataset.type = type || "success";
-    node.classList.add("visible");
-    clearTimeout(node._hideTimer);
-    node._hideTimer = setTimeout(() => node.classList.remove("visible"), 3600);
-  }
-  function ensure() {
-    if (modal) return;
-    modal = document.createElement("div");
-    modal.className = "ida-delete-overlay";
-    modal.hidden = true;
-    modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">⌫</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
-    document.body.appendChild(modal);
-    const input = modal.querySelector("#ida-delete-word"),
-      button = modal.querySelector(".ida-delete-confirm");
-    input.addEventListener("input", () => {
-      const word = modal.dataset.required || "";
-      const valid = input.value.trim() === word;
-      button.disabled = !valid || busy;
-      modal.querySelector(".ida-delete-validation").textContent = valid
-        ? "Confirmation word accepted."
-        : "The word must match exactly (case-sensitive).";
-    });
-    modal
-      .querySelector(".ida-delete-cancel")
-      .addEventListener("click", () => close(false));
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal && !busy) close(false);
-    });
-    modal.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !busy) close(false);
-    });
-    button.addEventListener("click", () => {
-      if (busy) return;
-      const word = modal.dataset.required || "";
-      if (word && input.value.trim() !== word) return;
-      busy = true;
-      button.disabled = true;
-      modal.querySelector(".ida-delete-cancel").disabled = true;
-      button.querySelector(".ida-delete-btn-text").textContent = "Processing…";
-      button.querySelector(".ida-delete-spinner").hidden = false;
-      if (modal.dataset.keepOpen === "1") {
-        const done = resolver;
-        resolver = null;
-        if (done) done(true);
-        return;
-      }
-      close(true);
-    });
-  }
-  function close(value) {
-    if (!modal) return;
-    const done = resolver;
-    resolver = null;
-    busy = false;
-    modal.classList.remove("is-open");
-    modal.querySelector(".ida-delete-confirm").disabled = true;
-    modal.querySelector(".ida-delete-cancel").disabled = false;
-    modal.querySelector(".ida-delete-spinner").hidden = true;
-    modal.querySelector(".ida-delete-btn-text").textContent =
-      modal.dataset.confirmLabel || "Confirm Delete";
-    modal.querySelector("#ida-delete-word").value = "";
-    setTimeout(() => {
-      modal.hidden = true;
-      document.body.classList.remove("ida-delete-modal-open");
-      done(value);
-    }, 180);
-  }
-  function confirm(options = {}) {
-    ensure();
-    if (resolver || runBusy) return Promise.resolve(false);
-    const word = options.requireWord === false ? "" : options.word || "DELETE";
-    modal.dataset.required = word;
-    modal.dataset.confirmLabel = options.confirmLabel || "Confirm Delete";
-    modal.dataset.keepOpen = options.keepOpen ? "1" : "0";
-    modal.querySelector("#ida-delete-title").textContent =
-      options.title || "Delete Confirmation?";
-    modal.querySelector(".ida-delete-description").textContent =
-      options.description ||
-      "This action cannot be undone. Please review before continuing.";
-    modal.querySelector(".ida-delete-icon").innerHTML =
-      options.icon || '<span aria-hidden="true">⌫</span>';
-    modal.querySelector(".ida-delete-confirm").className =
-      "ida-delete-confirm " + (options.dangerClass || "");
-    modal.querySelector(".ida-delete-btn-text").textContent =
-      options.confirmLabel || "Confirm Delete";
-    modal.querySelector(".ida-delete-typed-wrap").hidden = !word;
-    modal.querySelector(".ida-delete-required-word").textContent = word;
-    modal.querySelector("#ida-delete-word").value = "";
-    modal.querySelector(".ida-delete-validation").textContent = word
-      ? "Enter the exact confirmation word."
-      : "";
-    modal.querySelector(".ida-delete-confirm").disabled = !!word;
-    modal.hidden = false;
-    document.body.classList.add("ida-delete-modal-open");
-    requestAnimationFrame(() => {
-      modal.classList.add("is-open");
-      if (word) modal.querySelector("#ida-delete-word").focus();
-      else modal.querySelector(".ida-delete-cancel").focus();
-    });
-    return new Promise((resolve) => {
-      resolver = resolve;
-    });
-  }
-  async function run(options, action) {
-    if (runBusy) return false;
-    if (!(await confirm({ ...options, keepOpen: true }))) return false;
-    runBusy = true;
-    try {
-      const result = await action();
-      close(true);
-      return result;
-    } catch (error) {
-      close(false);
-      toast(error?.message || "The action failed.", "error");
-      throw error;
-    } finally {
-      runBusy = false;
-    }
-  }
-  window.IslaDeleteConfirm = {
-    confirm,
-    run,
-    success: (message) => toast(message, "success"),
-    error: (message) => toast(message, "error"),
-  };
-})();
 
-/* Admin notification center. Migrated from the former shared admin notifications file. */
-(() => {
-  "use strict";
-  if (window.IslaAdminNotifications) return;
-  const api = "../../api/admin_notifications.php";
-  let csrf = "",
-    baseline = true,
-    lastIds = new Set(),
-    busy = false;
-  const esc = (v) =>
-    String(v ?? "").replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[c],
-    );
-  const style = document.createElement("style");
-  style.textContent = `.ida-notif-bell{position:fixed;right:20px;top:20px;z-index:1080;border:0;border-radius:50%;width:54px;height:54px;background:#d94f7d;color:#fff;box-shadow:0 8px 24px #b53a6240;font-size:20px;cursor:pointer}.ida-notif-count{position:absolute;top:-4px;right:-3px;background:#7b263f;color:#fff;border-radius:20px;min-width:20px;height:20px;padding:0 5px;font:700 11px/20px system-ui}.ida-notif-panel{position:fixed;right:20px;top:84px;width:min(380px,calc(100vw - 28px));max-height:65vh;overflow:auto;z-index:1080;background:#fffaf8;color:#513642;border:1px solid #f1c9d6;border-radius:18px;box-shadow:0 18px 48px #4c23302b;padding:14px;display:none}.ida-notif-panel.open{display:block}.ida-notif-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}.ida-notif-head button{border:0;background:transparent;color:#a64a69;cursor:pointer}.ida-notif-item{display:block;text-align:left;width:100%;border:1px solid #f2dce2;background:#fff;border-radius:12px;padding:10px;margin:7px 0;color:inherit;cursor:pointer}.ida-notif-item.unread{border-color:#e9a7bd;background:#fff3f7}.ida-notif-item strong{display:block;font-size:13px}.ida-notif-item span{display:block;font-size:12px;opacity:.8;margin-top:3px}.ida-notif-empty{padding:20px;text-align:center;color:#927783;font-size:13px}.ida-notif-toast{position:fixed;top:84px;right:20px;z-index:1090;width:min(390px,calc(100vw - 28px));border:1px solid #f0c4d3;border-left:5px solid #d94f7d;border-radius:15px;background:#fffaf8;color:#513642;padding:14px 16px;box-shadow:0 14px 36px #5a2d3929;opacity:0;transform:translateY(-14px);transition:.25s;cursor:pointer}.ida-notif-toast.show{transform:translateY(0);opacity:1}@media(max-width:575px){.ida-notif-bell{right:14px;top:12px}.ida-notif-panel,.ida-notif-toast{right:14px;top:76px}}`;
-  style.textContent +=
-    '.ida-notif-bell{top:auto!important;right:24px!important;bottom:84px!important}.ida-notif-panel{top:auto!important;right:24px!important;bottom:146px!important}.ida-notif-toast{top:auto!important;right:24px!important;bottom:146px!important}.ida-notif-item[data-tone="danger"],.ida-notif-toast[data-tone="danger"]{background:#fff0f0!important;border-color:#dc3545!important;color:#842029!important}.ida-notif-item[data-tone="success"],.ida-notif-toast[data-tone="success"]{background:#edfff3!important;border-color:#198754!important;color:#146c43!important}.ida-notif-item[data-tone="message"],.ida-notif-toast[data-tone="message"]{background:#eef7ff!important;border-color:#0d6efd!important;color:#084298!important}@media(max-width:575px){.ida-notif-bell{right:14px!important;bottom:84px!important}.ida-notif-panel,.ida-notif-toast{right:14px!important;bottom:146px!important}}';
-  const notificationToneObserver = new MutationObserver(() => {
-    document
-      .querySelectorAll(".ida-notif-item,.ida-notif-toast")
-      .forEach((node) => {
-        const text = (
-          (node.dataset.type || "") +
-          " " +
-          node.textContent
-        ).toLowerCase();
-        node.dataset.tone = /cancel|declin|reject|failed|refund|delet/.test(
-          text,
-        )
-          ? "danger"
-          : /accept|confirm|approv|paid|complete|success/.test(text)
-            ? "success"
-            : /message|reply|inquiry|contact/.test(text)
-              ? "message"
-              : "general";
-      });
-  });
-  notificationToneObserver.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
-  document.head.appendChild(style);
-  const bell = document.createElement("button");
-  bell.className = "ida-notif-bell";
-  bell.type = "button";
-  bell.title = "Notifications";
-  bell.setAttribute("aria-label", "Notifications");
-  bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
-  const panel = document.createElement("section");
-  panel.className = "ida-notif-panel";
-  panel.setAttribute("aria-label", "Notification center");
-  panel.innerHTML =
-    '<div class="ida-notif-head"><span>Notifications</span><button type="button" class="ida-notif-read">Mark all read</button></div><div class="ida-notif-list"></div>';
-  document.body.append(bell, panel);
-  const count = bell.querySelector(".ida-notif-count"),
-    list = panel.querySelector(".ida-notif-list");
-  function go(n) {
-    panel.classList.remove("open");
-    if (n.link) location.href = n.link;
-    else if (n.booking_id || n.booking_code)
-      location.href = "../pages/Bookings_admin.php";
-  }
-  function toast(n) {
-    const t = document.createElement("div");
-    t.className = "ida-notif-toast";
-    t.innerHTML = `<b>${esc(n.title)}</b><small>${esc(n.body || "")}</small>`;
-    document.body.appendChild(t);
-    requestAnimationFrame(() => t.classList.add("show"));
-    t.onclick = () => go(n);
-    setTimeout(() => {
-      t.classList.remove("show");
-      setTimeout(() => t.remove(), 300);
-    }, 7000);
-  }
-  function render(rows) {
-    list.innerHTML = "";
-    if (!rows.length) {
-      list.innerHTML =
-        '<div class="ida-notif-empty">No notifications yet.</div>';
-      return;
-    }
-    rows.forEach((n) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "ida-notif-item" + (!Number(n.is_read) ? " unread" : "");
-      b.innerHTML = `<strong>${esc(n.title)}</strong><span>${esc(n.body || "")} · ${esc(n.created_at || "")}</span>`;
-      b.onclick = () => {
-        if (!Number(n.is_read)) markRead(n.id);
-        go(n);
-      };
-      list.appendChild(b);
-    });
-  }
-  async function markRead(id) {
-    const fd = new FormData();
-    fd.set("action", "read");
-    fd.set("id", id);
-    fetch(api, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "X-CSRF-Token": csrf },
-      body: fd,
-    }).catch(() => {});
-  }
-  async function poll() {
-    if (busy || document.hidden) return;
-    busy = true;
-    try {
-      const r = await fetch(api, {
-        credentials: "same-origin",
-        headers: { Accept: "application/json" },
-      });
-      if (r.status === 401) {
-        bell.hidden = true;
-        panel.hidden = true;
-        return;
-      }
-      if (!r.ok) return;
-      const d = await r.json();
-      if (!d.success) return;
-      csrf = d.csrf_token || csrf;
-      count.textContent = d.unread > 99 ? "99+" : String(d.unread || 0);
-      count.hidden = Number(d.unread || 0) === 0;
-      const rows = Array.isArray(d.notifications) ? d.notifications : [];
-      render(rows);
-      if (baseline) {
-        lastIds = new Set(rows.map((x) => String(x.id)));
-        baseline = false;
-      } else {
-        rows
-          .slice()
-          .reverse()
-          .forEach((n) => {
-            const id = String(n.id);
-            if (!lastIds.has(id)) {
-              lastIds.add(id);
-              toast(n);
-            }
-          });
-        if (lastIds.size > 100)
-          lastIds = new Set(rows.map((x) => String(x.id)));
-      }
-    } catch (_) {
-    } finally {
-      busy = false;
-    }
-  }
-  bell.onclick = () => panel.classList.toggle("open");
-  panel.querySelector(".ida-notif-read").onclick = () => {
-    const fd = new FormData();
-    fd.set("action", "read_all");
-    fetch(api, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "X-CSRF-Token": csrf },
-      body: fd,
-    }).then(poll);
-  };
-  document.addEventListener("click", (e) => {
-    if (!panel.contains(e.target) && !bell.contains(e.target))
-      panel.classList.remove("open");
-  });
-  poll();
-  setInterval(poll, 15000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) poll();
-  });
-  window.IslaAdminNotifications = { refresh: poll };
-})();
+
 
 (() => {
   "use strict";

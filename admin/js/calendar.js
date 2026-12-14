@@ -80,6 +80,7 @@
     byDate = new Map(),
     blockedDates = new Map(),
     selectedDate = "";
+  let calendarRequestSequence = 0;
   let selectionMode = false;
   const selectedDates = new Set();
   const keyFor = (year, month, day) =>
@@ -393,6 +394,7 @@
   }
 
   async function loadCalendar() {
+    const requestId = ++calendarRequestSequence;
     try {
       const response = await fetch("../../api/admin_booking_calendar.php", {
         cache: "no-store",
@@ -400,6 +402,7 @@
       const data = await response.json();
       if (!response.ok || !data.success)
         throw new Error(data.message || "Calendar data could not be loaded.");
+      if (requestId !== calendarRequestSequence) return;
       bookings = (data.bookings || []).sort(
         (a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name),
       );
@@ -420,6 +423,7 @@
       draw();
       if (selectedDate) showDetail(selectedDate);
     } catch (error) {
+      if (requestId !== calendarRequestSequence) return;
       addListMessage(
         nameList,
         "Could not load bookings. Refresh the page or check admin access.",
@@ -533,304 +537,15 @@
     if (event.key === "Escape") closeSidebar();
   });
 
-  const bell = $("#calendarNotifBell"),
-    panel = $("#calendarNotifPanel"),
-    list = $("#calendarNotifItems");
-  const badge = bell.querySelector(".ida-notif-count"),
-    toastRegion = $("#calendarNotifLive");
-  const status = panel.querySelector(".ida-notif-status"),
-    readAll = panel.querySelector(".ida-notif-read-all");
-  const tabs = [...panel.querySelectorAll(".ida-notif-tab")];
-  let notificationView = "inbox",
-    csrf = "",
-    polling = false,
-    refreshQueued = false,
-    initialLoad = true,
-    knownIds = new Set();
-  const api = "../../api/admin_notifications.php";
-
-  const setPanelOpen = (open) => {
-    panel.classList.toggle("is-open", open);
-    panel.setAttribute("aria-hidden", String(!open));
-    bell.setAttribute("aria-expanded", String(open));
-    if (open) panel.querySelector(".ida-notif-close").focus();
-  };
-  const toneFor = (notification) => {
-    const text =
-      `${notification.type || ""} ${notification.title || ""} ${notification.body || ""}`.toLowerCase();
-    if (/cancel|declin|reject|failed|refund|delet/.test(text)) return "danger";
-    if (/accept|confirm|approv|paid|complete|success/.test(text))
-      return "success";
-    if (/message|reply|inquiry|contact/.test(text)) return "message";
-    return "general";
-  };
-  const navigateToNotification = (notification) => {
-    if (notification.link) window.location.href = notification.link;
-    else if (notification.booking_id || notification.booking_code)
-      window.location.href = "Bookings_admin.php";
-  };
-  const unlockNotificationAudio = () => {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    try {
-      const context =
-        window.__islaWeddingNoticeContext ||
-        (window.__islaWeddingNoticeContext = new AudioContextClass());
-      if (context.state === "suspended") context.resume().catch(() => {});
-    } catch (_) {}
-  };
-  window.addEventListener("pointerdown", unlockNotificationAudio, {
-    once: true,
-    passive: true,
-  });
-  window.addEventListener("keydown", unlockNotificationAudio, { once: true });
-  const playNotificationSound = () => {
-    if (!window.IslaWeddingNotificationSound) {
-      window.IslaWeddingNotificationSound = () => {
-        const AudioContextClass =
-          window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        try {
-          const context =
-            window.__islaWeddingNoticeContext ||
-            (window.__islaWeddingNoticeContext = new AudioContextClass());
-          const play = () =>
-            [784, 988, 1175].forEach((frequency, index) => {
-              const start = context.currentTime + index * 0.12;
-              const oscillator = context.createOscillator(),
-                volume = context.createGain();
-              oscillator.type = "sine";
-              oscillator.frequency.value = frequency;
-              volume.gain.setValueAtTime(0.0001, start);
-              volume.gain.exponentialRampToValueAtTime(0.045, start + 0.025);
-              volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
-              oscillator.connect(volume);
-              volume.connect(context.destination);
-              oscillator.start(start);
-              oscillator.stop(start + 0.3);
-            });
-          if (context.state === "running") play();
-          else
-            context
-              .resume()
-              .then(play)
-              .catch(() => {});
-        } catch (_) {}
-      };
-    }
-    window.IslaWeddingNotificationSound();
-  };
-  const showToast = (notification) => {
-    playNotificationSound();
-    const toast = document.createElement("button");
-    toast.type = "button";
-    toast.className = "ida-notif-toast";
-    toast.dataset.tone = toneFor(notification);
-    const title = document.createElement("strong"),
-      body = document.createElement("span");
-    title.textContent = notification.title || "New notification";
-    body.textContent = notification.body || "";
-    toast.append(title, body);
-    toastRegion.appendChild(toast);
-    requestAnimationFrame(() => toast.classList.add("is-visible"));
-    toast.addEventListener("click", () => {
-      navigateToNotification(notification);
-      toast.remove();
-    });
-    window.setTimeout(() => {
-      toast.classList.remove("is-visible");
-      window.setTimeout(() => toast.remove(), 220);
-    }, 6500);
-  };
-  const render = (rows, unread) => {
-    list.replaceChildren();
-    readAll.disabled = notificationView === "archived" || unread < 1;
-    if (!rows.length) {
-      const empty = document.createElement("div");
-      empty.className = "ida-notif-empty";
-      empty.innerHTML =
-        '<i class="fa-regular fa-bell-slash" aria-hidden="true"></i>';
-      empty.append(
-        document.createTextNode(
-          notificationView === "archived"
-            ? "No archived notifications."
-            : "You are all caught up.",
-        ),
-      );
-      list.append(empty);
-      return;
-    }
-    rows.forEach((notification) => {
-      const card = document.createElement("article");
-      card.className = "ida-notif-card";
-      card.dataset.tone = toneFor(notification);
-      card.classList.toggle("is-unread", Number(notification.is_read) === 0);
-      const content = document.createElement("button");
-      content.type = "button";
-      content.className = "ida-notif-content";
-      const title = document.createElement("strong"),
-        body = document.createElement("span"),
-        time = document.createElement("time");
-      title.textContent = notification.title || "Notification";
-      body.textContent = notification.body || "";
-      time.textContent = notification.created_at || "";
-      content.append(title, body, time);
-      content.addEventListener("click", async () => {
-        if (Number(notification.is_read) === 0)
-          await sendAction("read", notification.id);
-        navigateToNotification(notification);
-      });
-      const actions = document.createElement("div");
-      actions.className = "ida-notif-actions";
-      const archive = document.createElement("button");
-      archive.type = "button";
-      archive.className = "ida-notif-action";
-      archive.title =
-        notificationView === "archived"
-          ? "Restore notification"
-          : "Archive notification";
-      archive.setAttribute("aria-label", archive.title);
-      archive.innerHTML =
-        notificationView === "archived"
-          ? '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i>'
-          : '<i class="fa-regular fa-folder-open" aria-hidden="true"></i>';
-      archive.addEventListener("click", () =>
-        sendAction(
-          notificationView === "archived" ? "restore" : "archive",
-          notification.id,
-        ),
-      );
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "ida-notif-action is-delete";
-      remove.title = "Delete notification";
-      remove.setAttribute("aria-label", remove.title);
-      remove.innerHTML =
-        '<i class="fa-regular fa-trash-can" aria-hidden="true"></i>';
-      remove.addEventListener("click", async () => {
-        const confirmed = await window.IslaDeleteConfirm.confirm({
-          title: "Delete notification?",
-          description: "This notification will be permanently removed.",
-          requireWord: false,
-          confirmLabel: "Delete permanently",
-          dangerClass: "danger",
-        });
-        if (confirmed) await sendAction("delete", notification.id);
-      });
-      actions.append(archive, remove);
-      card.append(content, actions);
-      list.append(card);
-    });
-  };
-  async function sendAction(action, id) {
-    status.textContent = "";
-    const form = new FormData();
-    form.set("action", action);
-    if (id !== undefined) form.set("id", String(id));
-    try {
-      const response = await fetch(api, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "X-CSRF-Token": csrf, Accept: "application/json" },
-        body: form,
-      });
-      const result = await response.json();
-      if (!response.ok || !result.success)
-        throw new Error(result.message || "The notification action failed.");
-      await refresh();
-    } catch (error) {
-      status.textContent =
-        error.message || "Could not update this notification.";
-    }
-  }
-  async function refresh() {
-    if (polling) {
-      refreshQueued = true;
-      return;
-    }
-    polling = true;
-    const requestedView = notificationView;
-    try {
-      const response = await fetch(
-        `${api}?view=${encodeURIComponent(requestedView)}`,
-        {
-          credentials: "same-origin",
-          headers: { Accept: "application/json" },
-          cache: "no-store",
-        },
-      );
-      const result = await response.json();
-      if (!response.ok || !result.success)
-        throw new Error(
-          result.message || "Unable to load admin notifications.",
-        );
-      csrf = result.csrf_token || csrf;
-      const unread = Number(result.unread || 0);
-      badge.textContent = unread > 99 ? "99+" : String(unread);
-      badge.hidden = unread < 1;
-      document.querySelectorAll("[data-sidebar-count]").forEach((item) => {
-        const count = Number(result.counts?.[item.dataset.sidebarCount] || 0);
-        item.textContent = count > 99 ? "99+" : String(count);
-        item.hidden = count < 1;
-      });
-      const rows = Array.isArray(result.notifications)
-        ? result.notifications
-        : [];
-      if (requestedView === "inbox")
-        rows
-          .slice()
-          .reverse()
-          .forEach((item) => {
-            const id = String(item.id);
-            if (!initialLoad && !knownIds.has(id)) {
-              showToast(item);
-              if (item.type === "booking" || item.booking_id) loadCalendar();
-            }
-            knownIds.add(id);
-          });
-      initialLoad = false;
-      render(rows, unread);
-      status.textContent = "";
-    } catch (error) {
-      status.textContent =
-        error.message || "Notifications are temporarily unavailable.";
-    } finally {
-      polling = false;
-      if (refreshQueued) {
-        refreshQueued = false;
-        refresh();
+  window.ISLA_ADMIN_NOTIFICATION_HOOKS = {
+    bellSelector: "#calendarNotifBell",
+    panelSelector: "#calendarNotifPanel",
+    listSelector: "#calendarNotifItems",
+    toastRegionSelector: "#calendarNotifLive",
+    onInboxNotification(notification) {
+      if (notification.type === "booking" || notification.booking_id) {
+        loadCalendar();
       }
-    }
-  }
-  bell.addEventListener("click", () => {
-    const opening = !panel.classList.contains("is-open");
-    setPanelOpen(opening);
-    if (opening) refresh();
-  });
-  panel
-    .querySelector(".ida-notif-close")
-    .addEventListener("click", () => setPanelOpen(false));
-  tabs.forEach((tab) =>
-    tab.addEventListener("click", () => {
-      notificationView = tab.dataset.view;
-      tabs.forEach((item) =>
-        item.setAttribute("aria-pressed", String(item === tab)),
-      );
-      refresh();
-    }),
-  );
-  readAll.addEventListener("click", () => sendAction("read_all"));
-  document.addEventListener("click", (event) => {
-    if (!panel.contains(event.target) && !bell.contains(event.target))
-      setPanelOpen(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && panel.classList.contains("is-open"))
-      setPanelOpen(false);
-  });
-  refresh();
-  window.setInterval(refresh, 20000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refresh();
-  });
+    },
+  };
 })();

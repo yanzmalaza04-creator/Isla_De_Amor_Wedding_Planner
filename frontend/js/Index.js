@@ -1491,8 +1491,17 @@
             const previous = root.querySelector(".ida-carousel-prev");
             const next = root.querySelector(".ida-carousel-next");
             const currentLabel = root.querySelector("[data-gallery-current]");
+            const totalLabel = root.querySelector("[data-gallery-total]");
 
-            if (!track || cards.length < 2 || !previous || !next) return;
+            if (!track || !previous || !next) return;
+            if (totalLabel) {
+                totalLabel.textContent = String(cards.length).padStart(2, "0");
+            }
+            if (cards.length < 2) {
+                previous.disabled = true;
+                next.disabled = true;
+                return;
+            }
 
             const reducedMotionQuery = window.matchMedia
                 ? window.matchMedia("(prefers-reduced-motion: reduce)")
