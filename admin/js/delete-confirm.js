@@ -67,7 +67,7 @@
       close.type = "button";
       close.className = "ida-ui-notice-close";
       close.setAttribute("aria-label", "Dismiss notification");
-      close.textContent = "×";
+      close.textContent = "Ã—";
       notice.append(title, text, close);
       region.appendChild(notice);
       visible++;
@@ -230,6 +230,9 @@
   let resolver = null;
   let busy = false;
   let runBusy = false;
+  let closing = false;
+  let returnFocus = null;
+  let inertedElements = [];
 
   function toast(message, type) {
     let node = document.querySelector(".ida-global-toast");
@@ -255,7 +258,7 @@
     modal.className = "ida-delete-overlay";
     modal.hidden = true;
     modal.innerHTML =
-      '<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">⌫</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>';
+      '<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">âŒ«</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>';
     document.body.appendChild(modal);
 
     const input = modal.querySelector("#ida-delete-word");
@@ -275,16 +278,42 @@
       if (event.target === modal && !busy) close(false);
     });
     modal.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !busy) close(false);
+      if (event.key === "Escape" && !busy) {
+        close(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = modal.querySelector(".ida-delete-modal");
+      const focusable = [
+        ...modal.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => !element.closest("[hidden]") && element.getClientRects().length);
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
+    modal.querySelector(".ida-delete-modal").tabIndex = -1;
     confirmButton.addEventListener("click", () => {
       if (busy) return;
       const word = modal.dataset.required || "";
       if (word && input.value.trim() !== word) return;
+      modal.querySelector(".ida-delete-modal").focus();
       busy = true;
       confirmButton.disabled = true;
       modal.querySelector(".ida-delete-cancel").disabled = true;
-      modal.querySelector(".ida-delete-btn-text").textContent = "Processing…";
+      modal.querySelector(".ida-delete-btn-text").textContent = "Processingâ€¦";
       modal.querySelector(".ida-delete-spinner").hidden = false;
       if (modal.dataset.keepOpen === "1") {
         const done = resolver;
@@ -296,10 +325,13 @@
     });
   }
 
-  function close(value) {
-    if (!modal) return;
+  function close(value, fallbackFocus = null) {
+    if (!modal || closing) return;
+    closing = true;
     const done = resolver;
     resolver = null;
+    const focusTarget = returnFocus;
+    returnFocus = null;
     busy = false;
     modal.classList.remove("is-open");
     modal.querySelector(".ida-delete-confirm").disabled = true;
@@ -311,15 +343,29 @@
     window.setTimeout(() => {
       modal.hidden = true;
       document.body.classList.remove("ida-delete-modal-open");
+      inertedElements.forEach((element) => {
+        element.inert = false;
+      });
+      inertedElements = [];
+      closing = false;
       if (done) done(value);
+      if (focusTarget && focusTarget.isConnected && !focusTarget.disabled)
+        focusTarget.focus();
+      else if (
+        fallbackFocus &&
+        fallbackFocus.isConnected &&
+        !fallbackFocus.disabled
+      )
+        fallbackFocus.focus();
     }, 180);
   }
 
   function confirm(options) {
     options = options || {};
     ensure();
-    if (resolver || runBusy) return Promise.resolve(false);
+    if (resolver || runBusy || closing) return Promise.resolve(false);
 
+    returnFocus = document.activeElement;
     const word = options.requireWord === false ? "" : options.word || "DELETE";
     modal.dataset.required = word;
     modal.dataset.confirmLabel = options.confirmLabel || "Confirm Delete";
@@ -330,7 +376,7 @@
       options.description ||
       "This action cannot be undone. Please review before continuing.";
     modal.querySelector(".ida-delete-icon").innerHTML =
-      options.icon || '<span aria-hidden="true">⌫</span>';
+      options.icon || '<span aria-hidden="true">âŒ«</span>';
     modal.querySelector(".ida-delete-confirm").className =
       "ida-delete-confirm " + (options.dangerClass || "");
     modal.querySelector(".ida-delete-cancel").hidden = Boolean(
@@ -345,6 +391,12 @@
       ? "Enter the exact confirmation word."
       : "";
     modal.querySelector(".ida-delete-confirm").disabled = Boolean(word);
+    inertedElements = [...document.body.children].filter(
+      (element) => element !== modal && !element.inert,
+    );
+    inertedElements.forEach((element) => {
+      element.inert = true;
+    });
     modal.hidden = false;
     document.body.classList.add("ida-delete-modal-open");
     window.requestAnimationFrame(() => {
@@ -364,7 +416,7 @@
     const overlay = document.createElement("div");
     overlay.className = "ida-delete-overlay";
     overlay.innerHTML =
-      '<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-restore-title"><div class="ida-delete-icon"><span aria-hidden="true">↶</span></div><h2 id="ida-restore-title"></h2><p class="ida-delete-description"></p><div class="ida-delete-scope-wrap"><label for="ida-restore-scope">Restore scope</label><select id="ida-restore-scope"><option value="database">Database</option><option value="files">Uploaded files</option><option value="full">Full backup</option></select></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm">Choose Scope</button></div></section>';
+      '<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-restore-title"><div class="ida-delete-icon"><span aria-hidden="true">â†¶</span></div><h2 id="ida-restore-title"></h2><p class="ida-delete-description"></p><div class="ida-delete-scope-wrap"><label for="ida-restore-scope">Restore scope</label><select id="ida-restore-scope"><option value="database">Database</option><option value="files">Uploaded files</option><option value="full">Full backup</option></select></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm">Choose Scope</button></div></section>';
     const title = overlay.querySelector("#ida-restore-title");
     const description = overlay.querySelector(".ida-delete-description");
     const select = overlay.querySelector("#ida-restore-scope");
@@ -409,7 +461,19 @@
     runBusy = true;
     try {
       const result = await action();
-      close(true);
+      const stableFocus = [
+        document.querySelector("#backupRefresh"),
+        document.querySelector(".ida-notif-bell"),
+        document.querySelector("a[href='Home_admin.php']"),
+      ].find(
+        (element) =>
+          element &&
+          element.isConnected &&
+          !element.disabled &&
+          element.getClientRects().length > 0 &&
+          window.getComputedStyle(element).visibility !== "hidden",
+      );
+      close(true, stableFocus);
       return result;
     } catch (error) {
       close(false);

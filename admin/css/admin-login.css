@@ -1,6 +1,6 @@
 
 /* ============================================================
-   ISLA DE AMOR — PREMIUM ADMIN LOGIN
+   ISLA DE AMOR â€” PREMIUM ADMIN LOGIN
    File: ADMIN/css/Admin_Login.css
 
    Design:
@@ -1172,7 +1172,7 @@ a {
 
 
 /* ------------------------------------------------------------
-   ACCESSIBILITY — REDUCED MOTION
+   ACCESSIBILITY â€” REDUCED MOTION
 ------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1202,7 +1202,7 @@ body.dark-mode{background:#071c2b!important;background-image:none!important}
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor — cinematic UI motion system */
+/* Isla De Amor â€” cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -1278,7 +1278,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO — Isla De Amor brand treatment
+   ELECTRIC LOGO â€” Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1333,7 +1333,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -1345,7 +1345,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW — FIX BLURRED CONTENT */
+/* BOOK NOW â€” FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -1381,7 +1381,7 @@ body.dark-mode .alert-info{background:#193647!important;color:#cfe8f5!important;
 body.dark-mode .empty-state,body.dark-mode .loading-state,body.dark-mode .error-state{background:var(--ida-admin-surface)!important;color:var(--ida-admin-text)!important;border-color:var(--ida-admin-border)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End admin theme adaptation ===== */
-/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -2135,3 +2135,530 @@ body.dark-mode .form-panel .login-button:hover {
     background: linear-gradient(105deg, #65b8cb, #94d4dc) !important;
 }
 body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) :is(span,i,svg) { color: inherit !important; }
+
+/* Moved from create_admin.php */
+* {
+      box-sizing: border-box;
+    }
+
+    body.admin-setup-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+
+      background:
+        linear-gradient(135deg,
+          #fff8f5,
+          #f4dce3);
+
+      font-family: Arial, sans-serif;
+    }
+
+    .setup-card {
+      width: 100%;
+      max-width: 470px;
+
+      padding: 35px;
+
+      background: #ffffff;
+
+      border-radius: 20px;
+
+      box-shadow:
+        0 15px 45px rgba(80, 35, 50, 0.12);
+    }
+
+    .brand {
+      color: #873b58;
+
+      font-size: 27px;
+
+      font-weight: 700;
+
+      text-align: center;
+
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #888888;
+
+      text-align: center;
+
+      margin-bottom: 28px;
+    }
+
+    .form-label {
+      color: #543442;
+
+      font-weight: 600;
+    }
+
+    .form-control {
+      min-height: 46px;
+
+      border-radius: 9px;
+
+      border: 1px solid #e4d5da;
+    }
+
+    .form-control:focus {
+      border-color: #b85c78;
+
+      box-shadow:
+        0 0 0 0.2rem rgba(184, 92, 120, 0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+
+      min-height: 47px;
+
+      border: none;
+
+      border-radius: 9px;
+
+      background: #a94e70;
+
+      color: #ffffff;
+
+      font-weight: 600;
+
+      transition: 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background: #873b58;
+    }
+
+    .login-link {
+      display: block;
+
+      margin-top: 20px;
+
+      text-align: center;
+
+      color: #873b58;
+
+      text-decoration: none;
+    }
+
+    .login-link:hover {
+      text-decoration: underline;
+    }
+
+/* Moved from create_admin.php */
+/* Migrated from Isla_Motion.css for the existing admin-setup page. */
+    /* Isla De Amor â€” cinematic UI motion system */
+    :root {
+      --ida-motion-ease: cubic-bezier(.22, 1, .36, 1);
+      --ida-champagne: #c9a77b;
+      --ida-ink: #342b29;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 88px;
+    }
+
+    body {
+      text-rendering: optimizeLegibility;
+    }
+
+    .ida-scroll-progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      height: 3px;
+      width: 0;
+      z-index: 99999;
+      pointer-events: none;
+      background: linear-gradient(90deg, #a77b55, #e5cda8, #fff2d9);
+      box-shadow: 0 0 12px rgba(201, 167, 123, .55);
+      transform-origin: left center;
+    }
+
+    .ida-reveal {
+      opacity: 0;
+      transform: translate3d(0, 34px, 0) scale(.985);
+      filter: blur(5px);
+      transition: opacity .85s var(--ida-motion-ease), transform .9s var(--ida-motion-ease), filter .9s var(--ida-motion-ease);
+      transition-delay: var(--ida-reveal-delay, 0ms);
+      will-change: opacity, transform, filter;
+    }
+
+    .ida-reveal.ida-visible {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .ida-reveal-left {
+      transform: translate3d(-36px, 12px, 0);
+    }
+
+    .ida-reveal-right {
+      transform: translate3d(36px, 12px, 0);
+    }
+
+    .ida-reveal-scale {
+      transform: translate3d(0, 22px, 0) scale(.94);
+    }
+
+    .card,
+    .package-card,
+    .stat-card,
+    .extra-service-card,
+    .benefit-item,
+    .service-card,
+    .details-card,
+    .contact-info,
+    .contact-form,
+    .admin-card,
+    .dashboard-card,
+    .message-card,
+    .service-item,
+    .gallery-item,
+    .booking-card {
+      transition: transform .55s var(--ida-motion-ease), box-shadow .55s var(--ida-motion-ease), border-color .4s ease;
+    }
+
+    .card:hover,
+    .package-card:hover,
+    .stat-card:hover,
+    .extra-service-card:hover,
+    .benefit-item:hover,
+    .service-card:hover,
+    .admin-card:hover,
+    .dashboard-card:hover,
+    .gallery-item:hover,
+    .booking-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 22px 55px rgba(52, 43, 41, .13);
+    }
+
+    img:not([data-no-motion]) {
+      transition: transform .8s var(--ida-motion-ease), filter .65s ease;
+    }
+
+    .card:hover img,
+    .package-card:hover img,
+    .gallery-item:hover img,
+    .service-card:hover img {
+      transform: scale(1.045);
+      filter: saturate(1.06);
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea {
+      transition-timing-function: var(--ida-motion-ease);
+    }
+
+    a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.package-btn) {
+      text-underline-offset: 4px;
+    }
+
+    h1,
+    h2,
+    h3,
+    .section-title,
+    .logo-text {
+      text-wrap: balance;
+    }
+
+    .main-footer,
+    .footer-container,
+    .footer-bottom {
+      box-sizing: border-box;
+    }
+
+    .main-footer .footer-container {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.25fr) repeat(2, minmax(145px, .8fr)) minmax(190px, 1fr) minmax(210px, 1.1fr);
+      align-items: start;
+      gap: clamp(22px, 3vw, 44px);
+    }
+
+    .main-footer .footer-brand,
+    .main-footer .footer-column,
+    .main-footer .footer-contact,
+    .main-footer .footer-newsletter {
+      min-width: 0;
+    }
+
+    .main-footer .footer-contact a {
+      overflow-wrap: anywhere;
+    }
+
+    .main-footer .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .main-footer .footer-bottom p {
+      margin: 0;
+    }
+
+    .package-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .package-footer>a {
+      flex: 1 1 145px;
+      justify-content: center;
+    }
+
+    .package-details-btn {
+      background: transparent !important;
+      border: 1px solid currentColor !important;
+    }
+
+    #chatContainer,
+    .chat-container,
+    .contact-chat-panel {
+      scroll-margin-top: 100px;
+    }
+
+    ::selection {
+      background: rgba(201, 167, 123, .28);
+      color: inherit;
+    }
+
+    @media (max-width: 1100px) {
+      .main-footer .footer-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .ida-reveal {
+        transform: translate3d(0, 20px, 0);
+        filter: blur(3px);
+      }
+
+      .main-footer .footer-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 18px;
+      }
+
+      .main-footer .footer-brand,
+      .main-footer .footer-newsletter {
+        grid-column: 1 / -1;
+      }
+
+      .main-footer .footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .package-footer>a {
+        flex-basis: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+
+      .ida-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+
+    /* ============================================================
+   ELECTRIC LOGO â€” Isla De Amor brand treatment
+   Native CSS glow around the original transparent logo artwork.
+   No image replacement, canvas, framework, or external request.
+============================================================ */
+    [data-electric-logo] {
+      --ida-electric-gold: rgba(225, 189, 121, .78);
+      --ida-electric-rose: rgba(184, 92, 120, .42);
+      filter: drop-shadow(0 0 2px rgba(225, 189, 121, .30));
+      transform: translateZ(0);
+      animation: idaElectricLogoPulse 5.8s ease-in-out infinite;
+      animation-play-state: paused;
+      will-change: filter;
+    }
+
+    [data-electric-logo].ida-electric-ready {
+      animation-play-state: running;
+    }
+
+    [data-electric-logo-lockup],
+    [data-electric-logo-text] {
+      text-shadow: 0 0 7px rgba(199, 166, 106, .20);
+      animation: idaElectricWordmark 6.4s ease-in-out infinite;
+      animation-play-state: paused;
+    }
+
+    [data-electric-logo-lockup].ida-electric-ready,
+    [data-electric-logo-text].ida-electric-ready {
+      animation-play-state: running;
+    }
+
+    body.dark-mode [data-electric-logo],
+    body[data-theme="dark"] [data-electric-logo],
+    .dark-mode [data-electric-logo] {
+      --ida-electric-gold: rgba(225, 189, 121, .92);
+      --ida-electric-rose: rgba(101, 184, 203, .54);
+    }
+
+    @keyframes idaElectricLogoPulse {
+
+      0%,
+      14%,
+      18%,
+      52%,
+      100% {
+        filter: drop-shadow(0 0 2px rgba(225, 189, 121, .25));
+      }
+
+      15% {
+        filter: drop-shadow(0 0 4px var(--ida-electric-gold)) drop-shadow(0 0 8px var(--ida-electric-rose));
+      }
+
+      16% {
+        filter: drop-shadow(0 0 1px rgba(225, 189, 121, .20));
+      }
+
+      54% {
+        filter: drop-shadow(0 0 5px var(--ida-electric-gold)) drop-shadow(0 0 11px var(--ida-electric-rose));
+      }
+
+      56% {
+        filter: drop-shadow(0 0 2px rgba(225, 189, 121, .25));
+      }
+    }
+
+    @keyframes idaElectricWordmark {
+
+      0%,
+      15%,
+      100% {
+        text-shadow: 0 0 5px rgba(199, 166, 106, .16);
+      }
+
+      16%,
+      18% {
+        text-shadow: 0 0 8px rgba(225, 189, 121, .42), 0 0 14px rgba(184, 92, 120, .18);
+      }
+
+      54%,
+      56% {
+        text-shadow: 0 0 9px rgba(225, 189, 121, .38), 0 0 15px rgba(101, 184, 203, .18);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      [data-electric-logo],
+      [data-electric-logo-lockup],
+      [data-electric-logo-text] {
+        animation: none !important;
+        filter: drop-shadow(0 0 2px rgba(199, 166, 106, .22));
+        text-shadow: none;
+        will-change: auto;
+      }
+    }
+
+    /* ============================================================
+   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
+   ============================================================ */
+    .page-fade-enter {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: pageFadeIn .5s var(--ida-motion-ease) both;
+    }
+
+    .page-fade-exit {
+      opacity: 0;
+      transform: translateY(-8px);
+      animation: pageFadeOut .35s var(--ida-motion-ease) both;
+    }
+
+    @keyframes pageFadeIn {
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes pageFadeOut {
+      to {
+        opacity: 0;
+        transform: none
+      }
+    }
+
+
+    /* BOOK NOW â€” FIX BLURRED CONTENT */
+    body.booking-page .ida-reveal,
+    body.booking-page .ida-reveal.ida-visible,
+    body.booking-page main>section,
+    body.booking-page .package-card,
+    body.booking-page .booking-intro,
+    body.booking-page .package-section {
+      opacity: 1 !important;
+      visibility: visible !important;
+      filter: none !important;
+      transform: none !important;
+    }
+
+    body.booking-page .ida-reveal {
+      animation: none !important;
+      transition: opacity .25s ease,
+        transform .25s ease,
+        box-shadow .25s ease !important;
+    }
+
+/* Moved from create_admin.php */
+.admin-topography-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block
+    }
+
+    body {
+      background: #fffaf7 !important;
+      background-image: none !important
+    }
+
+    body.dark-mode {
+      background: #071c2b !important;
+      background-image: none !important
+    }
+
+    .setup-card,
+    .login-wrapper,
+    .admin-container {
+      position: relative;
+      z-index: 2
+    }
+
+    .ambient-background {
+      z-index: 0 !important
+    }

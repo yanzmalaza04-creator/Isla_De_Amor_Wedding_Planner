@@ -1,5 +1,5 @@
 /* ==========================================================
-   ISLA DE AMOR ADMIN — SHARED VISUAL SYSTEM
+   ISLA DE AMOR ADMIN â€” SHARED VISUAL SYSTEM
    Kept inside each existing page stylesheet; no new CSS files.
    ========================================================== */
 :root {
@@ -539,6 +539,329 @@ tbody tr:hover {
   }
 }
 
+/* Wedding gallery management */
+.gallery-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.gallery-stat {
+  display: grid;
+  gap: 4px;
+  padding: 17px 19px;
+  border: 1px solid var(--adm-line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--adm-shadow);
+}
+.gallery-stat span {
+  color: var(--adm-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.gallery-stat strong {
+  color: #493737;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 26px;
+}
+.gallery-section .gallery-navbar {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.gallery-category-filters,
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gallery-controls {
+  margin-left: auto;
+}
+.gallery-controls input {
+  min-width: min(230px, 100%);
+}
+.gallery-grid .gallery-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 17px;
+}
+.gallery-image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 17px 17px 0 0;
+  background: #f1e7e2;
+  cursor: zoom-in;
+}
+.gallery-grid .gallery-image-button img {
+  height: 230px;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.gallery-card:hover .gallery-image-button img {
+  transform: scale(1.045);
+}
+.gallery-card.is-archived .gallery-image-button img {
+  filter: saturate(0.65);
+}
+.gallery-card-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.gallery-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gallery-publication-status {
+  color: #8d6a64;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.gallery-publication-status.is-published {
+  color: #4a8061;
+}
+.gallery-card-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #574343;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.gallery-card-actions {
+  display: flex;
+  gap: 8px;
+}
+.gallery-card-actions button {
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid #e8dcd7;
+  border-radius: 9px;
+  background: #fffaf7;
+  color: #765d59;
+  font-size: 11px;
+  font-weight: 700;
+}
+.gallery-card-actions .gallery-view-button {
+  flex: 1;
+  border-color: #b97978;
+  background: #b97978;
+  color: white;
+}
+.gallery-card-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.gallery-preview-modal[hidden] {
+  display: none !important;
+}
+.gallery-preview-modal {
+  position: fixed;
+  z-index: 1400;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+.gallery-preview-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+.gallery-preview-modal:not(.is-open) {
+  pointer-events: none;
+}
+.gallery-preview-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(35, 25, 27, 0.72);
+  backdrop-filter: blur(7px);
+}
+.gallery-preview-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 20px;
+  background: #fffaf7;
+  box-shadow: 0 24px 70px rgba(25, 17, 18, 0.32);
+  opacity: 0;
+  transform: translateY(16px) scale(.985);
+  transition: opacity .24s ease, transform .28s var(--adm-ease);
+}
+.gallery-preview-modal.is-open .gallery-preview-dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.gallery-preview-dialog > img {
+  display: block;
+  width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  border-radius: 13px;
+  background: #f1e7e2;
+  opacity: 0;
+  transform: scale(.99);
+  transition: opacity .28s ease, transform .32s var(--adm-ease);
+}
+.gallery-preview-dialog > img.is-revealed {
+  opacity: 1;
+  transform: scale(1);
+}
+.gallery-filter-count {
+  display: inline-grid;
+  min-width: 1.45em;
+  height: 1.45em;
+  margin-left: 5px;
+  padding: 0 .28em;
+  place-items: center;
+  border-radius: 999px;
+  background: #e7f5eb;
+  color: #237b45;
+  font-size: .82em;
+  font-weight: 800;
+  line-height: 1;
+}
+.gallery-section .gallery-navbar .nav-btn.active .gallery-filter-count {
+  background: rgba(255,255,255,.2);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-preview-modal,
+  .gallery-preview-dialog,
+  .gallery-preview-dialog > img {
+    transition: none;
+  }
+}
+.gallery-preview-caption {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px 5px 4px;
+}
+.gallery-preview-caption h2,
+.gallery-preview-caption p {
+  margin: 0;
+}
+.gallery-preview-caption h2 {
+  color: #493737;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 21px;
+}
+.gallery-preview-caption p {
+  color: var(--adm-muted);
+  font-size: 12px;
+}
+.gallery-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--adm-line);
+}
+.gallery-edit-form label {
+  align-self: end;
+}
+.gallery-edit-form input {
+  width: 100%;
+}
+.gallery-edit-form label[for="galleryEditAlt"],
+.gallery-edit-form #galleryEditAlt,
+.gallery-save-details-button {
+  grid-column: 1 / -1;
+}
+.gallery-save-details-button {
+  min-height: 40px;
+  border: 1px solid #a96e70;
+  border-radius: 10px;
+  background: #a96e70;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.gallery-save-details-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.gallery-preview-close {
+  position: absolute;
+  z-index: 2;
+  top: 23px;
+  right: 23px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(48, 34, 36, 0.72);
+  color: white;
+  font-size: 24px;
+  line-height: 1;
+}
+body.dark-mode .gallery-stat,
+body.dark-mode .gallery-preview-dialog {
+  border-color: rgba(101, 184, 203, 0.22);
+  background: #102d40;
+}
+body.dark-mode .gallery-stat strong,
+body.dark-mode .gallery-card-title,
+body.dark-mode .gallery-preview-caption h2 {
+  color: #f2e9d8;
+}
+body.dark-mode .gallery-card-actions button {
+  border-color: rgba(101, 184, 203, 0.3);
+  background: #12374a;
+  color: #d0e0e8;
+}
+body.dark-mode .gallery-edit-form {
+  border-color: rgba(101, 184, 203, 0.22);
+}
+@media (max-width: 720px) {
+  .gallery-overview {
+    gap: 9px;
+  }
+  .gallery-stat {
+    padding: 13px;
+  }
+  .gallery-stat strong {
+    font-size: 22px;
+  }
+  .gallery-controls {
+    width: 100%;
+    margin-left: 0;
+  }
+  .gallery-controls input,
+  .gallery-controls select {
+    flex: 1 1 160px;
+  }
+}
+@media (max-width: 420px) {
+  .gallery-overview {
+    grid-template-columns: 1fr;
+  }
+  .gallery-edit-form {
+    grid-template-columns: 1fr;
+  }
+  .gallery-edit-form label,
+  .gallery-edit-form input,
+  .gallery-save-details-button {
+    grid-column: 1;
+  }
+}
+
 /* GALLERY PAGE */
 .gallery-section {
   max-width: 1600px;
@@ -623,7 +946,7 @@ tbody tr:hover {
 }
 
 /* ==========================================================
-   POLISHED ADMIN EXPERIENCE — refinement layer
+   POLISHED ADMIN EXPERIENCE â€” refinement layer
    Existing stylesheet only; no additional assets required.
    ========================================================== */
 :root {
@@ -799,7 +1122,7 @@ body.admin-page {
 }
 .admin-page-content .empty::before,
 .admin-page-content .empty-gallery::before {
-  content: "✧";
+  content: "âœ§";
   display: block;
   margin-bottom: 8px;
   color: #bd9290;
@@ -833,7 +1156,7 @@ body.admin-page {
   }
 }
 
-/* GALLERY — editorial image grid and upload actions */
+/* GALLERY â€” editorial image grid and upload actions */
 .gallery-section {
   max-width: 1680px;
 }
@@ -1042,7 +1365,7 @@ body.dark-mode.admin-page .sidebar-footer {
 }
 
 /* ============================================================
-   OCEAN BLUE / TEAL / GOLD — COMPLETE ADMIN DARK MODE
+   OCEAN BLUE / TEAL / GOLD â€” COMPLETE ADMIN DARK MODE
    Uses the existing .dark-mode class and existing theme toggle.
    No additional files or dependencies are required.
 ============================================================ */
@@ -1381,7 +1704,7 @@ body.dark-mode :where(.form-check-input:checked) {
   }
 }
 
-/* Isla De Amor global topography layer — page-specific stylesheet extension. */
+/* Isla De Amor global topography layer â€” page-specific stylesheet extension. */
 body.admin-page {
   background: #fffaf7 !important;
   background-image: none !important;
@@ -1416,7 +1739,7 @@ body.admin-page::before {
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor — cinematic UI motion system */
+/* Isla De Amor â€” cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ida-champagne: #c9a77b;
@@ -1602,7 +1925,7 @@ h3,
 }
 
 /* ============================================================
-   ELECTRIC LOGO — Isla De Amor brand treatment
+   ELECTRIC LOGO â€” Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1688,7 +2011,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter {
   opacity: 0;
@@ -1713,7 +2036,7 @@ body[data-theme="dark"] [data-electric-logo],
   }
 }
 
-/* BOOK NOW — FIX BLURRED CONTENT */
+/* BOOK NOW â€” FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -2156,7 +2479,7 @@ body.dark-mode .error-state {
   }
 }
 /* ===== End admin theme adaptation ===== */
-/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning,
 body.theme-transitioning *,
 body.theme-transitioning *::before,
@@ -2183,7 +2506,7 @@ body.theme-transitioning #guestThemeToggle {
 }
 
 /* ==========================================================
-   FINAL SHARED ADMIN THEME — SAME CONTROL + OCEAN DASHBOARD LOOK
+   FINAL SHARED ADMIN THEME â€” SAME CONTROL + OCEAN DASHBOARD LOOK
    Applies to Dashboard, Bookings, Customers, Messages, Services,
    Payments, Gallery, Settings, Backup and Logout.
    ========================================================== */
@@ -3061,3 +3384,24 @@ body.dark-mode
   :is(span, i, svg) {
   color: inherit !important;
 }
+
+/* Moved from Gallery.php */
+.sidebar-count {
+                margin-left: auto;
+                min-width: 19px;
+                padding: 2px 6px;
+                border-radius: 20px;
+                background: #b97978;
+                color: #fff;
+                text-align: center;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+
+            .sidebar-count[hidden] {
+                display: none !important;
+            }
+
+            .sidebar-menu a .nav-current {
+                margin-left: 4px;
+            }

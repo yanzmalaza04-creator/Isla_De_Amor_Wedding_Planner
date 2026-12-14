@@ -1,7 +1,7 @@
 <?php
 
 /* ============================================================
-   ISLA DE AMOR — CUSTOMER HOMEPAGE
+   ISLA DE AMOR â€” CUSTOMER HOMEPAGE
    DATABASE + SESSION + AUTHENTICATION
    ============================================================ */
 
@@ -95,7 +95,7 @@ try {
         $homeContent[$row['content_key']] = (string)($row['content_value'] ?? '');
     }
     $homePackages = $pdo->query("SELECT id, name, description, price, image_path, is_featured FROM packages WHERE is_active = 1 ORDER BY is_featured DESC, sort_order ASC, id ASC LIMIT 3")->fetchAll();
-    $homeServices = $pdo->query("SELECT id, name, category, description, price, image_path FROM services WHERE status = 'published' AND is_available = 1 ORDER BY sort_order ASC, id ASC LIMIT 8")->fetchAll();
+    $homeServices = $pdo->query("SELECT id, name, category, description, price, image_path, is_available FROM services WHERE status = 'published' ORDER BY sort_order ASC, id ASC LIMIT 8")->fetchAll();
     $homeTestimonials = $pdo->query("SELECT couple_names, quote_text FROM testimonials WHERE is_published = 1 ORDER BY sort_order ASC, id ASC")->fetchAll();
 } catch (Throwable $e) {
     error_log('Homepage content load: ' . $e->getMessage());
@@ -249,7 +249,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
                     id="themeToggle"
                     aria-label="Switch theme"
                     aria-pressed="false">
-                    <span id="themeIcon">☾</span>
+                    <span id="themeIcon">â˜¾</span>
                 </button>
 
             </div>
@@ -309,7 +309,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
     </section>
 
     <!-- =====================================================
-         HERO SECTION — ISLA DE AMOR
+         HERO SECTION â€” ISLA DE AMOR
     ======================================================= -->
 
     <header class="hero-section" style="--page-hero-image: url('<?= htmlspecialchars($homeContentImage('home_hero_image', 'images/banner/home-hero.jpg'), ENT_QUOTES, 'UTF-8') ?>')">
@@ -332,7 +332,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
 
                 <a href="Book_Now.php" class="primary-link">
                     Book Your Dream Wedding
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true">â†’</span>
                 </a>
 
                 <a href="Services.php" class="secondary-link">
@@ -373,53 +373,53 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
 
                 <a class="quick-tool-card" href="Book_Now.php">
 
-                    <span class="quick-tool-icon" aria-hidden="true">♡</span>
+                    <span class="quick-tool-icon" aria-hidden="true">â™¡</span>
 
                     <span>
                         <strong>Start a Booking</strong>
                         <small>Send your wedding request and preferred details.</small>
                     </span>
 
-                    <b aria-hidden="true">→</b>
+                    <b aria-hidden="true">â†’</b>
 
                 </a>
 
                 <a class="quick-tool-card" href="My_bookings.php">
 
-                    <span class="quick-tool-icon" aria-hidden="true">▣</span>
+                    <span class="quick-tool-icon" aria-hidden="true">â–£</span>
 
                     <span>
                         <strong>Track My Bookings</strong>
                         <small>Review your submitted wedding reservations.</small>
                     </span>
 
-                    <b aria-hidden="true">→</b>
+                    <b aria-hidden="true">â†’</b>
 
                 </a>
 
                 <a class="quick-tool-card" href="My_profile.php">
 
-                    <span class="quick-tool-icon" aria-hidden="true">♙</span>
+                    <span class="quick-tool-icon" aria-hidden="true">â™™</span>
 
                     <span>
                         <strong>My Wedding Profile</strong>
                         <small>Check your account and personal details.</small>
                     </span>
 
-                    <b aria-hidden="true">→</b>
+                    <b aria-hidden="true">â†’</b>
 
                 </a>
 
                 <a class="quick-tool-card" href="Contact_Us.php">
 
-                    <span class="quick-tool-icon" aria-hidden="true">✉</span>
+                    <span class="quick-tool-icon" aria-hidden="true">âœ‰</span>
 
                     <span>
                         <strong>Ask the Coordinator</strong>
                         <small>Send questions or special requests to our team.</small>
                     </span>
 
-                    <b aria-hidden="true">→</b>
+                    <b aria-hidden="true">â†’</b>
 
                 </a>
 
@@ -552,7 +552,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
                             <img src="<?= htmlspecialchars($homeImage($package['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($package['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy" onerror="this.onerror=null;this.src='../../images/hero/placeholder.svg';">
                             <h3><?= htmlspecialchars($package['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                             <p><?= htmlspecialchars((string)$package['description'], ENT_QUOTES, 'UTF-8') ?></p>
-                            <strong>₱<?= number_format((float)$package['price'], 0) ?></strong>
+                            <strong>â‚±<?= number_format((float)$package['price'], 0) ?></strong>
                             <a class="service-btn" href="Services.php">View Package</a>
                         </article>
                     <?php endforeach;
@@ -578,10 +578,11 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
             </div>
             <div class="services-grid">
                 <?php if ($homeServices): foreach ($homeServices as $service): ?>
-                        <article class="service-card venue-card">
+                        <article class="service-card venue-card" id="service-<?= (int)$service['id'] ?>">
                             <img src="<?= htmlspecialchars($homeImage($service['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                             <h3><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h3>
                             <p><?= htmlspecialchars((string)($service['description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
+                            <?php if (!(int)$service['is_available']): ?><span class="service-availability-badge">Not available</span><?php endif; ?>
                             <a href="Services.php" class="service-btn">View Details</a>
                         </article>
                     <?php endforeach;
@@ -809,7 +810,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
                 aria-label="Open notifications"
                 aria-expanded="false"
                 title="Notifications">
-                ♡
+                â™¡
                 <span class="ida-notif-count" hidden>0</span>
             </button>
 
@@ -840,7 +841,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
 
     <!-- Homepage interactions (keeps the existing IDs and storage keys) -->
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Home_page.js?v=20261206-reveal" defer></script>
+    <script src="../js/Home_page.js?v=20261210-gallery-db-sync" defer></script>
 <?php app_analytics_controls('homepage_visit'); ?>
 </body>
 

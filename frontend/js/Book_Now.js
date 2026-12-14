@@ -1,7 +1,7 @@
 
         /* ============================================================
-        ISLA DE AMOR — BOOKING SYSTEM & SHARED INTERACTIONS (jQuery 3.7.1)
-        Complete • Consolidated • Responsive • jQuery event handling
+        ISLA DE AMOR â€” BOOKING SYSTEM & SHARED INTERACTIONS (jQuery 3.7.1)
+        Complete â€¢ Consolidated â€¢ Responsive â€¢ jQuery event handling
 
         FEATURES:
         1. Booking form and booking history
@@ -156,7 +156,7 @@
 
                 /* ============================================================
         SAFE JSON STORAGE HELPER
-        Fixed • Validated • Error-Handled
+        Fixed â€¢ Validated â€¢ Error-Handled
         ============================================================ */
 
         function getSavedJSON(key, fallback = null) {
@@ -199,10 +199,10 @@
                         .trim();
                 }
 
-                
+
         /* ============================================================
-        ISLA DE AMOR — SHARED HELPER FUNCTIONS
-        Fixed • Consolidated • Safe Storage Values
+        ISLA DE AMOR â€” SHARED HELPER FUNCTIONS
+        Fixed â€¢ Consolidated â€¢ Safe Storage Values
         ============================================================ */
 
         if (window.islaCurrentUser && window.islaCurrentUser.id) {
@@ -266,7 +266,7 @@
                 ? numericAmount
                 : 0;
 
-            return "₱" + validAmount.toLocaleString("en-PH", {
+            return "â‚±" + validAmount.toLocaleString("en-PH", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
@@ -291,7 +291,7 @@
         }
 
                 // ====================================================
-                // 3. LIGHT / DARK THEME — ONE IMPLEMENTATION
+                // 3. LIGHT / DARK THEME â€” ONE IMPLEMENTATION
                 // ====================================================
 
                 function applyTheme(theme, save = false) {
@@ -348,10 +348,10 @@
                     });
                 }
 
-                
+
         /* ====================================================
         3. ACCOUNT / HEART MENU
-        ISLA DE AMOR — JQUERY + BOOTSTRAP 5
+        ISLA DE AMOR â€” JQUERY + BOOTSTRAP 5
         ==================================================== */
 
         function createAccountLinks() {
@@ -407,7 +407,7 @@
                     <span>My Favorites</span>
                 </a>
 
-                
+
         <!-- WEDDING INVITATION LINK -->
         <a href="Wedding_Invitation.php"
         class="dropdown-item"
@@ -446,13 +446,13 @@
 
                     event.preventDefault();
 
-                    
+
                     if (readStorage("isLoggedIn") !== "true") {
                         window.location.href = ISLA_LOGIN_URL;
                         return;
                     }
 
-                
+
                     window.location.href = "Wedding_Invitation.php";
                 }
             );
@@ -593,7 +593,7 @@
             menuToggle?.setAttribute("aria-expanded", "false");
         });
 
-                
+
         /* ====================================================
         4. LOGOUT
         Preserves bookings, users, admin services and theme
@@ -668,6 +668,17 @@
                         totalDisplay.textContent = formatPrice(total);
                     }
 
+                    const depositEstimate = getEl("#paymentDepositEstimate");
+                    const paymentMethod = getEl("#paymentMethod")?.value || "";
+                    if (depositEstimate) {
+                        depositEstimate.textContent =
+                            paymentMethod === "GCash" || paymentMethod === "Bank Transfer"
+                                ? `Required 50% deposit: ${formatPrice(Math.round(total * 50) / 100)}. Upload proof after transferring.`
+                                : paymentMethod === "Cash / On-site"
+                                    ? "No upfront receipt is required for cash / on-site payment."
+                                    : "Choose GCash or bank transfer to see the required 50% deposit.";
+                    }
+
                     return total;
                 }
 
@@ -676,7 +687,8 @@
                     if (
                         event.target.matches(".price-select") ||
                         event.target.matches(".price-check") ||
-                        event.target.matches("#selectedPackage")
+                        event.target.matches("#selectedPackage") ||
+                        event.target.matches("#paymentMethod")
                     ) {
                         if (event.target.matches("#selectedPackage")) {
                             selectedPackage = event.target.value || "";
@@ -684,7 +696,7 @@
                             if (summary) {
                                 const price = event.target.selectedOptions[0]?.dataset.price || 0;
                                 summary.textContent = selectedPackage
-                                    ? `${selectedPackage} package selected — ${formatPrice(price)}`
+                                    ? `${selectedPackage} package selected â€” ${formatPrice(price)}`
                                     : "No package selected yet. You can choose one above.";
                             }
                         }
@@ -702,7 +714,7 @@
                     const summary = getEl("#selectedServiceSummary");
                     if (summary) {
                         summary.textContent = selectedPackage
-                            ? `${selectedPackage} package selected — ${formatPrice(packageData.price)}`
+                            ? `${selectedPackage} package selected â€” ${formatPrice(packageData.price)}`
                             : "No package selected yet. You can choose one above.";
                     }
                     calculateTotal();
@@ -1053,11 +1065,11 @@
                     const guests = parseInt(guestCount.value, 10) || 0;
 
                     if (guests >= 300) {
-                        recommendation.textContent = "👑 Diamond Package Recommended";
+                        recommendation.textContent = "ðŸ‘‘ Diamond Package Recommended";
                     } else if (guests >= 150) {
-                        recommendation.textContent = "✨ Gold Package Recommended";
+                        recommendation.textContent = "âœ¨ Gold Package Recommended";
                     } else if (guests >= 50) {
-                        recommendation.textContent = "💍 Silver Package Recommended";
+                        recommendation.textContent = "ðŸ’ Silver Package Recommended";
                     } else {
                         recommendation.textContent = "";
                     }
@@ -1319,8 +1331,14 @@
                         venueId: selectedOptionId(venueSelect),
                         gown: getSelectedOptionText(gownSelect),
                         gownId: selectedOptionId(gownSelect),
+                        gownSize: getValue("gownSize", "gownSize", 0),
+                        gownHeightCm: getValue("gownHeightCm", "gownHeightCm", 0),
+                        gownWeightKg: getValue("gownWeightKg", "gownWeightKg", 0),
                         suit: getSelectedOptionText(suitSelect),
                         suitId: selectedOptionId(suitSelect),
+                        suitSize: getValue("suitSize", "suitSize", 0),
+                        suitHeightCm: getValue("suitHeightCm", "suitHeightCm", 0),
+                        suitWeightKg: getValue("suitWeightKg", "suitWeightKg", 0),
 
                         foodPackages,
                         otherServices,
@@ -1344,17 +1362,18 @@
 
                         packageName: selectedPackage,
                         paymentMethod: getValue("paymentMethod", "paymentMethod", 0),
+                        paymentReference: getValue("paymentReference", "paymentReference", 0),
                         total: calculateTotal(),
                         formEmail: formData.get("email") || ""
                     };
                 }
 
                 // ====================================================
-                // 14. SAVE BOOKING — PRESERVE EXISTING BOOKINGS
+                // 14. SAVE BOOKING â€” PRESERVE EXISTING BOOKINGS
                 // ====================================================
 
         /* =========================================================
-        ISLA DE AMOR — BOOKING DASHBOARD
+        ISLA DE AMOR â€” BOOKING DASHBOARD
         Connected to Book-Now.js localStorage key: "bookings"
         ========================================================= */
 
@@ -1630,7 +1649,7 @@
             // Optional refresh function for the current page.
             window.refreshBookingDashboard = renderDashboard;
         })();
-        /* Isla De Amor — customer notification center (kept in this page script). */
+        /* Isla De Amor â€” customer notification center (kept in this page script). */
 (() => {
   if (window.IslaGlobalNotifications) return;
 
@@ -1662,7 +1681,7 @@
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Open notifications');
   bell.setAttribute('aria-expanded', 'false');
-  bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
+  bell.innerHTML = 'â™¡<span class="ida-notif-count" hidden>0</span>';
 
   const panel = document.createElement('section');
   panel.className = 'ida-notif-panel';
@@ -1771,7 +1790,7 @@
       const title = document.createElement('strong');
       title.textContent = notification.title || 'Notification';
       const body = document.createElement('span');
-      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' · ');
+      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' Â· ');
       openButton.append(title, body);
       openButton.addEventListener('click', () => handleOpen(notification));
 
@@ -2043,24 +2062,35 @@
                             return;
                         }
 
+                        const method = String(bookingData.paymentMethod || '');
                         isSubmitting = true;
                         const submitButton = bookingForm.querySelector('[type="submit"]');
                         if (submitButton) submitButton.disabled = true;
                         showBookingLoader();
 
                         try {
-                            const response = await fetch("Book_Now.php", {
-                                method: "POST",
-                                credentials: "same-origin",
-                                headers: {
-                                    "Content-Type": "application/json",
-                                    "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || ""
-                                },
-                                body: JSON.stringify({
-                                    ...bookingData,
-                                    bookingSubmissionToken: document.querySelector('meta[name="booking-submission-token"]')?.content || ""
-                                })
-                            });
+                            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+                            const submissionToken = document.querySelector('meta[name="booking-submission-token"]')?.content || "";
+                            const payload = { ...bookingData, bookingSubmissionToken: submissionToken };
+                            const receiptInput = document.getElementById('paymentReceipt');
+                            const receiptFile = receiptInput && receiptInput.files ? receiptInput.files[0] : null;
+                            let response;
+                            if (receiptFile) {
+                                const fd = new FormData();
+                                Object.entries(payload).forEach(([key, value]) => {
+                                    if (Array.isArray(value) || (value && typeof value === 'object')) fd.append(key, JSON.stringify(value));
+                                    else fd.append(key, value == null ? '' : String(value));
+                                });
+                                fd.append('paymentReceipt', receiptFile);
+                                response = await fetch("Book_Now.php", { method: "POST", credentials: "same-origin", headers: { "X-CSRF-Token": csrfToken }, body: fd });
+                            } else {
+                                response = await fetch("Book_Now.php", {
+                                    method: "POST",
+                                    credentials: "same-origin",
+                                    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+                                    body: JSON.stringify(payload)
+                                });
+                            }
                             const result = await response.json();
                             if (!response.ok || !result.success) {
                                 throw new Error(result.message || "Your booking could not be saved.");
@@ -2295,7 +2325,7 @@
                         const arrow = document.createElement("span");
 
                         arrow.className = "result-arrow";
-                        arrow.textContent = "→";
+                        arrow.textContent = "â†’";
                         arrow.setAttribute("aria-hidden", "true");
 
                         link.append(copy, arrow);
@@ -2539,7 +2569,7 @@
                 });
 
                 // ====================================================
-                // 21. BACK-TO-TOP — ONE IMPLEMENTATION
+                // 21. BACK-TO-TOP â€” ONE IMPLEMENTATION
                 // ====================================================
 
                 function updateBackToTop() {
@@ -2583,7 +2613,7 @@
 
 
         /* =========================================================
-        ISLA DE AMOR — WEDDING PACKAGES
+        ISLA DE AMOR â€” WEDDING PACKAGES
         jQuery 3.7.1
         Package selection, price update, storage and animations
         ========================================================= */
@@ -2647,7 +2677,7 @@
                 ----------------------------------------- */
 
                 function formatPeso(amount) {
-                    return "₱" + Number(amount).toLocaleString("en-PH", {
+                    return "â‚±" + Number(amount).toLocaleString("en-PH", {
                         maximumFractionDigits: 0
                     });
                 }
@@ -2767,7 +2797,7 @@
                     $(button)
                         .addClass("selected")
                         .attr("aria-pressed", "true")
-                        .text("Selected ✓");
+                        .text("Selected âœ“");
 
                     // Save the selected package without deleting other data.
                     saveValue(PACKAGE_STORAGE_KEY, selectedPackage);
@@ -2825,7 +2855,7 @@
                         const selected = selectedPackage !== "" && name === selectedPackage;
                         $(this).toggleClass("selected", selected)
                             .attr("aria-pressed", String(selected))
-                            .text(selected ? "Selected ✓" : "Choose " + name);
+                            .text(selected ? "Selected âœ“" : "Choose " + name);
                         $(this).closest(".package-card")
                             .toggleClass("package-selected", selected)
                             .attr("aria-selected", String(selected));
@@ -2943,7 +2973,7 @@
         })(window.jQuery, window, document);
 
 /* ============================================================
-   MERGED: Frontend_Polish.js — jQuery scroll reveals
+   MERGED: Frontend_Polish.js â€” jQuery scroll reveals
    ============================================================ */
 /* Shared jQuery scroll reveals and interactive polish for customer pages. */
 (function ($, window, document) {
@@ -3015,9 +3045,9 @@
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor — scroll choreography and micro-interactions */
+/* Isla De Amor â€” scroll choreography and micro-interactions */
 (() => {
   'use strict';
   if (window.__idaMotionReady) return;
@@ -3140,7 +3170,7 @@
    END OF BOOK_NOW.JS (with Frontend_Polish.js + Isla_Motion.js merged)
    ============================================================
 */
-/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
 (function(){
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

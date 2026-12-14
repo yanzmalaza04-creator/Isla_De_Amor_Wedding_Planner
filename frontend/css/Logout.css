@@ -2,9 +2,9 @@
 
 
 /* ============================================================
-   ISLA DE AMOR — LOGOUT CONFIRMATION PAGE
+   ISLA DE AMOR â€” LOGOUT CONFIRMATION PAGE
    Luxury Romantic Wedding Planner
-   Rose Pink • Champagne Gold • Ivory
+   Rose Pink â€¢ Champagne Gold â€¢ Ivory
    Complete Responsive CSS with Animations
    ============================================================ */
 
@@ -1443,7 +1443,7 @@ button:focus-visible {
 
 
 /* ============================================================
-   20. ACCESSIBILITY — REDUCED MOTION
+   20. ACCESSIBILITY â€” REDUCED MOTION
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1458,7 +1458,7 @@ button:focus-visible {
 }
 
 /* ============================================================
-   MERGED: Frontend_Polish.css — customer-site visual polish
+   MERGED: Frontend_Polish.css â€” customer-site visual polish
    ============================================================ */
 /* Isla De Amor customer-site visual polish: shared by all front-end pages. */
 :root{--ida-ease:cubic-bezier(.2,.7,.2,1);--ida-lift-shadow:0 18px 42px rgba(76,52,70,.13)}
@@ -1478,7 +1478,7 @@ main img:not([class*="icon"]):not([class*="logo"]):not(.brand img){transition:tr
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor — cinematic UI motion system */
+/* Isla De Amor â€” cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -1554,7 +1554,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO — Isla De Amor brand treatment
+   ELECTRIC LOGO â€” Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1609,7 +1609,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -1621,7 +1621,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW — FIX BLURRED CONTENT */
+/* BOOK NOW â€” FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -1668,7 +1668,7 @@ body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:v
 body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End theme adaptation ===== */
-/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -1682,7 +1682,7 @@ body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, b
 }
 
 /* ============================================================
-   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
+   ISLA DE AMOR â€” REFERENCE-INSPIRED GLOBAL BACKDROP
    CSS-only, lightweight, theme-aware animated waves + particles.
    Added in-place to this page's existing stylesheet.
 ============================================================ */
@@ -2331,3 +2331,112 @@ body.dark-mode .logout-card .cancel-btn {
     border-color: rgba(101, 184, 203, .42) !important;
 }
 body.dark-mode .logout-card .cancel-btn :is(i, span) { color: #d0e0e8 !important; }
+
+body.is-signing-out .logout-container > :not(.logout-celebration) {
+    opacity: 0;
+    transform: translateY(8px) scale(.985);
+    transition: opacity 240ms ease, transform 240ms ease;
+}
+.logout-celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 12px;
+    background: rgba(255, 250, 247, .94);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+body.is-signing-out .logout-celebration {
+    visibility: visible;
+    animation: weddingFarewell 1.85s ease both;
+}
+.logout-chase-scene {
+    position: relative;
+    width: min(340px, 84vw);
+    height: 118px;
+    overflow: hidden;
+    border-bottom: 2px solid rgba(185, 121, 120, .38);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(244,229,225,.42));
+}
+.logout-chase-runner {
+    position: absolute;
+    bottom: 8px;
+    z-index: 1;
+    display: block;
+    width: 64px;
+    font-size: clamp(44px, 12vw, 62px);
+    line-height: 1;
+    text-align: center;
+    transform-origin: center bottom;
+}
+.logout-chase-groom { left: 3%; }
+.logout-chase-bride { left: 26%; }
+.logout-chase-door {
+    position: absolute;
+    right: 4%;
+    bottom: 9px;
+    color: #b97978;
+    font-size: 39px;
+}
+body.is-signing-out .logout-chase-bride {
+    animation: brideRunToDoor 1.7s cubic-bezier(.42,0,.68,1) both;
+}
+body.is-signing-out .logout-chase-groom {
+    animation: groomChaseToDoor 1.7s cubic-bezier(.42,0,.68,1) .14s both;
+}
+body.is-signing-out .logout-chase-door {
+    animation: doorWelcome .8s ease-in-out .95s both;
+}
+.logout-celebration p {
+    margin: 0;
+    color: var(--dark);
+    font: 600 clamp(20px, 4vw, 28px)/1.3 "Playfair Display", Georgia, serif;
+}
+body.dark-mode .logout-celebration { background: rgba(7, 28, 43, .96); }
+@keyframes weddingFarewell {
+    0%, 6% { opacity: 0; }
+    14%, 83% { opacity: 1; }
+    100% { opacity: 0; }
+}
+@keyframes brideRunToDoor {
+    0% { left: 26%; opacity: 0; transform: translateY(0) rotate(0); }
+    8% { opacity: 1; }
+    18% { transform: translateY(-10px) rotate(5deg); }
+    30% { transform: translateY(0) rotate(-3deg); }
+    43% { transform: translateY(-9px) rotate(4deg); }
+    56% { left: 53%; transform: translateY(0) rotate(-2deg); }
+    69% { left: calc(100% - 92px); transform: translateY(-8px) rotate(4deg); }
+    82% { left: calc(100% - 75px); opacity: 1; transform: translateY(0) scale(.8); }
+    100% { left: calc(100% - 35px); opacity: 0; transform: translateY(0) scale(.12); }
+}
+@keyframes groomChaseToDoor {
+    0% { left: 3%; opacity: 0; transform: translateY(0) rotate(0); }
+    8% { opacity: 1; }
+    20% { transform: translateY(-9px) rotate(-5deg); }
+    33% { transform: translateY(0) rotate(3deg); }
+    47% { transform: translateY(-8px) rotate(-4deg); }
+    60% { left: 35%; transform: translateY(0) rotate(3deg); }
+    76% { left: calc(100% - 112px); transform: translateY(-8px) rotate(-4deg); }
+    89% { left: calc(100% - 76px); opacity: 1; transform: translateY(0) scale(.8); }
+    100% { left: calc(100% - 35px); opacity: 0; transform: translateY(0) scale(.12); }
+}
+@keyframes doorWelcome {
+    0%, 100% { transform: scale(1); color: #b97978; }
+    50% { transform: scale(1.18); color: #d3a453; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.is-signing-out .logout-container > :not(.logout-celebration) {
+        transition: none;
+    }
+    body.is-signing-out .logout-celebration,
+    .logout-chase-runner,
+    .logout-chase-door {
+        animation-duration: 1ms !important;
+    }
+}

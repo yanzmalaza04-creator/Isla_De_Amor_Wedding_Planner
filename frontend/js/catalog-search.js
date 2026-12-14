@@ -38,6 +38,22 @@
         };
     }
 
+    function toServiceItem(service) {
+        const id = Number(service.id);
+        const title = String(service.name || "").trim();
+        if (!Number.isInteger(id) || id < 1 || !title) return null;
+        const available = Number(service.is_available) === 1;
+        const label = String(service.category_label || service.category || "Wedding service")
+            .replace(/[_-]+/g, " ");
+        return {
+            title,
+            description: `${label} Â· ${available ? "Available for booking" : "Not available; view details only"}`,
+            keywords: `${title} ${label} ${service.category || ""} ${service.description || ""} wedding service`,
+            url: `Services.php#service-${id}`,
+            catalogServiceId: id
+        };
+    }
+
     state.refresh = function refresh(force = false) {
         if (pending) return pending;
         if (!force && Date.now() - lastLoaded < 30000) return Promise.resolve(state.items);
@@ -50,7 +66,8 @@
             .then(response => response.json())
             .then(result => {
                 if (!result || !result.success || !Array.isArray(result.categories)) return state.items;
-                state.items = result.categories.map(toItem).filter(Boolean);
+                state.items = result.categories.map(toItem).filter(Boolean)
+                    .concat(Array.isArray(result.services) ? result.services.map(toServiceItem).filter(Boolean) : []);
                 lastLoaded = Date.now();
                 window.dispatchEvent(new CustomEvent("isla:catalog-search-updated"));
                 return state.items;

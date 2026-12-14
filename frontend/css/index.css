@@ -1,8 +1,8 @@
 
 /* =========================================================
-   ISLA DE AMOR — CELESTIAL ROMANCE
+   ISLA DE AMOR â€” CELESTIAL ROMANCE
    Premium Wedding Concierge Landing Page
-   Responsive Edition: Desktop • Tablet • Mobile
+   Responsive Edition: Desktop â€¢ Tablet â€¢ Mobile
 ========================================================= */
 
 /* 01. DESIGN TOKENS */
@@ -1319,7 +1319,7 @@ body.dark-mode .landing-cta-section {
 
 
 /* =========================================================
-   21. ISLA DE AMOR — 3D CIRCULAR WEDDING INSPIRATION GALLERY
+   21. ISLA DE AMOR â€” 3D CIRCULAR WEDDING INSPIRATION GALLERY
    Scoped styles: homepage only
 ========================================================= */
 .ida-gallery-section {
@@ -1564,7 +1564,7 @@ body.dark-mode .ida-carousel-arrow:hover {
 }
 
 /* Migrated from Isla_Motion.css: root index.php motion styles */
-/* Isla De Amor — cinematic UI motion system */
+/* Isla De Amor â€” cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -1605,6 +1605,18 @@ body { text-rendering: optimizeLegibility; }
 img:not([data-no-motion]) { transition: transform .8s var(--ida-motion-ease), filter .65s ease; }
 .card:hover img, .package-card:hover img, .gallery-item:hover img,
 .service-card:hover img { transform: scale(1.045); filter: saturate(1.06); }
+.service-availability-badge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid #e8c9c4;
+  border-radius: 999px;
+  background: #fff2ef;
+  color: #8e4f49;
+  font-size: .72rem;
+  font-weight: 700;
+}
 button, a, input, select, textarea { transition-timing-function: var(--ida-motion-ease); }
 a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.package-btn) {
   text-underline-offset: 4px;
@@ -1640,7 +1652,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO — Isla De Amor brand treatment
+   ELECTRIC LOGO â€” Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -1695,7 +1707,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -1707,7 +1719,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW — FIX BLURRED CONTENT */
+/* BOOK NOW â€” FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -1754,7 +1766,7 @@ body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:v
 body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End theme adaptation ===== */
-/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -1768,7 +1780,7 @@ body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, b
 }
 
 /* ============================================================
-   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
+   ISLA DE AMOR â€” REFERENCE-INSPIRED GLOBAL BACKDROP
    CSS-only, lightweight, theme-aware animated waves + particles.
    Added in-place to this page's existing stylesheet.
 ============================================================ */
@@ -2392,3 +2404,188 @@ body.dark-mode.admin-page .admin-page-content,
 body.dark-mode.admin-page .main-content,
 body.dark-mode.admin-page .admin-container { background-color: transparent !important; }
 body.dark-mode :is(.btn-primary,.btn-rose,.primary-btn,.auth-btn,.login-button) :is(span,i,svg) { color: inherit !important; }
+/* Landing catalog preview (services/packages from DB) */
+.landing-catalog-preview {
+  padding: 92px 0 72px;
+  background: linear-gradient(180deg, #fffaf7 0%, #f8f1ee 100%);
+  position: relative;
+}
+.landing-catalog-preview .section-description { max-width: 640px; margin-left: auto; margin-right: auto; }
+.catalog-preview-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 22px;
+  flex-wrap: wrap;
+}
+.catalog-preview-head-services { margin-top: 34px; }
+.catalog-preview-kicker {
+  margin: 0 0 6px;
+  color: #c27d86;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+.catalog-preview-head h3 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(26px, 3vw, 36px);
+  color: #4a3735;
+}
+.catalog-preview-link {
+  color: #b36b76;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.catalog-preview-link:hover { color: #8f545d; }
+.catalog-preview-card {
+  height: 100%;
+  background: #fff;
+  border: 1px solid #efe3df;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px rgba(76, 48, 46, 0.07);
+  transition: transform .28s ease, box-shadow .28s ease;
+  display: flex;
+  flex-direction: column;
+}
+.catalog-preview-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 44px rgba(76, 48, 46, 0.13);
+}
+.catalog-preview-media {
+  position: relative;
+  aspect-ratio: 4 / 3.3;
+  overflow: hidden;
+  background: #f3e9e6;
+}
+.catalog-preview-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .55s ease;
+}
+.catalog-preview-card:hover .catalog-preview-media img { transform: scale(1.04); }
+.catalog-preview-badge {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 251, 249, 0.94);
+  color: #8d5a61;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+}
+.catalog-preview-body { padding: 20px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.catalog-preview-body h4 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  line-height: 1.25;
+  color: #463534;
+}
+.catalog-preview-body p { margin: 0; color: #7d6d6a; font-size: 13px; line-height: 1.7; }
+.catalog-preview-meta { margin-top: auto; padding-top: 4px; }
+.catalog-preview-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #b86f78;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+.catalog-preview-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.catalog-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+  border: 1px solid transparent;
+  min-height: 44px;
+}
+.catalog-preview-btn.primary {
+  background: linear-gradient(135deg, #9f5058, #963f4b);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(188,110,120,.24);
+  flex: 1;
+}
+.catalog-preview-btn.primary:hover { transform: translateY(-2px); color: #fff; box-shadow: 0 14px 28px rgba(188,110,120,.32); }
+.catalog-preview-btn.ghost {
+  background: #fff;
+  color: #8d5a61;
+  border-color: #ead8d6;
+}
+.catalog-preview-btn.ghost:hover { background: #fcf6f5; color: #7a4b52; }
+.catalog-preview-note { font-size: 10px !important; color: #a29290 !important; line-height: 1.5 !important; }
+.catalog-preview-empty {
+  margin-top: 20px;
+  padding: 36px 24px;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed #eadeda;
+  border-radius: 20px;
+  color: #7d6d6a;
+}
+.catalog-preview-empty i { font-size: 28px; color: #d4a0a6; display: block; margin-bottom: 12px; }
+.catalog-preview-empty p { margin: 0 0 16px; }
+
+@media (max-width: 767px) {
+  .landing-catalog-preview { padding: 64px 0 52px; }
+  .catalog-preview-body h4 { font-size: 20px; }
+  .catalog-preview-actions { flex-direction: column; }
+  .catalog-preview-btn { width: 100%; }
+}
+@media (max-width: 575px) {
+  .catalog-preview-head { margin-bottom: 16px; }
+  .catalog-preview-media { aspect-ratio: 4 / 3.6; }
+}
+
+/* Dark mode */
+body.dark-mode .landing-catalog-preview {
+  background: linear-gradient(180deg, #071c2b 0%, #0b2536 100%);
+}
+body.dark-mode .catalog-preview-kicker { color: #e1bd79; }
+body.dark-mode .catalog-preview-head h3,
+body.dark-mode .catalog-preview-body h4 { color: #f2e9d8; }
+body.dark-mode .catalog-preview-link { color: #77c6d4; }
+body.dark-mode .catalog-preview-link:hover { color: #a8dce6; }
+body.dark-mode .catalog-preview-card {
+  background: #102d40;
+  border-color: rgba(101,184,203,.2);
+  box-shadow: 0 14px 34px rgba(0,0,0,.22);
+}
+body.dark-mode .catalog-preview-card:hover { box-shadow: 0 22px 44px rgba(0,0,0,.32); }
+body.dark-mode .catalog-preview-media { background: #0b2536; }
+body.dark-mode .catalog-preview-badge { background: rgba(16,45,64,.94); color: #77c6d4; }
+body.dark-mode .catalog-preview-body p { color: #a0bac8; }
+body.dark-mode .catalog-preview-price { color: #e1bd79; }
+body.dark-mode .catalog-preview-btn.primary {
+  background: linear-gradient(135deg, #32889f, #1f6d82);
+  color: #f2f8fb;
+  box-shadow: 0 10px 22px rgba(0,0,0,.24);
+}
+body.dark-mode .catalog-preview-btn.ghost {
+  background: #12374a;
+  color: #d0e0e8;
+  border-color: rgba(101,184,203,.24);
+}
+body.dark-mode .catalog-preview-btn.ghost:hover { background: #173f50; }
+body.dark-mode .catalog-preview-note { color: #8fb0bf !important; }
+body.dark-mode .catalog-preview-empty {
+  background: #102d40; border-color: rgba(101,184,203,.24); color: #a0bac8;
+}
+body.dark-mode .catalog-preview-empty i { color: #77c6d4; }

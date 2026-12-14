@@ -7,6 +7,8 @@ require_once dirname(__DIR__) . '/includes/phpmailer/src/SMTP.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 
+class MailConfigurationException extends RuntimeException {}
+
 /** Load private server configuration, never a URL or address supplied by the request. */
 function resetMailConfig(): array
 {
@@ -38,7 +40,7 @@ function resetMailConfig(): array
         || !in_array($cfg['encryption'], $localSmtp ? ['tls', 'smtps', 'none'] : ['tls', 'smtps'], true)
         || (!$localSmtp && ($cfg['username'] === '' || $cfg['password'] === ''))
         || (($cfg['username'] === '') !== ($cfg['password'] === ''))) {
-        throw new RuntimeException('Password reset email configuration is incomplete.');
+        throw new MailConfigurationException('Mail delivery configuration is incomplete.');
     }
     return $cfg;
 }

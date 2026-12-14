@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| ISLA DE AMOR — LOGOUT CONFIRMATION PAGE
+| ISLA DE AMOR â€” LOGOUT CONFIRMATION PAGE
 |--------------------------------------------------------------------------
 */
 
@@ -45,7 +45,7 @@ header('Expires: 0');
         rel="stylesheet">
 
     <!-- Logout CSS -->
-    <link rel="stylesheet" href="../css/Logout.css?v=20261202-ocean-dark-6">
+    <link rel="stylesheet" href="../css/Logout.css?v=20261211-wedding-chase">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
 
     <!-- Google Fonts -->
@@ -243,6 +243,14 @@ header('Expires: 0');
             </div>
 
         </section>
+        <div class="logout-celebration" aria-hidden="true">
+            <div class="logout-chase-scene">
+                <span class="logout-chase-runner logout-chase-groom">ðŸ¤µðŸ»</span>
+                <span class="logout-chase-runner logout-chase-bride">ðŸ‘°ðŸ»</span>
+                <i class="fa-solid fa-door-open logout-chase-door"></i>
+            </div>
+            <p>See you again soon!</p>
+        </div>
 
         <!-- Bottom Message -->
         <div class="bottom-message">
@@ -269,7 +277,7 @@ header('Expires: 0');
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Logout JavaScript -->
-    <script src="../js/Logout.js?v=20261206-reveal"></script>
+    <script src="../js/Logout.js?v=20261211-wedding-chase"></script>
 
     <!-- Other JavaScript -->
 </body>

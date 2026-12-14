@@ -1,7 +1,7 @@
 /* ============================================================
-   ISLA DE AMOR — HOMEPAGE JAVASCRIPT
+   ISLA DE AMOR â€” HOMEPAGE JAVASCRIPT
    Luxury Romantic Wedding Planner
-   Rose Pink • Champagne Gold • Ivory
+   Rose Pink â€¢ Champagne Gold â€¢ Ivory
 
    COMPLETE CORRECTED VERSION
 
@@ -189,10 +189,10 @@
             applyTheme(nextTheme, true);
         });
 
-       
+
 /* ====================================================
    3. ACCOUNT / HEART MENU
-   ISLA DE AMOR — JQUERY + BOOTSTRAP 5
+   ISLA DE AMOR â€” JQUERY + BOOTSTRAP 5
 ==================================================== */
 
 (function ($, window, document) {
@@ -361,7 +361,7 @@
             }
         }
 
-    
+
         closeAccountMenu();
         closeProfileMenu();
     }
@@ -384,15 +384,15 @@
     window.closeProfileMenu = closeProfileMenu;
     window.refreshIslaAccountMenu = renderAccountMenu;
 
-  
+
     renderAccountMenu();
 
-  
+
     $(document)
         .off("click.islaHomeAccount", accountToggleSelector)
         .on("click.islaHomeAccount", accountToggleSelector, toggleAccountMenu);
 
- 
+
     $(document)
         .off("click.islaHomeProfile", ".profile-img")
         .on("click.islaHomeProfile", ".profile-img", function (event) {
@@ -662,7 +662,7 @@
 
                 const arrow = document.createElement("span");
                 arrow.className = "result-arrow";
-                arrow.textContent = "→";
+                arrow.textContent = "â†’";
                 arrow.setAttribute("aria-hidden", "true");
 
                 link.append(copy, arrow);
@@ -970,7 +970,7 @@
             const heart = document.createElement("span");
 
             heart.className = "floating-heart";
-            heart.textContent = "♡";
+            heart.textContent = "â™¡";
             heart.setAttribute("aria-hidden", "true");
 
             heart.style.left = `${Math.random() * 96}%`;
@@ -1214,7 +1214,7 @@
 
             showMessage(
                 `${option.name} Package selected!\n` +
-                `Package price: ₱${option.price.toLocaleString()}\n\n` +
+                `Package price: â‚±${option.price.toLocaleString()}\n\n` +
                 "Your selection has been saved. Continue to Book Now to submit your wedding details."
             );
         }
@@ -1286,10 +1286,10 @@
 
             if (hasConfirmed) {
                 coupleStatus.textContent =
-                    "Wedding Successfully Confirmed 💍";
+                    "Wedding Successfully Confirmed ðŸ’";
             } else if (myBookings.length > 0) {
                 coupleStatus.textContent =
-                    "Your Wedding Journey Is in Progress 💕";
+                    "Your Wedding Journey Is in Progress ðŸ’•";
             } else {
                 coupleStatus.textContent = "Happy Couples";
             }
@@ -1636,10 +1636,10 @@
 
 
         /* ============================================================
-   MERGED: Gallery_Feed.js — DB-driven gallery feed
+   MERGED: Gallery_Feed.js â€” DB-driven gallery feed
    ============================================================ */
 /* ============================================================
-   ISLA DE AMOR — GALLERY FEED
+   ISLA DE AMOR â€” GALLERY FEED
    DB-driven na (api/gallery.php), may localStorage fallback
    para hindi mawala ang mga lumang in-add ng admin.
    ============================================================ */
@@ -1664,7 +1664,7 @@ const containers = document.querySelectorAll('.admin-gallery-feed');
 
 // ---------- source 2: DB via api/gallery.php ----------
   function readDatabaseGallery() {
-    // root: api/gallery.php | pages/: ../../api/gallery.php — auto-detect
+    // root: api/gallery.php | pages/: ../../api/gallery.php â€” auto-detect
     const base = window.location.pathname.split('/').pop() === '' || !window.location.pathname.includes('/pages/')
       ? 'api/gallery.php'
       : '../../api/gallery.php';
@@ -1674,13 +1674,20 @@ return fetch(base, {
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin'
     })
-      .then(response => response.json())
-      .then(data =>
-        data && data.ok && Array.isArray(data.images)
-          ? data.images.filter(item => item && typeof item.src === 'string' && item.src)
-          : []
-      )
-      .catch(() => []); // network/API fail -> fallback sa localStorage
+  .then(response => {
+    if (!response.ok) throw new Error('The wedding gallery could not be loaded.');
+    return response.json();
+  })
+  .then(data => {
+    if (!data || !data.ok || !Array.isArray(data.images)) {
+      throw new Error('The wedding gallery returned an invalid response.');
+    }
+    return data.images.filter(item => item && typeof item.src === 'string' && item.src);
+  })
+  .catch(error => {
+    console.warn('Isla De Amor wedding gallery is using its local fallback:', error);
+    return null;
+  });
   }
 
 function buildCard(item) {
@@ -1740,7 +1747,7 @@ function renderEmpty() {
 
 // DB muna, localStorage fallback, i-render pagtapos
   readDatabaseGallery().then(dbImages => {
-    if (dbImages.length) {
+    if (dbImages !== null) {
       render(dbImages);
       return;
     }
@@ -1756,15 +1763,17 @@ function renderEmpty() {
   window.addEventListener('storage', event => {
     if (event.key === 'galleryImages' || event.key === null) {
       readDatabaseGallery().then(dbImages => {
-        if (!dbImages.length) {
+        if (dbImages === null) {
           const localImages = readLocalGallery();
           if (localImages.length) render(localImages);
+          return;
         }
+        render(dbImages);
       });
     }
   });
 })();
-/* Isla De Amor — customer notification center (kept in this page script). */
+/* Isla De Amor â€” customer notification center (kept in this page script). */
 (() => {
   if (window.IslaGlobalNotifications) return;
 
@@ -1797,7 +1806,7 @@ function renderEmpty() {
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Open notifications');
   bell.setAttribute('aria-expanded', 'false');
-  bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
+  bell.innerHTML = 'â™¡<span class="ida-notif-count" hidden>0</span>';
 
   const panel = document.createElement('section');
   panel.className = 'ida-notif-panel';
@@ -1906,7 +1915,7 @@ function renderEmpty() {
       const title = document.createElement('strong');
       title.textContent = notification.title || 'Notification';
       const body = document.createElement('span');
-      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' · ');
+      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' Â· ');
       openButton.append(title, body);
       openButton.addEventListener('click', () => handleOpen(notification));
 
@@ -2074,7 +2083,7 @@ function renderEmpty() {
    ============================================================ */
 
         /* ====================================================
-           21A. HOME GALLERY — CONTINUOUS CIRCULAR ORBIT
+           21A. HOME GALLERY â€” CONTINUOUS CIRCULAR ORBIT
            Uses only the existing DB-backed Gallery_Feed.js cards.
         ==================================================== */
         (function initHomeGalleryOrbit() {
@@ -2161,7 +2170,7 @@ function renderEmpty() {
                 const center = document.createElement("div");
                 center.className = "ida-orbit-center";
                 center.setAttribute("aria-hidden", "true");
-                center.innerHTML = '<span>✧</span><small>REAL LOVE<br>STORIES</small>';
+                center.innerHTML = '<span>âœ§</span><small>REAL LOVE<br>STORIES</small>';
                 stage.append(center);
 
                 sourceCards.forEach((card, index) => {
@@ -2243,7 +2252,7 @@ function renderEmpty() {
 })();
 
 /* ============================================================
-   MERGED: Frontend_Polish.js — homepage-only shared visual polish
+   MERGED: Frontend_Polish.js â€” homepage-only shared visual polish
    ============================================================ */
 /* Shared jQuery scroll reveals and interactive polish for customer pages. */
 (function ($, window, document) {
@@ -2319,9 +2328,9 @@ function renderEmpty() {
 
 
 /* ============================================================
-   MERGED: Isla_Motion.js — shared homepage motion
+   MERGED: Isla_Motion.js â€” shared homepage motion
    ============================================================ */
-/* Isla De Amor — scroll choreography and micro-interactions */
+/* Isla De Amor â€” scroll choreography and micro-interactions */
 (() => {
   'use strict';
   if (window.__idaMotionReady) return;
@@ -2439,7 +2448,7 @@ function renderEmpty() {
     button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }));
   });
 })();
-/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
 (function(){
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

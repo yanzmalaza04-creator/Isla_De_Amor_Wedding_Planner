@@ -1,7 +1,7 @@
 
 /* ============================================================
-   ISLA DE AMOR — LOGOUT
-   jQuery AJAX • PHP Session • CSRF Protection
+   ISLA DE AMOR â€” LOGOUT
+   jQuery AJAX â€¢ PHP Session â€¢ CSRF Protection
 ============================================================ */
 
 $(document).ready(function () {
@@ -12,8 +12,7 @@ $(document).ready(function () {
 
     const csrf = $('meta[name="csrf-token"]').attr("content") || "";
 
-    // Resolve the homepage relative to this page for root or subdirectory installs.
-    const HOME_URL = new URL("../../index.php", window.location.href).href;
+    const LOGIN_URL = new URL("Login.php", window.location.href).href;
 
     // Allowed pages for Stay Logged In
     const allowedPages = [
@@ -106,8 +105,11 @@ $(document).ready(function () {
                     try { sessionStorage.removeItem(key); } catch (error) {}
                 });
 
-                // Always redirect to the project root homepage
-                window.location.replace(HOME_URL);
+                document.body.classList.add("is-signing-out");
+                const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.setTimeout(function () {
+                    window.location.replace(LOGIN_URL);
+                }, reduceMotion ? 0 : 1850);
             },
 
             error: function (xhr) {
@@ -127,7 +129,7 @@ $(document).ready(function () {
         });
     });
 
-    // CANCEL LOGOUT — stay logged in
+    // CANCEL LOGOUT â€” stay logged in
     $cancelBtn.on("click", function (event) {
         event.preventDefault();
 
@@ -138,7 +140,7 @@ $(document).ready(function () {
 });
 
 /* ============================================================
-   MERGED: Frontend_Polish.js — jQuery scroll reveals
+   MERGED: Frontend_Polish.js â€” jQuery scroll reveals
    ============================================================ */
 /* Shared jQuery scroll reveals and interactive polish for customer pages. */
 (function ($, window, document) {
@@ -210,9 +212,9 @@ $(document).ready(function () {
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor — scroll choreography and micro-interactions */
+/* Isla De Amor â€” scroll choreography and micro-interactions */
 (() => {
   'use strict';
   if (window.__idaMotionReady) return;
@@ -349,7 +351,7 @@ $(document).ready(function () {
   }
 })();
 
-/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
 (function(){
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

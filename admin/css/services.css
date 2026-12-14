@@ -1,5 +1,5 @@
 /* ==========================================================
-   ISLA DE AMOR ADMIN — SHARED VISUAL SYSTEM
+   ISLA DE AMOR ADMIN â€” SHARED VISUAL SYSTEM
    Kept inside each existing page stylesheet; no new CSS files.
    ========================================================== */
 :root {
@@ -667,6 +667,115 @@ tbody tr:hover {
 .filters input {
   min-width: 145px;
 }
+.catalog-filter-count {
+  display: inline-grid;
+  min-width: 2rem;
+  height: 2rem;
+  place-items: center;
+  align-self: center;
+  border: 1px solid #cce8d3;
+  border-radius: 999px;
+  background: #e8f6ec;
+  color: #237b45;
+  font-size: .82rem;
+  font-weight: 800;
+}
+.category-filter-control {
+  position: relative;
+  min-width: 190px;
+}
+.category-filter-control > select[hidden] {
+  display: none !important;
+}
+.category-filter-picker[hidden],
+.category-filter-menu[hidden] {
+  display: none !important;
+}
+.category-filter-button {
+  display: flex;
+  width: 100%;
+  min-width: 190px;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 9px 5px 12px;
+  border: 1px solid #ddd0cb;
+  border-radius: 9px;
+  background: #fff;
+  color: #564845;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.category-filter-button > span:first-child {
+  flex: 1;
+}
+.category-filter-button > i {
+  color: #897b78;
+  font-size: 11px;
+}
+.category-filter-button:focus-visible,
+.category-filter-option:focus-visible {
+  outline: 3px solid rgba(35, 123, 69, 0.24);
+  outline-offset: 2px;
+}
+.category-filter-menu {
+  position: absolute;
+  z-index: 1200;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max(100%, 230px);
+  max-height: min(340px, 60vh);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid #e6d9d4;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(58, 38, 35, 0.16);
+}
+.category-filter-option {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px 5px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #514542;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.category-filter-option:hover,
+.category-filter-option.is-selected {
+  background: #f1f8f2;
+  color: #237b45;
+}
+.category-filter-option-count {
+  min-width: 1.7rem;
+  height: 1.7rem;
+  font-size: .75rem;
+}
+body.dark-mode .category-filter-button,
+body.dark-mode .category-filter-menu {
+  border-color: var(--adm-line);
+  background: #2a2323;
+  color: var(--adm-ink);
+}
+body.dark-mode .category-filter-button > i {
+  color: var(--adm-muted);
+}
+body.dark-mode .category-filter-option {
+  color: var(--adm-ink);
+}
+body.dark-mode .category-filter-option:hover,
+body.dark-mode .category-filter-option.is-selected {
+  background: #263d30;
+  color: #b8e3c3;
+}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -775,6 +884,18 @@ tbody tr:hover {
   color: #857572;
   font-size: 11px;
   line-height: 1.6;
+}
+.service-card .capacity-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #237b45;
+  font-size: 11px;
+  font-weight: 700;
+}
+.service-card .capacity-meta i {
+  color: #237b45;
 }
 .pill {
   display: inline-flex;
@@ -900,6 +1021,41 @@ tbody tr:hover {
   border-radius: 8px;
   object-fit: cover;
 }
+.inclusion-photo-list {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+}
+.inclusion-photo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 76px auto;
+  align-items: end;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+  background: #fffaf8;
+}
+.inclusion-photo-name,
+.inclusion-photo-file {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.inclusion-photo-preview {
+  width: 76px;
+  height: 65px;
+}
+.inclusion-photo-preview img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.remove-inclusion-photo {
+  min-height: 38px;
+}
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -908,9 +1064,18 @@ tbody tr:hover {
   padding-top: 15px;
   border-top: 1px solid var(--adm-line);
 }
+@media (max-width: 640px) {
+  .inclusion-photo-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inclusion-photo-preview {
+    width: 84px;
+    height: 72px;
+  }
+}
 
 /* ==========================================================
-   POLISHED ADMIN EXPERIENCE — refinement layer
+   POLISHED ADMIN EXPERIENCE â€” refinement layer
    Existing stylesheet only; no additional assets required.
    ========================================================== */
 :root {
@@ -1086,7 +1251,7 @@ body.admin-page {
 }
 .admin-page-content .empty::before,
 .admin-page-content .empty-gallery::before {
-  content: "✧";
+  content: "âœ§";
   display: block;
   margin-bottom: 8px;
   color: #bd9290;
@@ -1120,7 +1285,7 @@ body.admin-page {
   }
 }
 
-/* SERVICES — catalog management, cards, upload preview and modal */
+/* SERVICES â€” catalog management, cards, upload preview and modal */
 .admin-page-content.main {
   max-width: 1800px;
 }
@@ -1386,7 +1551,7 @@ body.admin-page {
 }
 
 /* ============================================================
-   OCEAN BLUE / TEAL / GOLD — COMPLETE ADMIN DARK MODE
+   OCEAN BLUE / TEAL / GOLD â€” COMPLETE ADMIN DARK MODE
    Uses the existing .dark-mode class and existing theme toggle.
    No additional files or dependencies are required.
 ============================================================ */
@@ -1882,7 +2047,7 @@ body.dark-mode.admin-page .admin-page-content .theme-toggle {
   color: #e1bd79;
 }
 
-/* Isla De Amor global topography layer — page-specific stylesheet extension. */
+/* Isla De Amor global topography layer â€” page-specific stylesheet extension. */
 body.admin-page {
   background: #fffaf7 !important;
   background-image: none !important;
@@ -1917,7 +2082,7 @@ body.admin-page::before {
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor — cinematic UI motion system */
+/* Isla De Amor â€” cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ida-champagne: #c9a77b;
@@ -2103,7 +2268,7 @@ h3,
 }
 
 /* ============================================================
-   ELECTRIC LOGO — Isla De Amor brand treatment
+   ELECTRIC LOGO â€” Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -2189,7 +2354,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter {
   opacity: 0;
@@ -2214,7 +2379,7 @@ body[data-theme="dark"] [data-electric-logo],
   }
 }
 
-/* BOOK NOW — FIX BLURRED CONTENT */
+/* BOOK NOW â€” FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -2657,7 +2822,7 @@ body.dark-mode .error-state {
   }
 }
 /* ===== End admin theme adaptation ===== */
-/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning,
 body.theme-transitioning *,
 body.theme-transitioning *::before,
@@ -2684,7 +2849,7 @@ body.theme-transitioning #guestThemeToggle {
 }
 
 /* ==========================================================
-   FINAL SHARED ADMIN THEME — SAME CONTROL + OCEAN DASHBOARD LOOK
+   FINAL SHARED ADMIN THEME â€” SAME CONTROL + OCEAN DASHBOARD LOOK
    Applies to Dashboard, Bookings, Customers, Messages, Services,
    Payments, Gallery, Settings, Backup and Logout.
    ========================================================== */
@@ -3672,3 +3837,61 @@ body.dark-mode
     white-space: normal;
   }
 }
+
+/* Moved from Services_admin.php */
+/* Ensure custom service modal overrides Bootstrap modal resets */
+        .modal-backdrop {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 1200 !important;
+            display: none !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 20px !important;
+            background: rgba(45, 32, 31, 0.48) !important;
+            backdrop-filter: blur(5px) !important;
+            opacity: 1 !important;
+        }
+
+        .modal-backdrop.open {
+            display: flex !important;
+            visibility: visible !important;
+        }
+
+        .modal-backdrop .modal {
+            display: block !important;
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            width: min(760px, 100%) !important;
+            height: auto !important;
+            max-height: min(90vh, 850px) !important;
+            overflow-y: auto !important;
+            padding: 22px !important;
+            border: 1px solid #eadbd5 !important;
+            border-radius: 18px !important;
+            background: #fffdfb !important;
+            box-shadow: 0 25px 80px rgba(40, 25, 24, 0.22) !important;
+            z-index: 1201 !important;
+        }
+
+/* Moved from Services_admin.php */
+.sidebar-count {
+                margin-left: auto;
+                min-width: 19px;
+                padding: 2px 6px;
+                border-radius: 20px;
+                background: #b97978;
+                color: #fff;
+                text-align: center;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+
+            .sidebar-count[hidden] {
+                display: none !important;
+            }
+
+            .sidebar-menu a .nav-current {
+                margin-left: 4px;
+            }

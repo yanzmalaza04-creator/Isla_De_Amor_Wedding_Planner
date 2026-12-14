@@ -1,7 +1,7 @@
 
 /* ============================================================
-   ISLA DE AMOR — INDEX.JS
-   CELESTIAL ROMANCE — PREMIUM WEDDING CONCIERGE
+   ISLA DE AMOR â€” INDEX.JS
+   CELESTIAL ROMANCE â€” PREMIUM WEDDING CONCIERGE
 
    FEATURES:
    01. Safe localStorage helpers
@@ -117,7 +117,7 @@
         }
 
         /* ====================================================
-           03. PAGE LOADER — IMPORTANT FIX
+           03. PAGE LOADER â€” IMPORTANT FIX
         ==================================================== */
 
         let loaderHidden = false;
@@ -208,7 +208,7 @@
 
             $("body").toggleClass("dark-mode", dark);
 
-            $("#themeIcon").text(dark ? "☀" : "☾");
+            $("#themeIcon").text(dark ? "â˜€" : "â˜¾");
 
             $("#themeToggle")
                 .attr(
@@ -1021,7 +1021,7 @@
         });
 
         /* ====================================================
-           14. CONTACT FORM — DATABASE API
+           14. CONTACT FORM â€” DATABASE API
         ==================================================== */
 
         const $name = $("#contactName");
@@ -1491,8 +1491,17 @@
             const previous = root.querySelector(".ida-carousel-prev");
             const next = root.querySelector(".ida-carousel-next");
             const currentLabel = root.querySelector("[data-gallery-current]");
+            const totalLabel = root.querySelector("[data-gallery-total]");
 
-            if (!track || cards.length < 2 || !previous || !next) return;
+            if (!track || !previous || !next) return;
+            if (totalLabel) {
+                totalLabel.textContent = String(cards.length).padStart(2, "0");
+            }
+            if (cards.length < 2) {
+                previous.disabled = true;
+                next.disabled = true;
+                return;
+            }
 
             const reducedMotionQuery = window.matchMedia
                 ? window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -1763,7 +1772,7 @@
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Frontend_Polish.js — jQuery scroll reveals
+   MERGED: Frontend_Polish.js â€” jQuery scroll reveals
    ============================================================ */
 /* Shared jQuery scroll reveals and interactive polish for customer pages. */
 (function ($, window, document) {
@@ -1835,9 +1844,9 @@
 })(jQuery, window, document);
 
 /* ============================================================
-   MERGED: Isla_Motion.js — scroll choreography and micro-interactions
+   MERGED: Isla_Motion.js â€” scroll choreography and micro-interactions
    ============================================================ */
-/* Isla De Amor — scroll choreography and micro-interactions */
+/* Isla De Amor â€” scroll choreography and micro-interactions */
 (() => {
   'use strict';
   if (window.__idaMotionReady) return;
@@ -1960,7 +1969,7 @@
    END OF INDEX.JS (with Frontend_Polish.js + Isla_Motion.js merged)
    ============================================================
 */
-/* Isla De Amor — smooth theme switch motion. Kept inside existing page JS. */
+/* Isla De Amor â€” smooth theme switch motion. Kept inside existing page JS. */
 (function(){
   if (window.__idaSmoothThemeMotionInstalled) return;
   window.__idaSmoothThemeMotionInstalled = true;

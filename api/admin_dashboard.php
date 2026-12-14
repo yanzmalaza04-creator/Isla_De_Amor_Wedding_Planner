@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
 |--------------------------------------------------------------------------
-| ISLA DE AMOR — ADMIN DASHBOARD API
+| ISLA DE AMOR â€” ADMIN DASHBOARD API
 | File: api/admin_dashboard.php
 |--------------------------------------------------------------------------
 */
@@ -205,6 +205,45 @@ try {
         ]);
     }
 
+    $activityPeriod = $input['activityPeriod'] ?? 'month';
+    if (!is_string($activityPeriod) || !in_array($activityPeriod, ['week', 'month', 'year'], true)) {
+        dashboardResponse(422, ['ok' => false, 'message' => 'Choose a week, month, or year activity period.']);
+    }
+
+    $today = new DateTimeImmutable('today');
+    $activityStart = $today->modify('first day of this month')->setTime(0, 0);
+    if ($activityPeriod === 'week') {
+        $weekValue = $input['activityWeek'] ?? $today->format('Y-m-d');
+        $selectedDate = is_string($weekValue) ? DateTimeImmutable::createFromFormat('!Y-m-d', $weekValue) : false;
+        if (!$selectedDate || $selectedDate->format('Y-m-d') !== $weekValue) {
+            dashboardResponse(422, ['ok' => false, 'message' => 'Choose a valid date for the selected week.']);
+        }
+        $activityStart = $selectedDate->modify('monday this week')->setTime(0, 0);
+        $activityEnd = $activityStart->modify('+7 days');
+        $activityPeriodLabel = $activityStart->format('M j') . ' - ' . $activityEnd->modify('-1 day')->format('M j, Y');
+    } elseif ($activityPeriod === 'year') {
+        $yearValue = $input['activityYear'] ?? $today->format('Y');
+        if (!is_string($yearValue) && !is_int($yearValue)) {
+            dashboardResponse(422, ['ok' => false, 'message' => 'Choose a valid year.']);
+        }
+        $yearValue = (string)$yearValue;
+        if (!preg_match('/\A\d{4}\z/', $yearValue) || (int)$yearValue < 1900 || (int)$yearValue > 2100) {
+            dashboardResponse(422, ['ok' => false, 'message' => 'Choose a year between 1900 and 2100.']);
+        }
+        $activityStart = new DateTimeImmutable($yearValue . '-01-01');
+        $activityEnd = $activityStart->modify('+1 year');
+        $activityPeriodLabel = $activityStart->format('Y');
+    } else {
+        $monthValue = $input['activityMonth'] ?? $today->format('Y-m');
+        $selectedMonth = is_string($monthValue) ? DateTimeImmutable::createFromFormat('!Y-m-d', $monthValue . '-01') : false;
+        if (!$selectedMonth || $selectedMonth->format('Y-m') !== $monthValue) {
+            dashboardResponse(422, ['ok' => false, 'message' => 'Choose a valid month.']);
+        }
+        $activityStart = $selectedMonth->setTime(0, 0);
+        $activityEnd = $activityStart->modify('+1 month');
+        $activityPeriodLabel = $activityStart->format('F Y');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | BOOKING STATISTICS
@@ -223,6 +262,16 @@ try {
 
     $recentBookings = [];
     $monthlyActivity = [];
+    $activity = [];
+    $periodBookings = [
+        'total' => 0,
+        'pending' => 0,
+        'confirmed' => 0,
+        'cancelled' => 0,
+        'completed' => 0,
+        'rejected' => 0,
+        'revenue' => 0,
+    ];
 
     if (tableExists($pdo, 'bookings')) {
         $bookingColumns = getColumns($pdo, 'bookings');
@@ -331,6 +380,58 @@ try {
                 'key' => $key,
                 'count' => $activityLookup[$key] ?? 0,
             ];
+        }
+
+        $activityStartSql = $activityStart->format('Y-m-d H:i:s');
+        $activityEndSql = $activityEnd->format('Y-m-d H:i:s');
+        $activityKeySql = $activityPeriod === 'year'
+            ? "DATE_FORMAT(created_at, '%Y-%m')"
+            : 'DATE(created_at)';
+        $activityStmt = $pdo->prepare(
+            "SELECT {$activityKeySql} AS period_key, COUNT(*) AS total
+             FROM bookings
+             WHERE created_at >= :start AND created_at < :end
+             GROUP BY period_key
+             ORDER BY period_key ASC"
+        );
+        $activityStmt->execute(['start' => $activityStartSql, 'end' => $activityEndSql]);
+        $activityLookup = [];
+        foreach ($activityStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $activityLookup[(string)$row['period_key']] = (int)$row['total'];
+        }
+
+        $periodCursor = $activityStart;
+        $periodLimit = $activityPeriod === 'week' ? 7 : ($activityPeriod === 'month' ? (int)$activityStart->format('t') : 12);
+        for ($index = 0; $index < $periodLimit; $index++) {
+            $periodDate = $activityPeriod === 'year' ? $activityStart->modify('+' . $index . ' months') : $periodCursor;
+            $periodKey = $activityPeriod === 'year' ? $periodDate->format('Y-m') : $periodDate->format('Y-m-d');
+            $activity[] = [
+                'label' => $activityPeriod === 'year' ? $periodDate->format('M') : ($activityPeriod === 'week' ? $periodDate->format('D') : $periodDate->format('j')),
+                'key' => $periodKey,
+                'count' => $activityLookup[$periodKey] ?? 0,
+            ];
+            if ($activityPeriod !== 'year') {
+                $periodCursor = $periodCursor->modify('+1 day');
+            }
+        }
+
+        $periodSummaryStmt = $pdo->prepare(
+            "SELECT COUNT(*) AS total,
+                    COALESCE(SUM(status = 'pending'), 0) AS pending,
+                    COALESCE(SUM(status = 'confirmed'), 0) AS confirmed,
+                    COALESCE(SUM(status = 'cancelled'), 0) AS cancelled,
+                    COALESCE(SUM(status = 'completed'), 0) AS completed,
+                    COALESCE(SUM(status = 'rejected'), 0) AS rejected,
+                    COALESCE(SUM(CASE WHEN status NOT IN ('cancelled','rejected') THEN total_amount ELSE 0 END), 0) AS revenue
+             FROM bookings
+             WHERE created_at >= :start AND created_at < :end"
+        );
+        $periodSummaryStmt->execute(['start' => $activityStartSql, 'end' => $activityEndSql]);
+        $periodStats = $periodSummaryStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        foreach (array_keys($periodBookings) as $key) {
+            $periodBookings[$key] = $key === 'revenue'
+                ? (float)($periodStats[$key] ?? 0)
+                : (int)($periodStats[$key] ?? 0);
         }
     }
 
@@ -448,6 +549,10 @@ try {
         ],
         'services' => $serviceStats,
         'monthlyActivity' => $monthlyActivity,
+        'activity' => $activity,
+        'activityPeriod' => $activityPeriod,
+        'activityPeriodLabel' => $activityPeriodLabel,
+        'periodBookings' => $periodBookings,
         'recentBookings' => $recentBookings,
         'generatedAt' => date(DATE_ATOM),
     ]);

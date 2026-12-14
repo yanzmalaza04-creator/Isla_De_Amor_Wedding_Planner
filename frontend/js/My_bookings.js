@@ -14,14 +14,14 @@
   function ensure() {
     if (modal) return;
     modal = document.createElement('div'); modal.className = 'ida-delete-overlay'; modal.hidden = true;
-    modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">⌫</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
+    modal.innerHTML = `<section class="ida-delete-modal" role="dialog" aria-modal="true" aria-labelledby="ida-delete-title"><div class="ida-delete-icon"><span aria-hidden="true">âŒ«</span></div><h2 id="ida-delete-title">Delete Confirmation?</h2><p class="ida-delete-description"></p><div class="ida-delete-typed-wrap" hidden><label for="ida-delete-word">Type <strong class="ida-delete-required-word"></strong> to confirm</label><input id="ida-delete-word" type="text" autocomplete="off" spellcheck="false"><small class="ida-delete-validation">Enter the exact confirmation word.</small></div><div class="ida-delete-actions"><button type="button" class="ida-delete-cancel">Keep / Cancel</button><button type="button" class="ida-delete-confirm" disabled><span class="ida-delete-btn-text">Confirm Delete</span><span class="ida-delete-spinner" hidden></span></button></div></section>`;
     document.body.appendChild(modal);
     const input = modal.querySelector('#ida-delete-word'), button = modal.querySelector('.ida-delete-confirm');
     input.addEventListener('input', () => { const word=modal.dataset.required||''; const valid=input.value.trim()===word; button.disabled=!valid||busy; modal.querySelector('.ida-delete-validation').textContent=valid?'Confirmation word accepted.':'The word must match exactly (case-sensitive).'; });
     modal.querySelector('.ida-delete-cancel').addEventListener('click', () => close(false));
     modal.addEventListener('click', e => { if (e.target===modal&&!busy) close(false); });
     modal.addEventListener('keydown', e => { if(e.key==='Escape'&&!busy)close(false); });
-    button.addEventListener('click', () => { if(busy)return; const word=modal.dataset.required||''; if(word&&input.value.trim()!==word)return; busy=true; button.disabled=true; modal.querySelector('.ida-delete-cancel').disabled=true; button.querySelector('.ida-delete-btn-text').textContent='Processing…'; button.querySelector('.ida-delete-spinner').hidden=false; if(modal.dataset.keepOpen==='1'){const done=resolver;resolver=null;if(done)done(true);return;} close(true); });
+    button.addEventListener('click', () => { if(busy)return; const word=modal.dataset.required||''; if(word&&input.value.trim()!==word)return; busy=true; button.disabled=true; modal.querySelector('.ida-delete-cancel').disabled=true; button.querySelector('.ida-delete-btn-text').textContent='Processingâ€¦'; button.querySelector('.ida-delete-spinner').hidden=false; if(modal.dataset.keepOpen==='1'){const done=resolver;resolver=null;if(done)done(true);return;} close(true); });
   }
   function close(value) {
     if(!modal)return; const done=resolver;resolver=null;busy=false;modal.classList.remove('is-open');
@@ -32,14 +32,14 @@
     ensure(); if(resolver||runBusy)return Promise.resolve(false);
     const word=options.requireWord===false?'':(options.word||'DELETE');modal.dataset.required=word;modal.dataset.confirmLabel=options.confirmLabel||'Confirm Delete';modal.dataset.keepOpen=options.keepOpen?'1':'0';
     modal.querySelector('#ida-delete-title').textContent=options.title||'Delete Confirmation?';modal.querySelector('.ida-delete-description').textContent=options.description||'This action cannot be undone. Please review before continuing.';
-    modal.querySelector('.ida-delete-icon').innerHTML=options.icon||'<span aria-hidden="true">⌫</span>';modal.querySelector('.ida-delete-confirm').className='ida-delete-confirm '+(options.dangerClass||'');modal.querySelector('.ida-delete-btn-text').textContent=options.confirmLabel||'Confirm Delete';modal.querySelector('.ida-delete-typed-wrap').hidden=!word;modal.querySelector('.ida-delete-required-word').textContent=word;modal.querySelector('#ida-delete-word').value='';modal.querySelector('.ida-delete-validation').textContent=word?'Enter the exact confirmation word.':'';modal.querySelector('.ida-delete-confirm').disabled=!!word;
+    modal.querySelector('.ida-delete-icon').innerHTML=options.icon||'<span aria-hidden="true">âŒ«</span>';modal.querySelector('.ida-delete-confirm').className='ida-delete-confirm '+(options.dangerClass||'');modal.querySelector('.ida-delete-btn-text').textContent=options.confirmLabel||'Confirm Delete';modal.querySelector('.ida-delete-typed-wrap').hidden=!word;modal.querySelector('.ida-delete-required-word').textContent=word;modal.querySelector('#ida-delete-word').value='';modal.querySelector('.ida-delete-validation').textContent=word?'Enter the exact confirmation word.':'';modal.querySelector('.ida-delete-confirm').disabled=!!word;
     modal.hidden=false;document.body.classList.add('ida-delete-modal-open');requestAnimationFrame(()=>{modal.classList.add('is-open');if(word)modal.querySelector('#ida-delete-word').focus();else modal.querySelector('.ida-delete-cancel').focus();});
     return new Promise(resolve=>{resolver=resolve;});
   }
   async function run(options, action) { if(runBusy)return false; if(!await confirm({...options,keepOpen:true}))return false; runBusy=true; try{const result=await action();close(true);return result;}catch(error){close(false);toast(error?.message||'The action failed.','error');throw error;}finally{runBusy=false;} }
   window.IslaDeleteConfirm={confirm,run,success:message=>toast(message,'success'),error:message=>toast(message,'error')};
 })();
-/* Isla De Amor — customer notification center (kept in this page script). */
+/* Isla De Amor â€” customer notification center (kept in this page script). */
 (() => {
   if (window.IslaGlobalNotifications) return;
 
@@ -71,7 +71,7 @@
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Open notifications');
   bell.setAttribute('aria-expanded', 'false');
-  bell.innerHTML = '♡<span class="ida-notif-count" hidden>0</span>';
+  bell.innerHTML = 'â™¡<span class="ida-notif-count" hidden>0</span>';
 
   const panel = document.createElement('section');
   panel.className = 'ida-notif-panel';
@@ -180,7 +180,7 @@
       const title = document.createElement('strong');
       title.textContent = notification.title || 'Notification';
       const body = document.createElement('span');
-      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' · ');
+      body.textContent = [notification.body || '', notification.created_at || ''].filter(Boolean).join(' Â· ');
       openButton.append(title, body);
       openButton.addEventListener('click', () => handleOpen(notification));
 
@@ -344,8 +344,8 @@
 })();
 
 /* ============================================================
-   ISLA DE AMOR — MY BOOKINGS SYSTEM
-   Complete • Responsive • LocalStorage Compatible
+   ISLA DE AMOR â€” MY BOOKINGS SYSTEM
+   Complete â€¢ Responsive â€¢ LocalStorage Compatible
 
    FEATURES:
    1. Load bookings from Book-Now.js
@@ -906,7 +906,7 @@ document.addEventListener("DOMContentLoaded", () => {
             : '';
         const serviceFreebiesHtml = (Array.isArray(booking.items) ? booking.items : [])
             .filter(item => String(item.category || '').toLowerCase() !== 'packages' && Array.isArray(item.freebies) && item.freebies.length)
-            .map(item => `<section class="booking-freebies-section"><strong>${escapeHTML(item.name)} — Service Freebies</strong><ul>${item.freebies.map(value => `<li>${escapeHTML(value)}</li>`).join('')}</ul></section>`)
+            .map(item => `<section class="booking-freebies-section"><strong>${escapeHTML(item.name)} â€” Service Freebies</strong><ul>${item.freebies.map(value => `<li>${escapeHTML(value)}</li>`).join('')}</ul></section>`)
             .join('');
         const exclusiveFreebies = booking.exclusiveFreebies || booking.bookingDetails?.exclusiveWeddingFreebies || [];
         const exclusiveFreebiesHtml = Array.isArray(exclusiveFreebies) && exclusiveFreebies.length
@@ -1027,6 +1027,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 <p>
                     <strong>Preferred Payment Method:</strong>
                     ${escapeHTML(displayValue(booking.paymentMethod))}
+                </p>
+
+                <p>
+                    <strong>Reservation payment:</strong>
+                    ${escapeHTML(displayValue(booking.reservationPaymentStatus, booking.bookingPaymentStatus || "Awaiting confirmation"))}
                 </p>
 
                 <p class="booking-total">
@@ -1316,7 +1321,7 @@ document.addEventListener("DOMContentLoaded", () => {
             await syncBookingsFromDatabase();
             window.IslaGlobalNotifications?.refresh();
             closeCancellationModal();
-            showNotification("Your booking has been cancelled.");
+            showNotification(result.message || "Your booking has been cancelled.");
         } catch(error) {
             closeCancellationModal();
             showNotification(error.message || "Unable to cancel your booking. Please try again.");
@@ -1520,6 +1525,111 @@ document.addEventListener("DOMContentLoaded", () => {
     const BOOKINGS_API = window.location.pathname.indexOf("/pages/") !== -1
         ? "../../api/bookings.php"
         : "api/bookings.php";
+    const CUSTOMER_PAYMENTS_API = window.location.pathname.indexOf("/pages/") !== -1
+        ? "../../api/customer_payments.php"
+        : "api/customer_payments.php";
+    const customerPaymentForm = document.getElementById("customerPaymentForm");
+    const customerPaymentRows = document.getElementById("customerPaymentRows");
+    const customerPaymentBooking = document.getElementById("customerPaymentBooking");
+    const customerPaymentMessage = document.getElementById("customerPaymentMessage");
+    let customerPayments = [];
+
+    function renderCustomerPaymentOptions() {
+        if (!customerPaymentForm || !customerPaymentBooking) return;
+        const pendingProofs = new Set(customerPayments
+            .filter(payment => payment.status === "pending" && payment.has_receipt)
+            .map(payment => String(payment.booking_id)));
+        const options = getUserBookings().filter(booking => {
+            const method = String(booking.paymentMethod || "");
+            const balance = Number(booking.paymentBalance);
+            return ["pending", "confirmed"].includes(getStatus(booking))
+                && ["GCash", "Bank Transfer"].includes(method)
+                && booking.paymentBalance !== null
+                && Number.isFinite(balance) && balance > 0
+                && !pendingProofs.has(String(booking.id));
+        });
+        customerPaymentBooking.innerHTML = '<option value="">Select a booking</option>' + options.map(booking =>
+            `<option value="${escapeHTML(booking.id)}">${escapeHTML(booking.bookingCode || booking.bookingId || `Booking #${booking.id}`)} Â· balance ${escapeHTML(formatTotal(booking.paymentBalance))}</option>`
+        ).join("");
+        customerPaymentForm.hidden = options.length === 0;
+    }
+
+    function renderCustomerPayments(rows) {
+        if (!customerPaymentRows) return;
+        if (!rows.length) {
+            customerPaymentRows.innerHTML = '<tr><td colspan="12">No payment records yet. Payment records will appear after you submit a booking.</td></tr>';
+            return;
+        }
+        customerPaymentRows.innerHTML = rows.map(payment => {
+            const receipt = payment.has_receipt
+                ? `<a href="../../api/admin_payment_receipt.php?payment_id=${encodeURIComponent(String(payment.id))}" target="_blank" rel="noopener">View receipt</a>`
+                : "Not submitted";
+            const balance = payment.balance === null ? "Under review" : formatTotal(payment.balance);
+            return `<tr>
+                <td>${escapeHTML(payment.reference_code || "â€”")}</td>
+                <td>${escapeHTML(payment.booking_code || "â€”")}</td>
+                <td>${escapeHTML(formatTotal(payment.amount))}</td>
+                <td>${payment.verified_record_amount === null ? "Pending review" : escapeHTML(formatTotal(payment.verified_record_amount))}</td>
+                <td>${payment.refunded_amount === null ? "â€”" : escapeHTML(formatTotal(payment.refunded_amount))}</td>
+                <td>${escapeHTML(formatTotal(payment.booking_total))}</td>
+                <td>${escapeHTML(formatTotal(payment.verified_total))}</td>
+                <td>${escapeHTML(balance)}</td>
+                <td>${escapeHTML(payment.payment_method || "â€”")}</td>
+                <td>${escapeHTML(String(payment.status || "pending").replace(/_/g, " "))}</td>
+                <td>${escapeHTML(payment.created_at || "")}</td>
+                <td>${receipt}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    async function loadCustomerPayments() {
+        if (!customerPaymentRows) return;
+        try {
+            const response = await fetch(CUSTOMER_PAYMENTS_API, {
+                credentials: "same-origin",
+                headers: { Accept: "application/json" },
+                cache: "no-store"
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || "Payment history could not be loaded.");
+            customerPayments = Array.isArray(result.payments) ? result.payments : [];
+            renderCustomerPayments(customerPayments);
+            renderCustomerPaymentOptions();
+        } catch (error) {
+            customerPaymentRows.innerHTML = `<tr><td colspan="12">${escapeHTML(error.message || "Payment history could not be loaded. Refresh and try again.")}</td></tr>`;
+        }
+    }
+
+    if (customerPaymentForm) {
+        customerPaymentForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (!customerPaymentForm.reportValidity()) return;
+            const submit = document.getElementById("customerPaymentSubmit");
+            const formData = new FormData(customerPaymentForm);
+            formData.set("action", "submit_receipt");
+            const csrf = bookingCsrfToken || document.querySelector('meta[name="csrf-token"]')?.content || "";
+            try {
+                submit.disabled = true;
+                customerPaymentMessage.textContent = "Submitting payment proofâ€¦";
+                const response = await fetch(CUSTOMER_PAYMENTS_API, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "X-CSRF-Token": csrf, Accept: "application/json" },
+                    body: formData
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message || "Payment proof could not be submitted.");
+                customerPaymentForm.reset();
+                customerPaymentMessage.textContent = result.message || "Payment proof submitted for admin verification.";
+                await Promise.all([loadCustomerPayments(), syncBookingsFromDatabase()]);
+                window.IslaGlobalNotifications?.refresh();
+            } catch (error) {
+                customerPaymentMessage.textContent = error.message || "Payment proof could not be submitted.";
+            } finally {
+                submit.disabled = false;
+            }
+        });
+    }
 
     function syncBookingsFromDatabase() {
         return fetch(BOOKINGS_API + "?list=1", {
@@ -1544,6 +1654,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Render these rows directly so stale localStorage email/ID cannot hide them.
                 bookingCsrfToken = String(data.csrf_token || bookingCsrfToken || "");
                 databaseBookings = rows;
+                renderCustomerPaymentOptions();
 
 
                 if (rows.length && rows[0].email) {
@@ -1561,6 +1672,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     checkBookingUpdates();
     renderBookings();
+    loadCustomerPayments();
     syncBookingsFromDatabase();
 
     window.addEventListener("focus", syncBookingsFromDatabase);

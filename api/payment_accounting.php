@@ -41,6 +41,13 @@ function paymentAmountFromCentavos(int $amount): string
     return intdiv($amount, 100) . '.' . str_pad((string)($amount % 100), 2, '0', STR_PAD_LEFT);
 }
 
+function paymentDepositAmount(mixed $total): ?string
+{
+    $totalCents = paymentCentavos($total);
+    if ($totalCents === null || $totalCents <= 0) return null;
+    return paymentAmountFromCentavos(intdiv($totalCents + 1, 2));
+}
+
 /** A payment with refund entries must not be changed behind the refund ledger. */
 function paymentChangeStatus(PDO $pdo, int $id, string $status, mixed $receivedInput = null): void
 {

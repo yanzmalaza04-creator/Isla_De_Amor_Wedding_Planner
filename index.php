@@ -1,7 +1,7 @@
 <?php
 
 /* ============================================================
-   ISLA DE AMOR — index.php
+   ISLA DE AMOR â€” index.php
    ENTRY GATE + GUEST LANDING PAGE
 
    GUEST       -> Landing page
@@ -9,8 +9,8 @@
    ADMIN       -> Landing page (admin routes remain separate)
 
    Features:
-   Aurora • Shiny Text • Floating Petals
-   Magnetic Buttons • Scroll Reveal • Count Up
+   Aurora â€¢ Shiny Text â€¢ Floating Petals
+   Magnetic Buttons â€¢ Scroll Reveal â€¢ Count Up
 ============================================================ */
 
 /* ============================================================
@@ -29,13 +29,19 @@ if ($resource === url('robots.txt')) {
 }
 if ($resource === url('sitemap.xml')) {
     $base = app_public_url();
-    if (!$base) { http_response_code(503); exit('Public site URL is not configured.'); }
+    if (!$base) {
+        http_response_code(503);
+        exit('Public site URL is not configured.');
+    }
     require_once __DIR__ . '/config/database.php';
-    $paths = ['', 'frontend/pages/Services.php','frontend/pages/Contact_Us.php','frontend/pages/Booking_Information.php'];
+    $paths = ['', 'frontend/pages/Services.php', 'frontend/pages/Contact_Us.php', 'frontend/pages/Booking_Information.php'];
     try {
         foreach (app_db()->query("SELECT id FROM services WHERE status='published' AND is_available=1 ORDER BY id") as $row) $paths[] = 'frontend/pages/View_Details.php?id=' . (int)$row['id'];
         foreach (app_db()->query("SELECT package_code FROM packages WHERE is_active=1 ORDER BY id") as $row) $paths[] = 'frontend/pages/View_Details.php?package=' . rawurlencode($row['package_code']);
-    } catch (Throwable $error) { http_response_code(503); exit('Catalog temporarily unavailable.'); }
+    } catch (Throwable $error) {
+        http_response_code(503);
+        exit('Catalog temporarily unavailable.');
+    }
     header('Content-Type: application/xml; charset=utf-8');
     echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
     foreach ($paths as $path) echo '<url><loc>', htmlspecialchars($base . '/' . $path, ENT_XML1, 'UTF-8'), '</loc></url>';
@@ -78,7 +84,6 @@ try {
     }
 
     $pdo->query('SELECT 1');
-
 } catch (Throwable $e) {
 
     error_log(
@@ -87,9 +92,7 @@ try {
 
     http_response_code(503);
 
-    exit(
-        'Database connection failed. Please check your database configuration.'
-    );
+    exit('Database connection failed. Please check your database configuration.');
 }
 
 /* ============================================================
@@ -203,21 +206,89 @@ $csrfToken = htmlspecialchars(
 );
 
 $loginUrl = 'frontend/pages/Login.php';
+$registerUrl = 'frontend/pages/Login.php#signup';
 $landingContent = [];
 foreach ($pdo->query('SELECT content_key, content_value FROM homepage_content')->fetchAll(PDO::FETCH_ASSOC) as $contentRow) {
     $landingContent[(string)$contentRow['content_key']] = (string)($contentRow['content_value'] ?? '');
 }
 $landingValue = static fn(string $key, string $fallback): string =>
-    trim($landingContent[$key] ?? '') !== '' ? $landingContent[$key] : $fallback;
+trim($landingContent[$key] ?? '') !== '' ? $landingContent[$key] : $fallback;
 $landingEscape = static fn(string $key, string $fallback): string =>
-    htmlspecialchars($landingValue($key, $fallback), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+htmlspecialchars($landingValue($key, $fallback), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $landingImage = static function (string $key, string $fallback) use ($landingValue): string {
     $path = $landingValue($key, $fallback);
-    if (!preg_match('#\Auploads/gallery/homepage-[a-z0-9_-]+-[a-f0-9]{24}\.(?:png|jpg|webp)\z#i', $path)
-        || !is_file(app_path($path))) {
+    if (
+        !preg_match('#\Auploads/gallery/homepage-[a-z0-9_-]+-[a-f0-9]{24}\.(?:png|jpg|webp)\z#i', $path)
+        || !is_file(app_path($path))
+    ) {
         $path = $fallback;
     }
     return htmlspecialchars(url($path), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
+$landingGalleryImages = [];
+try {
+    $galleryRows = $pdo->query(
+        "SELECT title, category, image_url, alt_text
+         FROM gallery_images
+         WHERE is_published = 1
+         ORDER BY sort_order ASC, id DESC
+         LIMIT 12"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($galleryRows as $galleryRow) {
+        $storedImage = trim((string)($galleryRow['image_url'] ?? ''));
+        $isExternalImage = (bool)preg_match('#^https?://#i', $storedImage);
+        $localImage = ltrim(str_replace('\\', '/', $storedImage), '/');
+        $safeLocalImage = $localImage !== ''
+            && !in_array('..', explode('/', $localImage), true)
+            && is_file(app_path($localImage));
+        if (!$isExternalImage && !$safeLocalImage) {
+            continue;
+        }
+        $landingGalleryImages[] = [
+            'src' => $isExternalImage ? $storedImage : url($localImage),
+            'title' => trim((string)($galleryRow['title'] ?? '')) ?: 'Wedding highlight',
+            'category' => trim((string)($galleryRow['category'] ?? '')) ?: 'Wedding moment',
+            'alt' => trim((string)($galleryRow['alt_text'] ?? '')) ?: (trim((string)($galleryRow['title'] ?? '')) ?: 'Wedding highlight'),
+        ];
+    }
+} catch (Throwable $e) {
+    error_log('Index wedding gallery error: ' . $e->getMessage());
+}
+$landingServices = [];
+$landingPackages = [];
+try {
+    $svcStmt = $pdo->query(
+        "SELECT id, service_key, name, category, description, price, image_path
+         FROM services
+         WHERE status = 'published' AND is_available = 1
+         ORDER BY sort_order ASC, id ASC
+         LIMIT 6"
+    );
+    $landingServices = $svcStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $pkgStmt = $pdo->query(
+        "SELECT id, package_code, name, description, price, image_path
+         FROM packages
+         WHERE is_active = 1
+         ORDER BY sort_order ASC, id ASC
+         LIMIT 4"
+    );
+    $landingPackages = $pkgStmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    error_log('Index catalog preview error: ' . $e->getMessage());
+}
+
+$landingResolveImage = static function (string $path, string $fallback = 'images/services.jpg'): string {
+    $path = str_replace('\\', '/', ltrim(trim($path), '/'));
+    if ($path !== '' && !preg_match('#^[a-z][a-z0-9+.-]*://#i', $path) && !in_array('..', explode('/', $path), true) && is_file(app_path($path))) {
+        return url($path);
+    }
+    $fallback = str_replace('\\', '/', ltrim($fallback, '/'));
+    return is_file(app_path($fallback)) ? url($fallback) : url('images/hero/placeholder.svg');
+};
+$landingFormatPrice = static function (mixed $value): string {
+    $amount = (float)$value;
+    return 'â‚±' . number_format($amount, ($amount === floor($amount)) ? 0 : 2);
 };
 
 ?>
@@ -274,7 +345,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
     <link
         rel="stylesheet"
         href="frontend/css/index.css?v=20261208-mobile-gallery">
-<link id="islaThemeStylesheet" rel="stylesheet" href="api/theme.css.php">
+    <link id="islaThemeStylesheet" rel="stylesheet" href="api/theme.css.php">
 </head>
 
 <body class="landing-page">
@@ -397,7 +468,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                             aria-pressed="false">
 
                             <span id="themeIcon">
-                                ☾
+                                â˜¾
                             </span>
 
                         </button>
@@ -460,12 +531,12 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
 
             <div class="petal-field" aria-hidden="true">
 
-                <span class="petal">✿</span>
-                <span class="petal">✧</span>
-                <span class="petal">❀</span>
-                <span class="petal">✿</span>
-                <span class="petal">✧</span>
-                <span class="petal">❀</span>
+                <span class="petal">âœ¿</span>
+                <span class="petal">âœ§</span>
+                <span class="petal">â€</span>
+                <span class="petal">âœ¿</span>
+                <span class="petal">âœ§</span>
+                <span class="petal">â€</span>
 
             </div>
 
@@ -550,7 +621,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                     <div class="hero-side-line"></div>
 
                     <span>
-                        01 — 03
+                        01 â€” 03
                     </span>
 
                 </div>
@@ -597,12 +668,30 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                     aria-label="Wedding inspiration gallery" tabindex="0">
                     <div class="ida-carousel-stage">
                         <div class="ida-carousel-track">
+                            <?php if ($landingGalleryImages): ?>
+                                <?php foreach ($landingGalleryImages as $index => $galleryPhoto): ?>
+                                    <?php
+                                    $categoryLabel = strtoupper(str_replace('_', ' ', $galleryPhoto['category']));
+                                    $photoNumber = str_pad((string)($index + 1), 2, '0', STR_PAD_LEFT);
+                                    ?>
+                                    <article class="ida-carousel-card" data-gallery-card>
+                                        <img src="<?= htmlspecialchars($galleryPhoto['src'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                                            alt="<?= htmlspecialchars($galleryPhoto['alt'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                                            loading="lazy" decoding="async">
+                                        <div class="ida-carousel-caption">
+                                            <span><?= htmlspecialchars($photoNumber . ' / ' . $categoryLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
+                                            <h3><?= htmlspecialchars($galleryPhoto['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h3>
+                                        </div>
+                                    </article>
+                                <?php endforeach; ?>
+                            <?php else: ?>
                             <article class="ida-carousel-card" data-gallery-card>
                                 <img src="<?= $landingImage('inspiration_image_1', 'images/beach_bless_wedding.jpg') ?>"
                                     alt="Romantic beach wedding ceremony framed by tropical palms"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>01 / THE CEREMONY</span><h3>Beachside Vows</h3>
+                                    <span>01 / THE CEREMONY</span>
+                                    <h3>Beachside Vows</h3>
                                 </div>
                             </article>
                             <article class="ida-carousel-card" data-gallery-card>
@@ -610,7 +699,8 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                     alt="Elegant wedding reception with a beautifully styled ballroom"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>02 / THE CELEBRATION</span><h3>Romantic Reception</h3>
+                                    <span>02 / THE CELEBRATION</span>
+                                    <h3>Romantic Reception</h3>
                                 </div>
                             </article>
                             <article class="ida-carousel-card" data-gallery-card>
@@ -618,7 +708,8 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                     alt="Bride in an elegant gown in a garden wedding setting"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>03 / THE BRIDE</span><h3>Garden Elegance</h3>
+                                    <span>03 / THE BRIDE</span>
+                                    <h3>Garden Elegance</h3>
                                 </div>
                             </article>
                             <article class="ida-carousel-card" data-gallery-card>
@@ -626,7 +717,8 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                     alt="Grand garden estate wedding venue surrounded by greenery"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>04 / THE SETTING</span><h3>Island Estate</h3>
+                                    <span>04 / THE SETTING</span>
+                                    <h3>Island Estate</h3>
                                 </div>
                             </article>
                             <article class="ida-carousel-card" data-gallery-card>
@@ -634,7 +726,8 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                     alt="Luxury wedding table styling with floral centerpieces"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>05 / THE DETAILS</span><h3>Table Styling</h3>
+                                    <span>05 / THE DETAILS</span>
+                                    <h3>Table Styling</h3>
                                 </div>
                             </article>
                             <article class="ida-carousel-card" data-gallery-card>
@@ -642,7 +735,8 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                     alt="Bride and groom sharing a tender outdoor wedding moment"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>06 / THE MOMENT</span><h3>Forever Together</h3>
+                                    <span>06 / THE MOMENT</span>
+                                    <h3>Forever Together</h3>
                                 </div>
                             </article>
                             <article class="ida-carousel-card" data-gallery-card>
@@ -650,7 +744,8 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                     alt="Tropical beach wedding guests celebrating beneath palm trees"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>07 / THE ISLAND</span><h3>Tropical Celebration</h3>
+                                    <span>07 / THE ISLAND</span>
+                                    <h3>Tropical Celebration</h3>
                                 </div>
                             </article>
                             <article class="ida-carousel-card" data-gallery-card>
@@ -658,9 +753,11 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                     alt="Beautifully arranged wedding dining and floral details"
                                     loading="lazy" decoding="async">
                                 <div class="ida-carousel-caption">
-                                    <span>08 / THE EXPERIENCE</span><h3>Thoughtful Details</h3>
+                                    <span>08 / THE EXPERIENCE</span>
+                                    <h3>Thoughtful Details</h3>
                                 </div>
                             </article>
+                            <?php endif; ?>
                         </div>
                     </div>
 
@@ -672,14 +769,14 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                         <div class="ida-carousel-status" aria-live="polite">
                             <span data-gallery-current>01</span>
                             <span class="ida-carousel-status-line"></span>
-                            <span>08</span>
+                            <span data-gallery-total><?= str_pad((string)($landingGalleryImages ? count($landingGalleryImages) : 8), 2, '0', STR_PAD_LEFT) ?></span>
                         </div>
                         <button class="ida-carousel-arrow ida-carousel-next" type="button"
                             aria-label="Next wedding inspiration">
                             <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </button>
                     </div>
-                    <p class="ida-carousel-hint">DRAG TO EXPLORE <span aria-hidden="true">✧</span></p>
+                    <p class="ida-carousel-hint">DRAG TO EXPLORE <span aria-hidden="true">âœ§</span></p>
                 </div>
             </div>
         </section>
@@ -701,7 +798,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                         </span>
 
                         <span class="intro-decoration">
-                            ✧
+                            âœ§
                         </span>
 
                     </div>
@@ -760,6 +857,109 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
         </section>
 
         <!-- ==========================================
+             SERVICES CATALOG PREVIEW (from DB)
+        =========================================== -->
+
+        <section class="landing-catalog-preview" id="catalog-preview">
+            <div class="container">
+                <div class="section-heading text-center rb-reveal">
+                    <span class="section-eyebrow">OUR SERVICES &amp; PACKAGES</span>
+                    <h2 class="section-title">
+                        Discover What We
+                        <span>Offer</span>
+                    </h2>
+                    <p class="section-description">
+                        Explore our wedding services and packages. Sign in or create an account to book your dream celebration.
+                    </p>
+                </div>
+
+                <?php if (!empty($landingPackages)): ?>
+                    <div class="catalog-preview-head rb-reveal">
+                        <div>
+                            <p class="catalog-preview-kicker">WEDDING PACKAGES</p>
+                            <h3>Curated Packages</h3>
+                        </div>
+                        <a class="catalog-preview-link" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>#signup">Book now <i class="bi bi-arrow-up-right"></i></a>
+                    </div>
+                    <div class="row g-4 catalog-preview-row">
+                        <?php foreach (array_slice($landingPackages, 0, 4) as $pkg): ?>
+                            <div class="col-12 col-sm-6 col-lg-3">
+                                <article class="catalog-preview-card rb-reveal">
+                                    <div class="catalog-preview-media">
+                                        <img loading="lazy" decoding="async"
+                                            src="<?= htmlspecialchars($landingResolveImage((string)($pkg['image_path'] ?? ''), 'images/beach_bless_wedding.jpg'), ENT_QUOTES, 'UTF-8') ?>"
+                                            alt="<?= htmlspecialchars((string)$pkg['name'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <span class="catalog-preview-badge">Package</span>
+                                    </div>
+                                    <div class="catalog-preview-body">
+                                        <h4><?= htmlspecialchars((string)$pkg['name'], ENT_QUOTES, 'UTF-8') ?></h4>
+                                        <p><?= htmlspecialchars(mb_strimwidth(trim((string)($pkg['description'] ?? 'A beautiful wedding package curated for your celebration.')), 0, 90, '...'), ENT_QUOTES, 'UTF-8') ?></p>
+                                        <div class="catalog-preview-meta">
+                                            <span class="catalog-preview-price"><?= htmlspecialchars($landingFormatPrice($pkg['price'] ?? 0), ENT_QUOTES, 'UTF-8') ?></span>
+                                        </div>
+                                        <div class="catalog-preview-actions">
+                                            <a class="catalog-preview-btn primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                                <i class="bi bi-calendar-heart" aria-hidden="true"></i> Book Now
+                                            </a>
+                                            <a class="catalog-preview-btn ghost" href="<?= htmlspecialchars(url('frontend/pages/View_Details.php?package=' . rawurlencode((string)($pkg['package_code'] ?? ''))), ENT_QUOTES, 'UTF-8') ?>">View Details</a>
+                                        </div>
+                                        <p class="catalog-preview-note">View details is available anytime. Sign in to book.</p>
+                                    </div>
+                                </article>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($landingServices)): ?>
+                    <div class="catalog-preview-head rb-reveal catalog-preview-head-services">
+                        <div>
+                            <p class="catalog-preview-kicker">WEDDING SERVICES</p>
+                            <h3>Services for Your Day</h3>
+                        </div>
+                        <a class="catalog-preview-link" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">View &amp; book <i class="bi bi-arrow-up-right"></i></a>
+                    </div>
+                    <div class="row g-4 catalog-preview-row">
+                        <?php foreach (array_slice($landingServices, 0, 6) as $svc): ?>
+                            <div class="col-12 col-sm-6 col-lg-4">
+                                <article class="catalog-preview-card rb-reveal">
+                                    <div class="catalog-preview-media">
+                                        <img loading="lazy" decoding="async"
+                                            src="<?= htmlspecialchars($landingResolveImage((string)($svc['image_path'] ?? ''), 'images/services.jpg'), ENT_QUOTES, 'UTF-8') ?>"
+                                            alt="<?= htmlspecialchars((string)$svc['name'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <span class="catalog-preview-badge"><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string)($svc['category'] ?? 'service'))), ENT_QUOTES, 'UTF-8') ?></span>
+                                    </div>
+                                    <div class="catalog-preview-body">
+                                        <h4><?= htmlspecialchars((string)$svc['name'], ENT_QUOTES, 'UTF-8') ?></h4>
+                                        <p><?= htmlspecialchars(mb_strimwidth(trim((string)($svc['description'] ?? 'A premium wedding service for your special day.')), 0, 90, '...'), ENT_QUOTES, 'UTF-8') ?></p>
+                                        <div class="catalog-preview-meta">
+                                            <span class="catalog-preview-price"><?= htmlspecialchars($landingFormatPrice($svc['price'] ?? 0), ENT_QUOTES, 'UTF-8') ?></span>
+                                        </div>
+                                        <div class="catalog-preview-actions">
+                                            <a class="catalog-preview-btn primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                                <i class="bi bi-calendar-heart" aria-hidden="true"></i> Book Now
+                                            </a>
+                                            <a class="catalog-preview-btn ghost" href="<?= htmlspecialchars(url('frontend/pages/View_Details.php?id=' . (int)($svc['id'] ?? 0)), ENT_QUOTES, 'UTF-8') ?>">View Details</a>
+                                        </div>
+                                        <p class="catalog-preview-note">View details is available anytime. Sign in to book.</p>
+                                    </div>
+                                </article>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (empty($landingPackages) && empty($landingServices)): ?>
+                    <div class="catalog-preview-empty rb-reveal">
+                        <i class="bi bi-stars" aria-hidden="true"></i>
+                        <p>Our services and packages are being prepared. Please check back soon.</p>
+                        <a class="catalog-preview-btn primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in</a>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </section>
+
+        <!-- ==========================================
              FEATURES / SERVICES
         =========================================== -->
 
@@ -813,7 +1013,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                 </span>
 
                                 <span class="landing-feature-icon">
-                                    🏝️
+                                    ðŸï¸
                                 </span>
 
                                 <h3>
@@ -857,7 +1057,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                 </span>
 
                                 <span class="landing-feature-icon">
-                                    ✨
+                                    âœ¨
                                 </span>
 
                                 <h3>
@@ -901,7 +1101,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
                                 </span>
 
                                 <span class="landing-feature-icon">
-                                    💌
+                                    ðŸ’Œ
                                 </span>
 
                                 <h3>
@@ -1135,7 +1335,7 @@ $landingImage = static function (string $key, string $fallback) use ($landingVal
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- LANDING PAGE JAVASCRIPT -->
-    <script src="frontend/js/Index.js?v=20261206-reveal"></script>
-<?php app_analytics_controls('homepage_visit'); ?>
+    <script src="frontend/js/Index.js?v=20261210-gallery-db-carousel"></script>
+    <?php app_analytics_controls('homepage_visit'); ?>
 </body>
 </html>

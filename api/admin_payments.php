@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/config/admin.php';
 require_once dirname(__DIR__) . '/config/database.php';
 require_once __DIR__ . '/payment_accounting.php';
+require_once __DIR__ . '/booking_email.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 function pay_out(int $code, array $data): never { http_response_code($code); echo json_encode($data); exit; }
@@ -35,7 +36,18 @@ if ($method === 'GET') {
     $recordReceived = $refundsAvailable
         ? "CASE WHEN p.status='paid' THEN p.amount WHEN p.status='partially_paid' THEN p.received_amount WHEN p.status='refunded' AND $refundTotal>0 THEN p.received_amount ELSE NULL END"
         : "CASE WHEN p.status='paid' THEN p.amount WHEN p.status='partially_paid' THEN p.received_amount ELSE NULL END";
-    $sql = "SELECT p.*, $recordReceived AS verified_record_amount, $recordedRefund AS refunded_amount, b.booking_code, b.client_name, b.client_email, b.package_name, b.status AS booking_status, b.total_amount AS booking_total,
+    $receiptCol = "NULL AS receipt_path,";
+    $receiptRequirementEnforced = false;
+    try {
+        $cols = $pdo->query("SHOW COLUMNS FROM payments")->fetchAll(PDO::FETCH_COLUMN);
+        if (in_array('receipt_path', $cols, true)) {
+            $receiptCol = 'p.receipt_path,';
+            $receiptRequirementEnforced = true;
+        }
+    } catch (Throwable $e) {
+        $receiptCol = "NULL AS receipt_path,";
+    }
+    $sql = "SELECT p.*, $receiptCol $recordReceived AS verified_record_amount, $recordedRefund AS refunded_amount, b.booking_code, b.client_name, b.client_email, b.package_name, b.status AS booking_status, b.total_amount AS booking_total,
                    COALESCE(t.verified_total, 0) AS verified_total, COALESCE(t.unknown_count, 0) AS unknown_count,
                    CASE WHEN b.status IN ('cancelled','rejected') OR COALESCE(t.unknown_count, 0) > 0 THEN NULL ELSE GREATEST(b.total_amount - COALESCE(t.verified_total, 0), 0) END AS balance,
                    GREATEST(COALESCE(t.verified_total, 0) - b.total_amount, 0) AS overpayment
@@ -55,7 +67,13 @@ if ($method === 'GET') {
     }
     $verified = paymentVerifiedSql('p', $refundsAvailable); $unknown = paymentUnknownSql('p');
     $stats = $pdo->query("SELECT COUNT(*) total_payments, COALESCE(SUM(status='pending'),0) pending, COALESCE(SUM(status='paid'),0) paid, COALESCE(SUM(status='partially_paid'),0) partially_paid, COALESCE(SUM(status='cancelled'),0) cancelled, COALESCE(SUM(status='failed'),0) failed, COALESCE(SUM(status='refunded'),0) refunded, COALESCE(SUM($verified),0) revenue, COALESCE(SUM($unknown),0) unknown_count FROM payments p")->fetch();
-    pay_out(200, ['success' => true, 'payments' => $rows, 'stats' => $stats, 'refund_tracking_available' => $refundsAvailable]);
+    pay_out(200, [
+        'success' => true,
+        'payments' => $rows,
+        'stats' => $stats,
+        'refund_tracking_available' => $refundsAvailable,
+        'receipt_requirement_enforced' => $receiptRequirementEnforced,
+    ]);
 }
 if ($method !== 'POST') pay_out(405, ['success'=>false, 'message'=>'Method not allowed.']);
 $body = json_decode((string)file_get_contents('php://input'), true) ?: $_POST;
@@ -82,8 +100,47 @@ if ($action === 'status') {
     $status = $body['status'] ?? '';
     if (!$id || !is_string($status)) pay_out(422, ['success'=>false, 'message'=>'Invalid payment or status.']);
     $status = strtolower($status);
+    if (in_array($status, ['paid','partially_paid'], true)) {
+        $cols = $pdo->query("SHOW COLUMNS FROM payments")->fetchAll(PDO::FETCH_COLUMN);
+        $hasReceipt = in_array('receipt_path', $cols, true);
+        $sel = $hasReceipt ? 'booking_id, payment_method, receipt_path, notes' : 'booking_id, payment_method, notes';
+        $st = $pdo->prepare("SELECT $sel FROM payments WHERE id=?");
+        $st->execute([$id]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$row) pay_out(404, ['success'=>false, 'message'=>'Payment not found.']);
+        $method = (string)($row['payment_method'] ?? '');
+        $notes = (string)($row['notes'] ?? '');
+        $isCustomerSubmitted = stripos($notes, 'customer booking payment') !== false
+            || stripos($notes, 'customer submitted') !== false
+            || stripos($notes, 'awaiting admin verification') !== false;
+        $needsReceipt = $isCustomerSubmitted && in_array($method, ['GCash', 'Bank Transfer'], true);
+        $hasReceiptValue = $hasReceipt && trim((string)($row['receipt_path'] ?? '')) !== '';
+        // Require receipt for customer-submitted GCash/Bank payments when receipt storage exists.
+        // Admin-recorded/manual payments are not blocked by this customer receipt rule.
+        if ($needsReceipt && (!$hasReceipt || !$hasReceiptValue)) {
+            pay_out(422, ['success'=>false, 'message'=>'A GCash/bank receipt screenshot and the payment-receipt database migration are required before verifying this customer payment.']);
+        }
+    }
     paymentChangeStatus($pdo, $id, $status, $body['received_amount'] ?? null);
-    pay_out(200, ['success'=>true, 'message'=>'Payment status updated.']);
+    $emailStatus = null;
+    if (in_array($status, ['paid', 'partially_paid'], true)) {
+        try {
+            $jobId = queuePaymentVerifiedEmail($pdo, (int)$id);
+            $emailStatus = deliverBookingEmail($pdo, $jobId);
+        } catch (BookingEmailSetupException $error) {
+            error_log('Payment status updated, but email setup is incomplete.');
+            $emailStatus = 'not_configured';
+        } catch (Throwable $error) {
+            error_log('Payment status updated, but its customer email could not be queued.');
+            $emailStatus = 'failed';
+        }
+    }
+    $message = 'Payment status updated.';
+    if ($emailStatus === 'queued') $message .= ' The customer email is queued for retry.';
+    elseif ($emailStatus === 'not_configured') $message .= ' Customer email is unavailable until the booking-email migration and SMTP settings are configured.';
+    elseif ($emailStatus === 'mail_not_configured') $message .= ' The customer email was not sent because SMTP is not configured on the server.';
+    elseif ($emailStatus === 'failed') $message .= ' The customer email could not be queued; check the server logs.';
+    pay_out(200, ['success'=>true, 'message'=>$message, 'email_status'=>$emailStatus]);
 }
 if ($action === 'refund') {
     $idInput = $body['id'] ?? null;

@@ -362,7 +362,7 @@ body.dark-mode .error-state {
   }
 }
 /* ===== End admin theme adaptation ===== */
-/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning,
 body.theme-transitioning *,
 body.theme-transitioning *::before,
@@ -755,3 +755,24 @@ body.dark-mode
   :is(span, i, svg) {
   color: inherit !important;
 }
+
+/* Moved from Payments.php */
+.sidebar-count {
+                margin-left: auto;
+                min-width: 19px;
+                padding: 2px 6px;
+                border-radius: 20px;
+                background: #b97978;
+                color: #fff;
+                text-align: center;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+
+            .sidebar-count[hidden] {
+                display: none !important;
+            }
+
+            .sidebar-menu a .nav-current {
+                margin-left: 4px;
+            }

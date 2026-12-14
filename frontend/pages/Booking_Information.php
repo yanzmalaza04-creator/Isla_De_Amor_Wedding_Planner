@@ -12,36 +12,7 @@ $siteName = htmlspecialchars(app_site_name(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-
 
     <?php app_public_meta('Booking Terms & Privacy Policy', 'Read our reservation, cancellation, payment and refund terms and how we use your information.', 'frontend/pages/Booking_Information.php'); ?>
     <link rel="icon" type="<?= htmlspecialchars(app_site_logo_mime_type(), ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
-    <style>
-        /* Enlarge the established desktop layout on high-resolution displays. */
-        @supports (zoom: 1) {
-          @media screen and (min-width: 2560px) { html { zoom: 1.5; } }
-          @media screen and (min-width: 3400px) { html { zoom: 2; } }
-        }
-
-        :root { color-scheme: light dark; font-family: system-ui, sans-serif; background: #fffaf7; color: #34272d; }
-        * { box-sizing: border-box; }
-        body { margin: 0; line-height: 1.65; }
-        header { background: #4d2838; color: #fffaf7; padding: 2.5rem 1.25rem; }
-        .wrap { width: min(100%, 50rem); margin: auto; }
-        header a { color: #fffaf7; }
-        .eyebrow { text-transform: uppercase; letter-spacing: .15em; font-size: .8rem; }
-        h1, h2 { font-family: Georgia, serif; line-height: 1.25; }
-        h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: .5rem 0; }
-        h2 { font-size: 1.5rem; color: #713d53; }
-        main { padding: 2rem 1.25rem 4rem; }
-        section { background: white; border: 1px solid #ebdce1; border-radius: 1rem; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
-        a { color: #8d345b; text-underline-offset: .2em; }
-        :focus-visible { outline: 3px solid #bd527b; outline-offset: 3px; }
-        li + li { margin-top: .45rem; }
-        @media (prefers-color-scheme: dark) {
-            :root { background: #19151a; color: #f3eaf0; }
-            header { background: #3e2432; }
-            section { background: #292129; border-color: #58434f; }
-            h2 { color: #f5c6d8; }
-            a { color: #f3bad0; }
-        }
-    </style>
+    <link rel="stylesheet" href="../css/booking-information.css">
 </head>
 <body>
 <header>

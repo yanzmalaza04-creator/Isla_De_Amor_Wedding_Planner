@@ -2,9 +2,9 @@
 
 
 /* ============================================================
-   ISLA DE AMOR — MY BOOKINGS
+   ISLA DE AMOR â€” MY BOOKINGS
    Luxury Romantic Wedding Planner
-   Rose Pink • Champagne Gold • Ivory
+   Rose Pink â€¢ Champagne Gold â€¢ Ivory
    Complete Responsive CSS
 ============================================================ */
 
@@ -356,7 +356,7 @@ input:focus-visible {
 }
 
 .booking-hero::after {
-    content: "♡";
+    content: "â™¡";
     position: absolute;
     right: 6%;
     bottom: -100px;
@@ -1860,7 +1860,7 @@ input:focus-visible {
 }
 
 .footer-column li a::before {
-    content: "›";
+    content: "â€º";
     margin-right: 8px;
     color: var(--gold);
     font-size: 1rem;
@@ -2093,28 +2093,28 @@ input:focus-visible {
 
 
 /* ============================================================
-   18. TABLET RESPONSIVE — 1100px
+   18. TABLET RESPONSIVE â€” 1100px
 ============================================================ */
 
 
 
 
 /* ============================================================
-   19. TABLET & SMALL LAPTOP — 800px
+   19. TABLET & SMALL LAPTOP â€” 800px
 ============================================================ */
 
 
 
 
 /* ============================================================
-   20. MOBILE — 560px
+   20. MOBILE â€” 560px
 ============================================================ */
 
 
 
 
 /* ============================================================
-   21. SMALL MOBILE — 360px
+   21. SMALL MOBILE â€” 360px
 ============================================================ */
 
 
@@ -2137,7 +2137,7 @@ input:focus-visible {
 
 /* ============================================================
    23. JAVASCRIPT COMPATIBILITY FIXES
-   My Bookings • Isla De Amor
+   My Bookings â€¢ Isla De Amor
 ============================================================ */
 
 /* Booking results container */
@@ -2271,7 +2271,7 @@ input:focus-visible {
 
 /* ==========================================
    VIEW BOOKING DETAILS BUTTON
-   Isla De Amor — Rose Pink & Champagne Gold
+   Isla De Amor â€” Rose Pink & Champagne Gold
 ========================================== */
 
 .view-booking-btn {
@@ -2511,7 +2511,7 @@ body.dark-mode .page-theme-toggle:hover{background:var(--surface-soft);color:var
 @media(prefers-reduced-motion:reduce){.page-theme-toggle{transition:none}}
 
 /* ============================================================
-   MERGED: Frontend_Polish.css — customer-site visual polish
+   MERGED: Frontend_Polish.css â€” customer-site visual polish
    ============================================================ */
 /* Isla De Amor customer-site visual polish: shared by all front-end pages. */
 :root{--ida-ease:cubic-bezier(.2,.7,.2,1);--ida-lift-shadow:0 18px 42px rgba(76,52,70,.13)}
@@ -2531,7 +2531,7 @@ main img:not([class*="icon"]):not([class*="logo"]):not(.brand img){transition:tr
 /* ============================================================
    MIGRATED: complete Isla_Motion.css into this existing stylesheet
    ============================================================ */
-/* Isla De Amor — cinematic UI motion system */
+/* Isla De Amor â€” cinematic UI motion system */
 :root {
   --ida-motion-ease: cubic-bezier(.22,1,.36,1);
   --ida-champagne: #c9a77b;
@@ -2607,7 +2607,7 @@ h1, h2, h3, .section-title, .logo-text {
 }
 
 /* ============================================================
-   ELECTRIC LOGO — Isla De Amor brand treatment
+   ELECTRIC LOGO â€” Isla De Amor brand treatment
    Native CSS glow around the original transparent logo artwork.
    No image replacement, canvas, framework, or external request.
 ============================================================ */
@@ -2662,7 +2662,7 @@ body[data-theme="dark"] [data-electric-logo],
 }
 
 /* ============================================================
-   PAGE TRANSITIONS — shared cross-fade for admin/front nav
+   PAGE TRANSITIONS â€” shared cross-fade for admin/front nav
    ============================================================ */
 .page-fade-enter{
   opacity:0;transform:translateY(12px);animation:pageFadeIn .5s var(--ida-motion-ease) both;
@@ -2674,7 +2674,7 @@ body[data-theme="dark"] [data-electric-logo],
 @keyframes pageFadeOut{to{opacity:0;transform:none}}
 
 
-/* BOOK NOW — FIX BLURRED CONTENT */
+/* BOOK NOW â€” FIX BLURRED CONTENT */
 body.booking-page .ida-reveal,
 body.booking-page .ida-reveal.ida-visible,
 body.booking-page main > section,
@@ -2696,6 +2696,15 @@ body.booking-page .ida-reveal {
 /* End migrated motion styles. */
 
 .customer-payments-panel{margin:34px auto;padding:24px;background:var(--card-bg,#fff);border:1px solid rgba(185,145,132,.25);border-radius:18px;box-shadow:0 12px 35px rgba(60,40,40,.07)}.customer-pay-status{display:inline-block;border-radius:20px;padding:5px 10px;text-transform:capitalize;font-size:12px;font-weight:700;background:#fff1d8;color:#94620d}.customer-pay-status.paid{background:#e5f4eb;color:#27734a}.customer-pay-status.failed,.customer-pay-status.refunded{background:#fae6e6;color:#a23d45}.customer-receipt{border:1px solid #b77b83;color:#8e5965;background:transparent;border-radius:8px;padding:6px 10px}
+.customer-payment-submit{margin:20px 0;padding:20px;border:1px solid rgba(185,145,132,.3);border-radius:14px;background:rgba(255,250,247,.8)}
+.customer-payment-submit[hidden]{display:none!important}
+.customer-payment-submit h3{margin:0 0 6px;font-size:1.05rem}
+.customer-payment-submit>p{margin:0 0 14px;color:var(--text-muted,#786b69)}
+.customer-payment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.customer-payment-fields label{display:block;margin-bottom:5px;font-weight:600}
+.customer-payment-fields :is(input,select){width:100%;min-height:44px;padding:9px 11px;border:1px solid rgba(185,145,132,.35);border-radius:9px;background:var(--card-bg,#fff);color:inherit}
+.customer-payment-message{margin:12px 0 0!important;font-weight:600}
+@media(max-width:640px){.customer-payment-fields{grid-template-columns:1fr}}
 .customer-payments-panel .table-responsive { overflow-x: auto; }
 .customer-payments-panel table th, .customer-payments-panel table td { white-space: nowrap; }
 
@@ -2731,7 +2740,7 @@ body.dark-mode .ida-delete-modal{background:var(--ida-surface)!important;color:v
 body.dark-mode [style*="background: white"],body.dark-mode [style*="background:#fff"],body.dark-mode [style*="background-color: white"],body.dark-mode [style*="background-color:#fff"]{background-color:var(--ida-surface)!important;color:var(--ida-text)!important}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* ===== End theme adaptation ===== */
-/* Isla De Amor — smooth Light/Dark theme color transition (no new files). */
+/* Isla De Amor â€” smooth Light/Dark theme color transition (no new files). */
 body.theme-transitioning, body.theme-transitioning *, body.theme-transitioning *::before, body.theme-transitioning *::after {
   transition-property: color, background-color, border-color, outline-color, box-shadow, text-shadow, fill, stroke, opacity, filter !important;
   transition-duration: 680ms !important;
@@ -2745,7 +2754,7 @@ body.theme-transitioning .theme-toggle, body.theme-transitioning #themeToggle, b
 }
 
 /* ============================================================
-   ISLA DE AMOR — REFERENCE-INSPIRED GLOBAL BACKDROP
+   ISLA DE AMOR â€” REFERENCE-INSPIRED GLOBAL BACKDROP
    CSS-only, lightweight, theme-aware animated waves + particles.
    Added in-place to this page's existing stylesheet.
 ============================================================ */
@@ -3811,6 +3820,7 @@ body.dark-mode .customer-payments-panel {
     color: #d0e0e8 !important;
     box-shadow: 0 12px 35px rgba(0, 0, 0, .22) !important;
 }
+body.dark-mode .customer-payment-submit{background:rgba(16,45,64,.55);border-color:rgba(101,184,203,.25)}
 body.dark-mode .customer-payments-panel :is(h2, p, th, td) {
     color: #d0e0e8 !important;
 }
