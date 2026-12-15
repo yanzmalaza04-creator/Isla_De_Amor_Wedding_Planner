@@ -79,6 +79,7 @@ jobs:
           rsync -az --delete-delay --itemize-changes \
             --exclude='/.git/' \
             --exclude='/.github/' \
+            --exclude='/database/***' \
             --include='/uploads/' \
             --include='/uploads/packages/' \
             --include='/uploads/packages/packages-e1a754e6ded4c9e4.png' \
