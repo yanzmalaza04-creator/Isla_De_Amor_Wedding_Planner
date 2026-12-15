@@ -1074,7 +1074,7 @@ body.admin-page {
   border: 1px solid #f0e6e2;
   border-radius: 6px;
   background: #faf6f3;
-  object-fit: contain;
+  object-fit: cover;
 }
 .booking-detail-card-heading {
   display: flex;
@@ -1101,7 +1101,7 @@ body.admin-page {
   border: 1px solid #f0e6e2;
   border-radius: 8px;
   background: #faf6f3;
-  object-fit: contain;
+  object-fit: cover;
 }
 .booking-section .booking-details-grid .booking-detail-card-extra {
   margin: 9px 0 0;

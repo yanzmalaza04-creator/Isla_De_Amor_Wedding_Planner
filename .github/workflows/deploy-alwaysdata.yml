@@ -76,11 +76,14 @@ jobs:
 
       - name: Sync application files
         run: |
-          rsync -az --itemize-changes \
+          rsync -az --delete-delay --itemize-changes \
             --exclude='/.git/' \
             --exclude='/.github/' \
-            --exclude='/uploads/' \
-            --exclude='/storage/' \
+            --include='/uploads/' \
+            --include='/uploads/packages/' \
+            --include='/uploads/packages/packages-e1a754e6ded4c9e4.png' \
+            --exclude='/uploads/***' \
+            --exclude='/storage/***' \
             --exclude='/config/production.php' \
             --exclude='/config/mail.php' \
             --exclude='/.env' \

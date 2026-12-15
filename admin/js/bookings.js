@@ -239,7 +239,7 @@ $(function () {
       .printed-at{text-align:right;font-size:12px}
       table{border-collapse:collapse;width:100%;margin-top:22px}th,td{border:1px solid #e4d9d5;padding:9px 11px;text-align:left;vertical-align:top}
       th{width:30%;background:#faf4f1;color:#583b49}section{margin-top:24px}figure{display:inline-block;width:180px;margin:8px;vertical-align:top;break-inside:avoid}
-      figure img{width:100%;height:160px;object-fit:contain;border:1px solid #eee3df;border-radius:8px;background:#fff}figcaption{margin-top:6px}
+      figure img{width:100%;height:160px;object-fit:cover;border:1px solid #eee3df;border-radius:8px;background:#fff}figcaption{margin-top:6px}
       footer{margin-top:30px;padding-top:12px;border-top:1px solid #e4d9d5;color:#78686d;font-size:11px}
       @media print{body{margin:12mm auto}.heading{break-inside:avoid}h1{margin-top:0}}
       @media(max-width:600px){body{margin:16px}.heading{display:block}.printed-at{text-align:left;margin-top:8px}}
