@@ -1,0 +1,61 @@
+name: Deploy to Alwaysdata
+
+on:
+  push:
+    branches:
+      - release/alwaysdata
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy website
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_USER: isladeamor
+      DEPLOY_HOST: ssh-isladeamor.alwaysdata.net
+      DEPLOY_PATH: /home/isladeamor/www/
+    steps:
+      - name: Check out the deployment branch
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+          EXPECTED_HOST_FINGERPRINT: ${{ secrets.ALWAYSDATA_HOST_FINGERPRINT }}
+        run: |
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$EXPECTED_HOST_FINGERPRINT"
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null
+          ssh-keyscan -H -T 10 "$DEPLOY_HOST" > "$HOME/.ssh/known_hosts"
+          test -s "$HOME/.ssh/known_hosts"
+          ssh-keygen -lf "$HOME/.ssh/known_hosts" -E sha256 |
+            awk '{print $2}' |
+            grep -Fxq "$EXPECTED_HOST_FINGERPRINT"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Verify the Alwaysdata destination
+        run: |
+          ssh -i "$HOME/.ssh/id_ed25519" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "test -d '$DEPLOY_PATH' && command -v rsync >/dev/null"
+
+      - name: Sync application files
+        run: |
+          rsync -az --itemize-changes \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/uploads/' \
+            --exclude='/storage/' \
+            --exclude='/config/production.php' \
+            --exclude='/config/mail.php' \
+            --exclude='/.env' \
+            --exclude='/.env.*' \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
