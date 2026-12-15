@@ -1126,6 +1126,77 @@ if (invitationId) {
         }
     }
 
+    const invitationImageViewer = document.createElement("div");
+    invitationImageViewer.className = "invitation-image-viewer";
+    invitationImageViewer.hidden = true;
+    invitationImageViewer.setAttribute("aria-hidden", "true");
+    invitationImageViewer.innerHTML =
+        '<div class="invitation-image-viewer-backdrop"></div><section class="invitation-image-viewer-dialog" role="dialog" aria-modal="true" aria-label="Invitation photo preview"><button type="button" class="invitation-image-viewer-close" aria-label="Close photo preview"><span aria-hidden="true">&times;</span></button><img class="invitation-image-viewer-full" alt=""><p class="invitation-image-viewer-caption"></p></section>';
+    document.body.appendChild(invitationImageViewer);
+    const invitationViewerImage = invitationImageViewer.querySelector(".invitation-image-viewer-full");
+    const invitationViewerCaption = invitationImageViewer.querySelector(".invitation-image-viewer-caption");
+    const invitationViewerClose = invitationImageViewer.querySelector(".invitation-image-viewer-close");
+    let invitationViewerReturnFocus = null;
+
+    function closeInvitationImageViewer() {
+        if (invitationImageViewer.hidden) return;
+        invitationImageViewer.hidden = true;
+        invitationImageViewer.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("invitation-image-viewer-open");
+        invitationViewerImage.removeAttribute("src");
+        if (invitationViewerReturnFocus?.isConnected) invitationViewerReturnFocus.focus();
+        invitationViewerReturnFocus = null;
+    }
+
+    function openInvitationImageViewer(image) {
+        const source = image.currentSrc || image.src;
+        if (!source) return;
+        invitationViewerReturnFocus = image;
+        invitationViewerImage.src = source;
+        invitationViewerImage.alt = image.alt || "Wedding invitation photo";
+        invitationViewerCaption.textContent = image.alt || "Wedding invitation photo";
+        invitationImageViewer.hidden = false;
+        invitationImageViewer.setAttribute("aria-hidden", "false");
+        document.body.classList.add("invitation-image-viewer-open");
+        invitationViewerClose.focus();
+    }
+
+    invitationImageViewer.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
+        if (
+            event.target === invitationImageViewer ||
+            event.target.classList.contains("invitation-image-viewer-backdrop") ||
+            event.target.closest(".invitation-image-viewer-close")
+        ) {
+            closeInvitationImageViewer();
+        }
+    });
+
+    document.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
+        const image = event.target.closest(".invitation-image-view-trigger");
+        if (image instanceof HTMLImageElement && !image.hidden) {
+            openInvitationImageViewer(image);
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (!invitationImageViewer.hidden && event.key === "Escape") {
+            closeInvitationImageViewer();
+            return;
+        }
+        if (
+            (event.key === "Enter" || event.key === " ") &&
+            event.target instanceof Element
+        ) {
+            const image = event.target.closest(".invitation-image-view-trigger");
+            if (image instanceof HTMLImageElement && !image.hidden) {
+                event.preventDefault();
+                openInvitationImageViewer(image);
+            }
+        }
+    });
+
     /* =====================================================
        6. LIVE PREVIEW
     ===================================================== */

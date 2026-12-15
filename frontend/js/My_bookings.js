@@ -1380,7 +1380,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.classList.add('modal-open');
     }
 
-    function printBookingDetails(id) {
+    async function printBookingDetails(id) {
         const booking = findUserBookingById(id);
         if (!booking || !bookingModalContent) {
             showNotification("Booking details could not be found.");
@@ -1392,15 +1392,49 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         popup.opener = null;
-        const siteName = document.body.dataset.printSiteName || "Wedding Planner";
-        const siteLogo = bookingImageUrl(document.body.dataset.printSiteLogo || "");
-        const reference = booking.bookingCode || booking.bookingId || booking.id || "";
-        const printedAt = new Intl.DateTimeFormat("en-PH", {
-            dateStyle: "long",
-            timeStyle: "short",
-        }).format(new Date());
-        popup.document.open();
-        popup.document.write(`<!doctype html>
+        popup.document.write("<!doctype html><title>Preparing booking print</title><p>Preparing your booking print view…</p>");
+
+        try {
+            const response = await fetch("../../api/homepage_content.php", {
+                credentials: "same-origin",
+                headers: { Accept: "application/json" },
+                cache: "no-store",
+            });
+            const brand = await response.json();
+            if (!response.ok || !brand.success || !brand.settings) {
+                throw new Error(brand.message || "Current website information could not be loaded.");
+            }
+
+            const settings = brand.settings;
+            const siteName = typeof settings.site_name === "string" ? settings.site_name.trim() : "";
+            const siteLogo = bookingImageUrl(brand.logo_url || "");
+            if (!siteName || !siteLogo) {
+                throw new Error("The current website title or logo is missing from admin settings.");
+            }
+
+            const location = [
+                settings.contact_location_line1,
+                settings.contact_location_line2,
+                settings.contact_location_line3,
+            ].filter(value => typeof value === "string" && value.trim()).map(value => value.trim()).join(", ");
+            const contact = [
+                settings.contact_phone_1,
+                settings.contact_phone_2,
+                settings.contact_email_1,
+                settings.contact_email_2,
+            ].filter(value => typeof value === "string" && value.trim()).map(value => value.trim()).join(" · ");
+            const brandInfo = [location, contact]
+                .filter(Boolean)
+                .map(line => `<small>${escapeHTML(line)}</small>`)
+                .join("");
+            const reference = booking.bookingCode || booking.bookingId || booking.id || "";
+            const printedAt = new Intl.DateTimeFormat("en-PH", {
+                dateStyle: "long",
+                timeStyle: "short",
+            }).format(new Date());
+
+            popup.document.open();
+            popup.document.write(`<!doctype html>
             <html lang="en">
             <head>
               <meta charset="utf-8">
@@ -1412,7 +1446,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 .print-brand{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid #c7a66a}
                 .print-brand img{width:64px;height:64px;object-fit:contain}
                 .print-brand strong{display:block;color:#593b49;font:600 23px/1.2 Georgia,serif}
-                .print-brand small{display:block;margin-top:5px;color:#786b73;font-size:10px;letter-spacing:.11em;text-transform:uppercase}
+                .print-brand small{display:block;margin-top:5px;color:#786b73;font-size:10px;line-height:1.5}
                 .print-heading{display:flex;justify-content:space-between;gap:20px;margin:24px 0}
                 .print-heading h1{margin:0 0 5px;color:#593b49;font:600 26px/1.2 Georgia,serif}
                 .print-heading p{margin:0;color:#786b73}
@@ -1435,18 +1469,26 @@ document.addEventListener("DOMContentLoaded", () => {
               </style>
             </head>
             <body>
-              <header class="print-brand">${siteLogo ? `<img src="${escapeHTML(siteLogo)}" alt="${escapeHTML(siteName)} logo">` : ""}<span><strong>${escapeHTML(siteName)}</strong><small>Wedding Planner · Siargao Island</small></span></header>
+              <header class="print-brand"><img src="${escapeHTML(siteLogo)}" alt="${escapeHTML(siteName)} logo"><span><strong>${escapeHTML(siteName)}</strong>${brandInfo}</span></header>
               <div class="print-heading"><div><h1>Wedding Booking Details</h1><p>Reservation reference: <strong>${escapeHTML(reference)}</strong></p></div><p>Printed ${escapeHTML(printedAt)}</p></div>
               <main>${bookingModalContent.innerHTML}</main>
-              <footer class="print-footer">${escapeHTML(siteName)} · Wedding Planner · Siargao Island</footer>
+              <footer class="print-footer"><strong>${escapeHTML(siteName)}</strong>${location ? ` · ${escapeHTML(location)}` : ""}${contact ? `<br>${escapeHTML(contact)}` : ""}<br>Printed ${escapeHTML(printedAt)}</footer>
             </body>
             </html>`);
-        popup.document.close();
-        const images = Array.from(popup.document.images);
-        Promise.all(images.map(image => image.decode().catch(() => undefined)))
-            .then(() => window.setTimeout(() => {
+            popup.document.close();
+            const images = Array.from(popup.document.images);
+            const logoImage = popup.document.querySelector(".print-brand img");
+            if (logoImage) await logoImage.decode();
+            await Promise.all(images
+                .filter(image => image !== logoImage)
+                .map(image => image.decode().catch(() => undefined)));
+            window.setTimeout(() => {
                 if (!popup.closed) popup.print();
-            }, 120));
+            }, 120);
+        } catch (error) {
+            if (!popup.closed) popup.close();
+            showNotification(error.message || "Updated website information could not be loaded for printing.");
+        }
     }
 
     function closeDetailsModal() {

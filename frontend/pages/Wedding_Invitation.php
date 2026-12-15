@@ -23,7 +23,7 @@ if (empty($_SESSION['csrf_token'])) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/Wedding_Invitation.css?v=20261215-five-invitation-designs">
+    <link rel="stylesheet" href="../css/Wedding_Invitation.css?v=20261215-invitation-photo-viewer">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
@@ -153,14 +153,14 @@ if (empty($_SESSION['csrf_token'])) {
 
                             <label class="form-label" for="couplePhoto">Couple Photo</label>
                             <input type="file" class="form-control mb-2" id="couplePhoto" accept="image/jpeg,image/png,image/webp">
-                            <img id="couplePhotoThumb" class="upload-thumb mb-2" alt="Couple preview" hidden>
+                            <img id="couplePhotoThumb" class="upload-thumb mb-2 invitation-image-view-trigger" alt="Couple photo preview; click to view full-size" tabindex="0" role="button" title="Click to view full-size" hidden>
                             <button type="button" class="btn btn-sm btn-outline-custom mb-3" id="removeCouplePhoto">Remove Couple Photo</button>
 
                             <label class="form-label" for="storyPhoto">Love Story Photo</label>
                             <input type="file" class="form-control mb-2" id="storyPhoto" accept="image/jpeg,image/png,image/webp">
-                            <img id="storyPhotoThumb" class="upload-thumb mb-2" alt="Love story preview" hidden>
+                            <img id="storyPhotoThumb" class="upload-thumb mb-2 invitation-image-view-trigger" alt="Love story photo preview; click to view full-size" tabindex="0" role="button" title="Click to view full-size" hidden>
                             <button type="button" class="btn btn-sm btn-outline-custom" id="removeStoryPhoto">Remove Story Photo</button>
-                            <small class="d-block text-muted mt-2">Use compressed photos under 1 MB for better saving and sharing.</small>
+                            <small class="d-block text-muted mt-2">These photos appear on your shared invitation. Click or tap a photo to view it full-size. Use compressed photos under 1 MB for better saving and sharing.</small>
                         </div>
 
                         <div class="editor-section">
@@ -203,7 +203,7 @@ if (empty($_SESSION['csrf_token'])) {
                         <p class="invitation-kicker">Together with our families</p>
 
                         <p id="previewMessage" class="invitation-intro"></p>
-                        <img id="previewCouplePhoto" class="couple-photo" alt="Couple portrait" hidden>
+                        <img id="previewCouplePhoto" class="couple-photo invitation-image-view-trigger" alt="Couple portrait; click to view full-size" tabindex="0" role="button" title="Click to view full-size" hidden>
 
                         <div id="previewBride" class="couple-names">Bride's Name</div>
                         <div class="ampersand">and</div>
@@ -235,11 +235,11 @@ if (empty($_SESSION['csrf_token'])) {
                             <a id="previewMapLink" class="invitation-map-link" target="_blank" rel="noopener noreferrer" hidden><i class="fa-solid fa-map-location-dot"></i> View Location on Google Maps</a>
                         </section>
                         <h3 class="story-heading" id="invitationStory">Our Love Story</h3>
-                        <img id="previewStoryPhoto" class="story-photo" alt="Our love story" hidden>
+                        <img id="previewStoryPhoto" class="story-photo invitation-image-view-trigger" alt="Our love story; click to view full-size" tabindex="0" role="button" title="Click to view full-size" hidden>
                         <p id="previewStory" class="story-text"></p>
                         <section class="invitation-gallery" id="invitationGallery">
                             <h3 class="story-heading">A Few Moments</h3>
-                            <div class="invitation-gallery-grid"><img id="galleryCouplePhoto" alt="Couple portrait" hidden><img id="galleryStoryPhoto" alt="A moment from our story" hidden></div>
+                            <div class="invitation-gallery-grid"><img id="galleryCouplePhoto" class="invitation-image-view-trigger" alt="Couple portrait; click to view full-size" tabindex="0" role="button" title="Click to view full-size" hidden><img id="galleryStoryPhoto" class="invitation-image-view-trigger" alt="A moment from our story; click to view full-size" tabindex="0" role="button" title="Click to view full-size" hidden></div>
                         </section>
 
                         <h3 class="countdown-title">Countdown to Our Wedding</h3>
@@ -355,7 +355,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/Wedding_Invitation.js?v=20261215-five-invitation-designs" defer></script>
+    <script src="../js/Wedding_Invitation.js?v=20261215-invitation-photo-viewer" defer></script>
 </body>
 
 </html>
