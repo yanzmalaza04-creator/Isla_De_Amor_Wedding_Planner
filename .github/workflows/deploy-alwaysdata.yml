@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-alwaysdata-isladeamor-www
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Deploy website
@@ -23,19 +27,42 @@ jobs:
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.ALWAYSDATA_SSH_PASSPHRASE }}
           EXPECTED_HOST_FINGERPRINT: ${{ secrets.ALWAYSDATA_HOST_FINGERPRINT }}
         run: |
           test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_PASSPHRASE"
           test -n "$EXPECTED_HOST_FINGERPRINT"
           mkdir -p "$HOME/.ssh"
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
           chmod 600 "$HOME/.ssh/id_ed25519"
+          ssh-keygen -p \
+            -P "$SSH_PASSPHRASE" \
+            -N "" \
+            -f "$HOME/.ssh/id_ed25519" > /dev/null
           ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null
-          ssh-keyscan -H -T 10 "$DEPLOY_HOST" > "$HOME/.ssh/known_hosts"
-          test -s "$HOME/.ssh/known_hosts"
-          ssh-keygen -lf "$HOME/.ssh/known_hosts" -E sha256 |
-            awk '{print $2}' |
-            grep -Fxq "$EXPECTED_HOST_FINGERPRINT"
+          scanned_hosts="$RUNNER_TEMP/alwaysdata-host-keys"
+          ssh-keyscan -H -T 10 "$DEPLOY_HOST" > "$scanned_hosts"
+          : > "$HOME/.ssh/known_hosts"
+          matched_fingerprint=false
+          while read -r scanned_host scanned_key_type scanned_public_key _; do
+            case "$scanned_host" in
+              ""|\#*) continue ;;
+            esac
+            fingerprint="$(printf '%s %s\n' "$scanned_key_type" "$scanned_public_key" |
+              ssh-keygen -lf - -E sha256 |
+              awk '{print $2}')"
+            if [ "$fingerprint" = "$EXPECTED_HOST_FINGERPRINT" ]; then
+              printf '%s %s %s\n' "$scanned_host" "$scanned_key_type" "$scanned_public_key" \
+                >> "$HOME/.ssh/known_hosts"
+              matched_fingerprint=true
+            fi
+          done < "$scanned_hosts"
+          rm -f "$scanned_hosts"
+          if [ "$matched_fingerprint" != true ]; then
+            echo "::error::No scanned Alwaysdata host key matched EXPECTED_HOST_FINGERPRINT."
+            exit 1
+          fi
           chmod 600 "$HOME/.ssh/known_hosts"
 
       - name: Verify the Alwaysdata destination
