@@ -31,15 +31,16 @@ jobs:
           EXPECTED_HOST_FINGERPRINT: ${{ secrets.ALWAYSDATA_HOST_FINGERPRINT }}
         run: |
           test -n "$SSH_PRIVATE_KEY"
-          test -n "$SSH_PASSPHRASE"
           test -n "$EXPECTED_HOST_FINGERPRINT"
           mkdir -p "$HOME/.ssh"
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
           chmod 600 "$HOME/.ssh/id_ed25519"
-          ssh-keygen -p \
-            -P "$SSH_PASSPHRASE" \
-            -N "" \
-            -f "$HOME/.ssh/id_ed25519" > /dev/null
+          if [ -n "$SSH_PASSPHRASE" ]; then
+            ssh-keygen -p \
+              -P "$SSH_PASSPHRASE" \
+              -N "" \
+              -f "$HOME/.ssh/id_ed25519" > /dev/null
+          fi
           ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null
           scanned_hosts="$RUNNER_TEMP/alwaysdata-host-keys"
           ssh-keyscan -H -T 10 "$DEPLOY_HOST" > "$scanned_hosts"
