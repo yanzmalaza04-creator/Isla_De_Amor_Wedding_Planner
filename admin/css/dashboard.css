@@ -3697,8 +3697,17 @@ body.dark-mode
     gap: 6px;
     padding: 9px 7px;
     font-size: 11px;
+    min-width: 0;
+  }
+  .dashboard-grid .status-panel .status-list {
+    grid-template-columns: minmax(0, 1fr);
   }
   .dashboard-grid .status-key {
     gap: 5px;
+    min-width: 0;
+    padding: 0;
+  }
+  .dashboard-grid .status-list > div strong {
+    flex: 0 0 auto;
   }
 }

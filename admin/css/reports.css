@@ -625,6 +625,21 @@
   .reports-panel {
     padding: 14px;
   }
+  .service-rank-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .service-rank-name {
+    min-width: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+  .service-rank-count {
+    padding-left: 32px;
+    white-space: normal;
+  }
   .metric-value {
     font-size: 24px;
   }

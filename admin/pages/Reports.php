@@ -305,7 +305,7 @@ if (!is_string($csrfToken) || $csrfToken === '') {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../css/dashboard.css?v=20261215-mobile-card-grid">
     <link rel="stylesheet" href="../css/notifications.css?v=20261210-shared-sidebar-counts">
-    <link rel="stylesheet" href="../css/reports.css?v=20261215-mobile-card-grid">
+    <link rel="stylesheet" href="../css/reports.css?v=20261215-mobile-overflow-fix">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
 

@@ -652,7 +652,7 @@ body.dark-mode.admin-page .backup-reset-card h2 {
 
 @media (max-width: 600px) {
   body.admin-page .backup-page {
-    padding: 20px 14px;
+    padding: 76px 14px 30px;
   }
   .backup-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));

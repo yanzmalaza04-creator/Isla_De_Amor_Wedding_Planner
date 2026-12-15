@@ -399,7 +399,7 @@ body.theme-transitioning #guestThemeToggle {
 
 @media (max-width: 600px) {
   body.admin-page .pay-page {
-    padding: 20px 14px;
+    padding: 76px 14px 30px;
   }
   .pay-stats {
     grid-template-columns: repeat(2, 1fr);
