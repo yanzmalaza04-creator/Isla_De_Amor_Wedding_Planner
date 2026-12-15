@@ -6,6 +6,25 @@
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
+  fetch("../../api/homepage_content.php", {
+    credentials: "same-origin",
+    headers: { Accept: "application/json" },
+  })
+    .then((response) => {
+      if (!response.ok) throw new Error("Login page content could not be loaded.");
+      return response.json();
+    })
+    .then((data) => {
+      if (!data.success || !data.settings) {
+        throw new Error(data.message || "Login page content is unavailable.");
+      }
+      document.querySelectorAll("[data-login-content]").forEach((element) => {
+        const value = data.settings[element.dataset.loginContent];
+        if (typeof value === "string") element.textContent = value;
+      });
+    })
+    .catch((error) => console.warn("Could not load editable login page content.", error));
+
   // --------------------------------------------------------
   // ELEMENTS
   // --------------------------------------------------------
@@ -19,6 +38,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginButton = document.getElementById("loginButton");
 
   const emailInput = document.getElementById("email");
+  const formPanel = document.querySelector(".form-panel");
+
+  if (formPanel && loginForm) {
+    loginForm.addEventListener("input", () => {
+      formPanel.classList.remove("has-login-error");
+    });
+  }
 
   // --------------------------------------------------------
   // PASSWORD VISIBILITY

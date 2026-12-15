@@ -497,6 +497,11 @@ a {
     font-style: italic;
 }
 
+.brand-main h1 span.login-title-primary {
+    color: inherit;
+    font-style: normal;
+}
+
 .brand-main > p {
     max-width: 390px;
 
@@ -643,6 +648,27 @@ a {
 
     margin: auto;
     padding: 42px 0;
+}
+
+@keyframes adminLoginErrorShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+.has-login-error #adminLoginForm {
+    animation: adminLoginErrorShake 0.42s ease-in-out;
+}
+
+.has-login-error #adminLoginForm .input-wrapper {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(182, 62, 80, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .has-login-error #adminLoginForm {
+        animation: none;
+    }
 }
 
 .welcome-icon {

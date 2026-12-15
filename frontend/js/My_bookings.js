@@ -419,6 +419,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeBookingModal =
         document.getElementById("closeBookingModal");
 
+    const printBookingButton =
+        document.getElementById("printBookingDetails");
+
     const cancelBookingModal =
         document.getElementById("cancelBookingModal");
 
@@ -469,6 +472,106 @@ document.addEventListener("DOMContentLoaded", () => {
             })[character]
         );
     }
+
+    function bookingImageUrl(value) {
+        const path = String(value || "").trim();
+        if (!path) return "";
+        try {
+            const projectBase = new URL("../../", window.location.href);
+            const isAbsoluteUrl = /^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith("//");
+            const image = isAbsoluteUrl
+                ? new URL(path, window.location.href)
+                : path.startsWith(projectBase.pathname)
+                    ? new URL(path, window.location.origin)
+                    : new URL(path.replace(/^\/+/, ""), projectBase);
+            return image.origin === window.location.origin ? image.href : "";
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function renderBookingImage(path, label, className) {
+        const src = bookingImageUrl(path);
+        if (!src) return "";
+        const description = String(label || "Booking photo");
+        return `<img class="${escapeHTML(className || "booking-detail-image")} booking-image-preview-trigger" src="${escapeHTML(src)}" alt="${escapeHTML(description)}" loading="lazy" tabindex="0" role="button" title="Double-click to view full-size" aria-label="Double-click or press Enter to view full-size: ${escapeHTML(description)}">`;
+    }
+
+    const bookingImagePreview = document.createElement("div");
+    bookingImagePreview.className = "booking-image-preview";
+    bookingImagePreview.hidden = true;
+    bookingImagePreview.setAttribute("aria-hidden", "true");
+    bookingImagePreview.innerHTML =
+        '<div class="booking-image-preview-backdrop"></div><section class="booking-image-preview-dialog" role="dialog" aria-modal="true" aria-label="Booking photo preview"><button type="button" class="booking-image-preview-close" aria-label="Close photo preview"><span aria-hidden="true">&times;</span></button><img class="booking-image-preview-full" alt=""><p class="booking-image-preview-caption"></p></section>';
+    document.body.appendChild(bookingImagePreview);
+    const bookingPreviewImage = bookingImagePreview.querySelector(".booking-image-preview-full");
+    const bookingPreviewCaption = bookingImagePreview.querySelector(".booking-image-preview-caption");
+    const bookingPreviewClose = bookingImagePreview.querySelector(".booking-image-preview-close");
+    let bookingPreviewReturnFocus = null;
+    let bookingPreviewCloseTimer = 0;
+
+    function closeBookingImagePreview() {
+        if (bookingImagePreview.hidden) return;
+        bookingImagePreview.classList.remove("is-open");
+        bookingImagePreview.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("booking-image-preview-open");
+        window.clearTimeout(bookingPreviewCloseTimer);
+        bookingPreviewCloseTimer = window.setTimeout(() => {
+            bookingImagePreview.hidden = true;
+            if (bookingPreviewReturnFocus?.isConnected) bookingPreviewReturnFocus.focus();
+            bookingPreviewReturnFocus = null;
+        }, 180);
+    }
+
+    function openBookingImagePreview(image) {
+        const source = image.currentSrc || image.src;
+        if (!source) return;
+        window.clearTimeout(bookingPreviewCloseTimer);
+        bookingPreviewReturnFocus = image;
+        bookingPreviewImage.src = source;
+        bookingPreviewImage.alt = image.alt || "Booking photo";
+        bookingPreviewCaption.textContent = image.alt || "Booking photo";
+        bookingImagePreview.hidden = false;
+        bookingImagePreview.setAttribute("aria-hidden", "false");
+        document.body.classList.add("booking-image-preview-open");
+        window.requestAnimationFrame(() => bookingImagePreview.classList.add("is-open"));
+        bookingPreviewClose.focus();
+    }
+
+    bookingImagePreview.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
+        if (
+            event.target === bookingImagePreview ||
+            event.target.classList.contains("booking-image-preview-backdrop") ||
+            event.target.closest(".booking-image-preview-close")
+        ) {
+            closeBookingImagePreview();
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if (!bookingImagePreview.hidden && event.key === "Escape") {
+            closeBookingImagePreview();
+            return;
+        }
+        if ((event.key === "Enter" || event.key === " ") && event.target instanceof Element) {
+            const image = event.target.closest(
+                "#bookingModalContent .booking-image-preview-trigger",
+            );
+            if (image) {
+                event.preventDefault();
+                openBookingImagePreview(image);
+            }
+        }
+    });
+    document.addEventListener("dblclick", event => {
+        if (!(event.target instanceof Element)) return;
+        const image = event.target.closest(
+            "#bookingModalContent .booking-image-preview-trigger",
+        );
+        if (!image) return;
+        event.preventDefault();
+        openBookingImagePreview(image);
+    });
 
     function getFirstValue(...values) {
         for (const value of values) {
@@ -1198,16 +1301,34 @@ document.addEventListener("DOMContentLoaded", () => {
             const list = Array.isArray(values) ? values : [];
             return list.length ? `<div class="booking-freebies-section"><strong>${esc(label)}</strong>${renderList(list)}</div>` : '';
         };
+        const renderPackageFreebies = (values, label) => {
+            const list = Array.isArray(booking.packageFreebieItems) && booking.packageFreebieItems.length
+                ? booking.packageFreebieItems
+                : (Array.isArray(values) ? values : []).map(name => {
+                    const matchedService = selectedServices.find(item =>
+                        String(item.name || "").trim().toLowerCase() === String(name || "").trim().toLowerCase()
+                    );
+                    return { name, image: matchedService?.image || "" };
+                });
+            if (!list.length) return "";
+            return `<div class="booking-freebies-section booking-inclusions-section"><strong>${esc(label)}</strong><div class="booking-inclusion-grid">${list.map(item => {
+                const name = typeof item === "string" ? item : String(item.name || "");
+                const image = typeof item === "string" ? "" : item.image;
+                return `<article class="booking-inclusion-card">${renderBookingImage(image, name, "booking-inclusion-image")}<span>${esc(name)}</span></article>`;
+            }).join("")}</div></div>`;
+        };
         const section = (title, rows) => `<section class="booking-detail-section"><h3>${esc(title)}</h3>${rows.filter(row => row && row.value !== '' && row.value !== null && row.value !== undefined).map(row => `<div class="booking-detail-row"><strong>${esc(row.label)}:</strong><span>${esc(row.value)}</span></div>`).join('')}</section>`;
 
         const packageName = val(booking.packageName, booking.package, pkg.name, 'Not selected');
         const packagePrice = pkg.price !== undefined ? formatTotal(pkg.price) : '';
-        const packageSection = `<section class="booking-detail-section"><h3>Wedding Package</h3><div class="booking-detail-row"><strong>${esc(packageName)}</strong><span>${esc(packagePrice || 'Selected package')}</span></div>${renderFreebies(booking.packageFreebies || pkg.freebies, 'Package Freebies')}</section>`;
+        const packageImage = booking.packageImage || selectedServices.find(item => item.category === "packages")?.image || "";
+        const packageSection = `<section class="booking-detail-section"><h3>Wedding Package</h3>${renderBookingImage(packageImage, `Wedding package: ${packageName}`, "booking-package-image")}<div class="booking-detail-row"><strong>${esc(packageName)}</strong><span>${esc(packagePrice || 'Selected package')}</span></div>${renderPackageFreebies(booking.packageFreebies || pkg.freebies, 'Package Freebies')}</section>`;
 
         const servicesToRender = selectedServices.length ? selectedServices : fallbackItems;
         const serviceSections = servicesToRender.map(item => {
             const name = item.name || item.item_name || 'Selected service';
             const category = categoryNames[item.category] || String(item.category || 'Wedding Service').replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            const image = renderBookingImage(item.image || item.image_path, `${category}: ${name}`, "booking-selected-service-image");
             const price = item.price ?? item.unit_price ?? item.line_total;
             const rows = [
                 {label:'Category', value:category},
@@ -1215,7 +1336,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 {label:'Price', value:item.packageIncluded ? 'Included in package' : (price !== undefined && price !== null ? formatTotal(price) : '')},
                 {label:'Quantity', value:item.quantity && Number(item.quantity) > 1 ? item.quantity : ''}
             ];
-            return `<section class="booking-detail-section"><h3>${esc(category)}</h3><div class="booking-detail-row"><strong>${esc(name)}</strong><span>Selected Service</span></div>${rows.map(row => row.value ? `<div class="booking-detail-row"><strong>${esc(row.label)}:</strong><span>${esc(row.value)}</span></div>` : '').join('')}${renderFreebies(item.freebies, 'Service Freebies')}</section>`;
+            return `<section class="booking-detail-section"><h3>${esc(category)}</h3>${image}<div class="booking-detail-row"><strong>${esc(name)}</strong><span>Selected Service</span></div>${rows.map(row => row.value ? `<div class="booking-detail-row"><strong>${esc(row.label)}:</strong><span>${esc(row.value)}</span></div>` : '').join('')}${renderFreebies(item.freebies, 'Service Freebies')}</section>`;
         }).join('') || `<section class="booking-detail-section"><h3>Wedding Services</h3><p>No additional services selected.</p></section>`;
 
         const exclusive = booking.exclusiveFreebies || bd.exclusiveWeddingFreebies || [];
@@ -1251,9 +1372,81 @@ document.addEventListener("DOMContentLoaded", () => {
         ].join('');
 
         bookingModalContent.innerHTML = `${detailsSections}${packageSection}${serviceSections}${exclusiveSection}`;
+        if (printBookingButton) {
+            printBookingButton.dataset.bookingId = String(booking.id ?? booking.bookingId);
+        }
         bookingDetailsModal.classList.add('active');
         bookingDetailsModal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('modal-open');
+    }
+
+    function printBookingDetails(id) {
+        const booking = findUserBookingById(id);
+        if (!booking || !bookingModalContent) {
+            showNotification("Booking details could not be found.");
+            return;
+        }
+        const popup = window.open("", "_blank");
+        if (!popup) {
+            showNotification("Please allow pop-ups to print your booking.");
+            return;
+        }
+        popup.opener = null;
+        const siteName = document.body.dataset.printSiteName || "Wedding Planner";
+        const siteLogo = bookingImageUrl(document.body.dataset.printSiteLogo || "");
+        const reference = booking.bookingCode || booking.bookingId || booking.id || "";
+        const printedAt = new Intl.DateTimeFormat("en-PH", {
+            dateStyle: "long",
+            timeStyle: "short",
+        }).format(new Date());
+        popup.document.open();
+        popup.document.write(`<!doctype html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width,initial-scale=1">
+              <title>${escapeHTML(siteName)} · Booking ${escapeHTML(reference)}</title>
+              <style>
+                *{box-sizing:border-box}
+                body{max-width:980px;margin:32px auto;padding:0 24px;color:#40343a;font:14px/1.55 "DM Sans",Arial,sans-serif}
+                .print-brand{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid #c7a66a}
+                .print-brand img{width:64px;height:64px;object-fit:contain}
+                .print-brand strong{display:block;color:#593b49;font:600 23px/1.2 Georgia,serif}
+                .print-brand small{display:block;margin-top:5px;color:#786b73;font-size:10px;letter-spacing:.11em;text-transform:uppercase}
+                .print-heading{display:flex;justify-content:space-between;gap:20px;margin:24px 0}
+                .print-heading h1{margin:0 0 5px;color:#593b49;font:600 26px/1.2 Georgia,serif}
+                .print-heading p{margin:0;color:#786b73}
+                .booking-detail-section{margin:14px 0;padding:16px;border:1px solid #eadfe2;border-radius:12px;break-inside:avoid}
+                .booking-detail-section h3{margin:0 0 10px;color:#8f3655;font:600 17px Georgia,serif}
+                .booking-detail-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #f1e9eb}
+                .booking-detail-row:last-child{border-bottom:0}
+                .booking-detail-row span{text-align:right}
+                .booking-detail-image{display:block;width:min(100%,360px);max-height:230px;margin:0 0 12px;border-radius:10px;object-fit:cover}
+                .booking-inclusion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+                .booking-inclusion-card{overflow:hidden;border:1px solid #eadfe2;border-radius:10px;background:#fff}
+                .booking-inclusion-card img{display:block;width:100%;height:130px;object-fit:cover}
+                .booking-inclusion-card span{display:block;padding:8px;color:#593b49;font-size:11px}
+                .booking-freebies-section{margin-top:12px;padding-top:10px;border-top:1px solid #eadfe2}
+                .booking-freebies-section strong{color:#8f3655}
+                .booking-freebies-section ul{margin:8px 0 0;padding-left:20px}
+                .print-footer{margin-top:28px;padding-top:12px;border-top:1px solid #eadfe2;color:#786b73;font-size:11px}
+                @media print{body{margin:12mm auto;padding:0}.print-heading{break-inside:avoid}}
+                @media(max-width:600px){body{margin:16px;padding:0}.booking-inclusion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+              </style>
+            </head>
+            <body>
+              <header class="print-brand">${siteLogo ? `<img src="${escapeHTML(siteLogo)}" alt="${escapeHTML(siteName)} logo">` : ""}<span><strong>${escapeHTML(siteName)}</strong><small>Wedding Planner · Siargao Island</small></span></header>
+              <div class="print-heading"><div><h1>Wedding Booking Details</h1><p>Reservation reference: <strong>${escapeHTML(reference)}</strong></p></div><p>Printed ${escapeHTML(printedAt)}</p></div>
+              <main>${bookingModalContent.innerHTML}</main>
+              <footer class="print-footer">${escapeHTML(siteName)} · Wedding Planner · Siargao Island</footer>
+            </body>
+            </html>`);
+        popup.document.close();
+        const images = Array.from(popup.document.images);
+        Promise.all(images.map(image => image.decode().catch(() => undefined)))
+            .then(() => window.setTimeout(() => {
+                if (!popup.closed) popup.print();
+            }, 120));
     }
 
     function closeDetailsModal() {
@@ -1387,6 +1580,12 @@ document.addEventListener("DOMContentLoaded", () => {
             "click",
             closeDetailsModal
         );
+    }
+
+    if (printBookingButton) {
+        printBookingButton.addEventListener("click", () => {
+            printBookingDetails(printBookingButton.dataset.bookingId);
+        });
     }
 
     if (bookingDetailsModal) {

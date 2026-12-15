@@ -170,6 +170,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                     <p class="text-muted">Changes here save to MySQL and appear on the customer website. Use the shortcuts to jump to a section.</p>
                     <nav class="website-content-jump-links" aria-label="Website content sections">
                         <a href="#homepageTextFields">Homepage</a>
+                        <a href="#loginContent">Login pages</a>
                         <a href="#bookingContent">Booking &amp; services</a>
                         <a href="#landingContent">Landing page</a>
                         <a href="#aboutContent">About</a>
@@ -209,6 +210,26 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                         <div class="col-md-4"><label for="hpStatVenues">Luxury Venues</label><input id="hpStatVenues" class="form-control" type="number" min="0" max="999999"></div>
                         <div class="col-md-4"><label for="hpStatSatisfaction">Client Satisfaction (%)</label><input id="hpStatSatisfaction" class="form-control" type="number" min="0" max="100"></div>
                         <div class="col-md-4"><label for="hpStatPackages">Exclusive Packages</label><input id="hpStatPackages" class="form-control" type="number" min="0" max="999999"></div>
+                    </div>
+                    <hr>
+                    <h4 id="loginContent">Customer &amp; Admin Login Pages</h4>
+                    <p class="text-muted small">Edit the wedding-themed copy shown on the customer and admin sign-in pages. The existing website name and logo remain shared across the site.</p>
+                    <div class="row g-3">
+                        <div class="col-12"><h5 class="mt-2">Customer login</h5></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerEyebrow">Eyebrow</label><input id="hpLoginCustomerEyebrow" class="form-control" maxlength="120" data-homepage-setting="login_customer_eyebrow"></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerTitle">Title (first line)</label><input id="hpLoginCustomerTitle" class="form-control" maxlength="180" data-homepage-setting="login_customer_title"></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerTitleAccent">Title (accent line)</label><input id="hpLoginCustomerTitleAccent" class="form-control" maxlength="180" data-homepage-setting="login_customer_title_accent"></div>
+                        <div class="col-12"><label for="hpLoginCustomerDescription">Description</label><textarea id="hpLoginCustomerDescription" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_customer_description"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerQuote">Quote</label><textarea id="hpLoginCustomerQuote" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_customer_quote"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerLocation">Location</label><input id="hpLoginCustomerLocation" class="form-control" maxlength="180" data-homepage-setting="login_customer_location"></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerFooter">Footer tagline</label><input id="hpLoginCustomerFooter" class="form-control" maxlength="180" data-homepage-setting="login_customer_footer"></div>
+                        <div class="col-12"><h5 class="mt-2">Admin login</h5></div>
+                        <div class="col-md-6"><label for="hpLoginAdminEyebrow">Eyebrow</label><input id="hpLoginAdminEyebrow" class="form-control" maxlength="120" data-homepage-setting="login_admin_eyebrow"></div>
+                        <div class="col-md-6"><label for="hpLoginAdminTitle">Title (first line)</label><input id="hpLoginAdminTitle" class="form-control" maxlength="180" data-homepage-setting="login_admin_title"></div>
+                        <div class="col-md-6"><label for="hpLoginAdminTitleAccent">Title (accent line)</label><input id="hpLoginAdminTitleAccent" class="form-control" maxlength="180" data-homepage-setting="login_admin_title_accent"></div>
+                        <div class="col-12"><label for="hpLoginAdminDescription">Description</label><textarea id="hpLoginAdminDescription" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_admin_description"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginAdminQuote">Quote</label><textarea id="hpLoginAdminQuote" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_admin_quote"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginAdminLocation">Location</label><input id="hpLoginAdminLocation" class="form-control" maxlength="180" data-homepage-setting="login_admin_location"></div>
                     </div>
                     <hr>
                     <h4 id="bookingContent">Booking &amp; Services Section Content</h4>

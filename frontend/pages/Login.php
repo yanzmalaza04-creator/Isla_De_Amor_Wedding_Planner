@@ -123,7 +123,7 @@ if ($sessionUser !== null) {
         rel="stylesheet">
 
     <!-- LOGIN CSS -->
-    <link rel="stylesheet" href="../css/Login.css?v=auth-theme-1">
+    <link rel="stylesheet" href="../css/Login.css?v=20261215-login-content-settings">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
 
     <!-- GOOGLE FONTS -->
@@ -251,19 +251,17 @@ if ($sessionUser !== null) {
 
                     <p class="eyebrow">
                         <span class="eyebrow-line"></span>
-                        WEDDING CONCIERGE
+                        <span data-login-content="login_customer_eyebrow">WEDDING CONCIERGE</span>
                         <span class="eyebrow-line"></span>
                     </p>
 
                     <h1>
-                        Your Dream Wedding,
-                        <span>Our Passion.</span>
+                        <span class="login-title-primary" data-login-content="login_customer_title">Your Dream Wedding,</span>
+                        <span data-login-content="login_customer_title_accent">Our Passion.</span>
                     </h1>
 
-                    <p class="hero-description">
-                        Create beautiful memories with a celebration
-                        designed just for you. Discover your dream
-                        island wedding with <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?>.
+                    <p class="hero-description" data-login-content="login_customer_description">
+                        Create beautiful memories with a celebration designed just for you. Discover your dream island wedding with Isla De Amor.
                     </p>
 
                     <div class="hero-features">
@@ -305,7 +303,7 @@ if ($sessionUser !== null) {
 
                     <div class="hero-quote">
                         <i class="fa-solid fa-quote-left"></i>
-                        <p>
+                        <p data-login-content="login_customer_quote">
                             The beginning of forever starts with a beautiful dream.
                         </p>
                     </div>
@@ -315,12 +313,12 @@ if ($sessionUser !== null) {
                 <div class="hero-footer">
                     <span>
                         <i class="fa-solid fa-location-dot"></i>
-                        Siargao Island, Philippines
+                        <span data-login-content="login_customer_location">Siargao Island, Philippines</span>
                     </span>
 
                     <span>
                         <i class="fa-solid fa-heart"></i>
-                        Made for your forever
+                        <span data-login-content="login_customer_footer">Made for your forever</span>
                     </span>
                 </div>
 
@@ -682,7 +680,7 @@ if ($sessionUser !== null) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- LOGIN SYSTEM -->
-    <script src="../js/Login.js?v=20261206-reveal"></script>
+    <script src="../js/Login.js?v=20261215-login-content-settings"></script>
 
     <!-- FRONTEND POLISH -->
 </body>

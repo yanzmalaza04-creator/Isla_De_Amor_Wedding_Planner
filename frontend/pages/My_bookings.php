@@ -32,7 +32,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <!-- MY BOOKINGS CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/My_bookings.css?v=20261212-payment-form">
+    <link rel="stylesheet" href="../css/My_bookings.css?v=20261215-booking-photos-print">
 
     <!-- GOOGLE FONTS -->
     <link
@@ -48,7 +48,9 @@ if (empty($_SESSION['csrf_token'])) {
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
 </head>
 
-<body>
+<body
+    data-print-site-name="<?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?>"
+    data-print-site-logo="<?= htmlspecialchars(app_site_logo_url(), ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- BACKGROUND -->
     <div class="light-pillar-background" aria-hidden="true">
@@ -520,6 +522,10 @@ if (empty($_SESSION['csrf_token'])) {
 
             <h2 id="bookingModalTitle">Booking Details</h2>
 
+            <button type="button" class="booking-modal-print" id="printBookingDetails">
+                <i class="fa-solid fa-print" aria-hidden="true"></i> Print booking
+            </button>
+
             <div id="bookingModalContent">
                 <!-- Booking details are rendered by My_bookings.js -->
             </div>
@@ -585,7 +591,7 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- Load booking logic first. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_bookings.js?v=20261211-cancellation-email" defer></script>
+    <script src="../js/My_bookings.js?v=20261215-booking-photos-print" defer></script>
     <script src="../js/Home_page.js?v=20261206-reveal" defer></script>
 
 </body>

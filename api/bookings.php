@@ -230,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $verifiedExpression = paymentVerifiedSql('p', paymentRefundsAvailable($pdo));
         $unknownExpression = paymentUnknownSql('p');
         $stmt = $pdo->prepare(
-            "SELECT id, booking_code, client_name, client_email, client_phone,
+            "SELECT id, package_id, booking_code, client_name, client_email, client_phone,
                     package_name, wedding_date, wedding_type, event_time,
                     venue_name, gown_name, suit_name, theme, guest_count,
                     special_requests, subtotal, total_amount, status, venue_address, extra_data,
@@ -251,10 +251,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $ids = array_map(static fn($row) => (int)$row['id'], $bookings);
             $placeholders = implode(',', array_fill(0, count($ids), '?'));
             $itemStmt = $pdo->prepare(
-                "SELECT booking_id, service_id, item_name, category, quantity, unit_price, line_total
-                 FROM booking_items
+                "SELECT bi.booking_id, bi.service_id, bi.item_name, bi.category,
+                        bi.quantity, bi.unit_price, bi.line_total,
+                        COALESCE(NULLIF(s.image_path, ''), NULLIF(p.image_path, '')) AS image_path
+                 FROM booking_items bi
+                 LEFT JOIN services s ON s.id = bi.service_id
+                 LEFT JOIN bookings item_booking ON item_booking.id = bi.booking_id
+                 LEFT JOIN packages p ON bi.category = 'packages' AND p.id = item_booking.package_id
                  WHERE booking_id IN ($placeholders)
-                 ORDER BY id"
+                 ORDER BY bi.id"
             );
             $itemStmt->execute($ids);
             foreach ($itemStmt->fetchAll() as $item) {
@@ -265,16 +270,121 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     'quantity'   => (int)$item['quantity'],
                     'unit_price' => (float)$item['unit_price'],
                     'line_total' => (float)$item['line_total'],
+                    'image'      => (string)($item['image_path'] ?? ''),
                     'freebies' => [],
                 ];
             }
         }
+
+        $packageCatalogById = [];
+        $packageIds = array_values(array_unique(array_filter(
+            array_map(static fn($row) => (int)($row['package_id'] ?? 0), $bookings),
+            static fn($id) => $id > 0
+        )));
+        if ($packageIds) {
+            $packagePlaceholders = implode(',', array_fill(0, count($packageIds), '?'));
+            $packageStmt = $pdo->prepare(
+                "SELECT p.id, p.image_path,
+                        (SELECT s.extra_data
+                         FROM services s
+                         WHERE s.category = 'packages'
+                           AND s.status = 'published'
+                           AND (
+                               s.service_key = CONCAT('pkg-', p.package_code)
+                               OR s.service_key = p.package_code
+                               OR s.name = p.name
+                           )
+                         ORDER BY CASE
+                             WHEN s.service_key = CONCAT('pkg-', p.package_code) THEN 0
+                             WHEN s.service_key = p.package_code THEN 1
+                             ELSE 2
+                         END, s.id
+                         LIMIT 1) AS extra_data
+                 FROM packages p
+                 WHERE p.id IN ($packagePlaceholders)"
+            );
+            $packageStmt->execute($packageIds);
+            foreach ($packageStmt->fetchAll(PDO::FETCH_ASSOC) as $packageRow) {
+                $packageCatalogById[(int)$packageRow['id']] = $packageRow;
+            }
+        }
+
+        $normalizeImageName = static function (string $name): string {
+            $name = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+            $name = str_replace('&', ' and ', $name);
+            return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $name) ?? '');
+        };
+        $resolveImagePath = static function (mixed $path): string {
+            if (!is_string($path)) return '';
+            $path = str_replace('\\', '/', ltrim(trim($path), '/'));
+            if ($path === '' || in_array('..', explode('/', $path), true) || !is_file(app_path($path))) return '';
+            return url($path);
+        };
+        $fallbackInclusionImage = static function (string $name) use ($resolveImagePath): string {
+            $rules = [
+                ['/firework|celebration|romantic/', 'images/nuptials.jpg'],
+                ['/bouquet|boutonniere|flower|floral/', 'images/decoration_styling2.jpg'],
+                ['/flower girl|gown|bridal|bride|dress/', 'images/garden_ceremony_gown.jpg'],
+                ['/groom|suit|boys?|tuxedo|bow tie|formal attire/', 'images/classic_black_suit.jpg'],
+                ['/garden|venue|estate|ceremony|lawn|reception/', 'images/garden_estate.jpg'],
+                ['/photo|photography|videography|video/', 'images/photography_videography.jpg'],
+                ['/coordination|coordinator|planning|planner/', 'images/on_the_day_coordination1.jpg'],
+                ['/decor|decoration|styling|setup/', 'images/decoration_styling.jpg'],
+                ['/catering|buffet|food|meal|dining|cuisine/', 'images/premium_buffet.jpg'],
+                ['/cake|dessert/', 'images/premium_buffet1.jpg'],
+                ['/hair|hairstyle/', 'images/classic_bridal_gown3.jpg'],
+                ['/shoe|accessor|jewelry|filipino/', 'images/classic_filipino_set.jpg'],
+            ];
+            foreach ($rules as [$pattern, $path]) {
+                if (preg_match($pattern, strtolower($name)) === 1) {
+                    $imageUrl = $resolveImagePath($path);
+                    if ($imageUrl !== '') return $imageUrl;
+                }
+            }
+            return $resolveImagePath('images/services.jpg');
+        };
 
         $payload = [];
         foreach ($bookings as $row) {
             $extra = json_decode((string)($row['extra_data'] ?? ''), true);
             $bookingDetails = is_array($extra['bookingDetails'] ?? null) ? $extra['bookingDetails'] : [];
             $serviceSnapshots = is_array($bookingDetails['selectedServices'] ?? null) ? $bookingDetails['selectedServices'] : [];
+            $serviceImagesByName = [];
+            foreach ($serviceSnapshots as $snapshot) {
+                if (!is_array($snapshot) || !is_string($snapshot['name'] ?? null)) continue;
+                $image = $resolveImagePath($snapshot['image'] ?? '');
+                $nameKey = $normalizeImageName($snapshot['name']);
+                if ($image !== '' && $nameKey !== '') {
+                    $serviceImagesByName[$nameKey] = $image;
+                }
+            }
+            $packageCatalog = $packageCatalogById[(int)($row['package_id'] ?? 0)] ?? [];
+            $packageImage = $resolveImagePath($packageCatalog['image_path'] ?? '');
+            $packageExtraData = json_decode((string)($packageCatalog['extra_data'] ?? ''), true);
+            $inclusionImages = is_array($packageExtraData['inclusion_images'] ?? null)
+                ? $packageExtraData['inclusion_images']
+                : [];
+            $packageImagesByName = [];
+            foreach ($inclusionImages as $inclusionName => $imagePath) {
+                if (!is_string($inclusionName)) continue;
+                $nameKey = $normalizeImageName($inclusionName);
+                $image = $resolveImagePath($imagePath);
+                if ($nameKey !== '' && $image !== '') {
+                    $packageImagesByName[$nameKey] = $image;
+                }
+            }
+            $packageFreebies = is_array($bookingDetails['weddingPackage']['freebies'] ?? null)
+                ? array_values(array_filter($bookingDetails['weddingPackage']['freebies'], 'is_string'))
+                : [];
+            $packageFreebieItems = array_map(static function (string $name) use ($normalizeImageName, $packageImagesByName, $serviceImagesByName, $fallbackInclusionImage): array {
+                $nameKey = $normalizeImageName($name);
+                return [
+                    'name' => $name,
+                    'image' => $packageImagesByName[$nameKey]
+                        ?? $serviceImagesByName[$nameKey]
+                        ?? $fallbackInclusionImage($name),
+                ];
+            }, $packageFreebies);
             $freebiesByService = [];
             foreach ($serviceSnapshots as $snapshot) {
                 $freebiesByService[(string)($snapshot['id'] ?? '')] = $snapshot['freebies'] ?? [];
@@ -282,6 +392,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             $bookingItems = $itemsByBooking[(int)$row['id']] ?? [];
             foreach ($bookingItems as &$bookingItem) {
                 $itemId = (string)($bookingItem['service_id'] ?? '');
+                $itemNameKey = $normalizeImageName((string)($bookingItem['name'] ?? ''));
+                $bookingItem['image'] = $resolveImagePath($bookingItem['image'] ?? '')
+                    ?: ($serviceImagesByName[$itemNameKey] ?? '');
+                if ($bookingItem['image'] === '' && ($bookingItem['category'] ?? '') === 'packages') {
+                    $bookingItem['image'] = $packageImage;
+                }
                 if ($itemId !== '' && isset($freebiesByService[$itemId])) {
                     $bookingItem['freebies'] = $freebiesByService[$itemId];
                 } elseif (($bookingItem['category'] ?? '') === 'packages') {
@@ -316,6 +432,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 'phone'            => (string)($row['client_phone'] ?? ''),
                 'package'          => (string)($row['package_name'] ?? ''),
                 'packageName'      => (string)($row['package_name'] ?? ''),
+                'packageImage'     => $packageImage,
                 'weddingDate'      => (string)($row['wedding_date'] ?? ''),
                 'weddingType'      => (string)($row['wedding_type'] ?? ''),
                 'eventTime'        => (string)($row['event_time'] ?? ''),
@@ -330,7 +447,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 'otherServices' => array_values(array_map(static fn($v) => (string)($v['name'] ?? ''), $bookingDetails['additionalWeddingServices'] ?? [])),
                 'honeymoonExperience' => array_values(array_map(static fn($v) => (string)($v['name'] ?? ''), $bookingDetails['honeymoonExperience'] ?? [])),
                 'romanticExtras' => array_values(array_map(static fn($v) => (string)($v['name'] ?? ''), $bookingDetails['specialRomanticExtras'] ?? [])),
-                'packageFreebies' => $bookingDetails['weddingPackage']['freebies'] ?? [],
+                'packageFreebies' => $packageFreebies,
+                'packageFreebieItems' => $packageFreebieItems,
                 'exclusiveFreebies' => $bookingDetails['exclusiveWeddingFreebies'] ?? [],
                 'loveStory' => (string)($bookingDetails['loveStory'] ?? ''),
                 'loveMeter' => (int)($bookingDetails['yourLoveMeter'] ?? 0),

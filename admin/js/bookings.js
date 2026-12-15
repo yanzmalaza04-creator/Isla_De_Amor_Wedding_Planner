@@ -207,10 +207,19 @@ $(function () {
       ["Notes", booking.notes],
     ].filter(([, value]) => value !== undefined && value !== null && value !== "");
     const items = Array.isArray(details.selectedServices) ? details.selectedServices : booking.items || [];
-    const photos = items.map((item) => {
+    const packageFreebiePhotos = Array.isArray(booking.packageFreebieItems)
+      ? booking.packageFreebieItems
+      : [];
+    const photoItems = [...items, ...packageFreebiePhotos];
+    const seenPhotos = new Set();
+    const photos = photoItems.map((item) => {
       const source = bookingImageUrl(item.image || item.image_path);
+      const name = String(item.name || "Selected wedding service");
+      const photoKey = `${source}|${name}`;
+      if (!source || seenPhotos.has(photoKey)) return "";
+      seenPhotos.add(photoKey);
       return source
-        ? `<figure><img src="${escapeHtml(source)}" alt="${escapeHtml(item.name || "Selected wedding service")}"><figcaption>${escapeHtml(item.name || "Selected wedding service")}</figcaption></figure>`
+        ? `<figure><img src="${escapeHtml(source)}" alt="${escapeHtml(name)}"><figcaption>${escapeHtml(name)}</figcaption></figure>`
         : "";
     }).join("");
     const popup = window.open("", "_blank");
@@ -246,7 +255,7 @@ $(function () {
     </style></head><body><header class="brand">${siteLogo ? `<img src="${escapeHtml(siteLogo)}" alt="${escapeHtml(siteName)} logo">` : ""}<span class="brand-name">${escapeHtml(siteName)}<small>Wedding Planner · Siargao Island</small></span></header>
       <div class="heading"><div><h1>Wedding Booking Details</h1><p>Reservation reference: <strong>${escapeHtml(booking.code || booking.id || "—")}</strong></p></div><p class="printed-at">Printed ${escapeHtml(printedAt)}</p></div>
       <table><tbody>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</tbody></table>
-      ${photos ? `<section><h2>Selected service photos</h2>${photos}</section>` : ""}
+      ${photos ? `<section><h2>Selected service and package inclusion photos</h2>${photos}</section>` : ""}
       <footer>${escapeHtml(siteName)} · Wedding Planner · Siargao Island</footer>
       <script>window.addEventListener("load",function(){window.print();});<\/script></body></html>`);
     popup.document.close();

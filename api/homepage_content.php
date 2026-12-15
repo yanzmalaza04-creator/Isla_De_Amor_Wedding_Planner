@@ -36,6 +36,19 @@ try {
   if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $settings=[
       'site_name'=>app_site_name(),
+      'login_customer_eyebrow'=>'WEDDING CONCIERGE',
+      'login_customer_title'=>'Your Dream Wedding,',
+      'login_customer_title_accent'=>'Our Passion.',
+      'login_customer_description'=>'Create beautiful memories with a celebration designed just for you. Discover your dream island wedding with Isla De Amor.',
+      'login_customer_quote'=>'The beginning of forever starts with a beautiful dream.',
+      'login_customer_location'=>'Siargao Island, Philippines',
+      'login_customer_footer'=>'Made for your forever',
+      'login_admin_eyebrow'=>'THE ART OF CELEBRATION',
+      'login_admin_title'=>'Every Love Story',
+      'login_admin_title_accent'=>'Deserves a Beautiful Beginning.',
+      'login_admin_description'=>'Manage meaningful moments, create unforgettable celebrations, and bring every dream wedding to life.',
+      'login_admin_quote'=>'Where timeless elegance meets island romance.',
+      'login_admin_location'=>'SIARGAO ISLAND, PHILIPPINES',
       'booking_theme_title'=>'Choose Your Wedding Theme',
       'booking_theme_options'=>"Garden Romance\nTropical Beach\nRoyal Luxury\nModern Elegant",
       'freebies_title'=>'Exclusive Wedding Freebies',
@@ -186,7 +199,7 @@ try {
     hpJson(200,['success'=>true,'message'=>'Homepage image updated. Refresh the customer homepage to see the change.','image_key'=>$key,'image_url'=>url($relativePath)]);
   }
   $themeDefaults=app_theme_defaults();
-  $allowed=array_merge(['site_name','hero_eyebrow','hero_title','services_eyebrow','services_title','expo_title','expo_description','expo_date','stat_weddings','stat_venues','stat_satisfaction','stat_packages','booking_theme_title','booking_theme_options','freebies_title','freebies_description','freebies_items','inspiration_eyebrow','inspiration_description','inspiration_title','inspiration_title_accent','experience_eyebrow','experience_label','experience_title','experience_title_accent','experience_description','isla_eyebrow','isla_title','isla_title_accent','isla_description','promise_eyebrow','promise_title','promise_title_accent','promise_title_final','promise_description','freebies_eyebrow','featured_eyebrow','featured_title','featured_description','contact_eyebrow','contact_title','contact_description','contact_location_line1','contact_location_line2','contact_location_line3','contact_phone_1','contact_phone_2','contact_email_1','contact_email_2','contact_hours_weekdays','contact_hours_saturday','contact_hours_sunday','contact_social_title','contact_social_description','contact_facebook_url','contact_instagram_url','contact_tiktok_url','about_eyebrow','about_title','about_description','story_title','story_description','mission_title','mission_description','vision_title','vision_description'],array_keys($themeDefaults));
+  $allowed=array_merge(['site_name','login_customer_eyebrow','login_customer_title','login_customer_title_accent','login_customer_description','login_customer_quote','login_customer_location','login_customer_footer','login_admin_eyebrow','login_admin_title','login_admin_title_accent','login_admin_description','login_admin_quote','login_admin_location','hero_eyebrow','hero_title','services_eyebrow','services_title','expo_title','expo_description','expo_date','stat_weddings','stat_venues','stat_satisfaction','stat_packages','booking_theme_title','booking_theme_options','freebies_title','freebies_description','freebies_items','inspiration_eyebrow','inspiration_description','inspiration_title','inspiration_title_accent','experience_eyebrow','experience_label','experience_title','experience_title_accent','experience_description','isla_eyebrow','isla_title','isla_title_accent','isla_description','promise_eyebrow','promise_title','promise_title_accent','promise_title_final','promise_description','freebies_eyebrow','featured_eyebrow','featured_title','featured_description','contact_eyebrow','contact_title','contact_description','contact_location_line1','contact_location_line2','contact_location_line3','contact_phone_1','contact_phone_2','contact_email_1','contact_email_2','contact_hours_weekdays','contact_hours_saturday','contact_hours_sunday','contact_social_title','contact_social_description','contact_facebook_url','contact_instagram_url','contact_tiktok_url','about_eyebrow','about_title','about_description','story_title','story_description','mission_title','mission_description','vision_title','vision_description'],array_keys($themeDefaults));
   if (array_key_exists('site_name', $input['settings'] ?? [])) {
     $siteName = $input['settings']['site_name'];
     if (!is_string($siteName)) hpJson(422,['success'=>false,'message'=>'The website name must be submitted as text.']);

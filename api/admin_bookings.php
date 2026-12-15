@@ -133,6 +133,29 @@ try {
             if ($path === '' || in_array('..', explode('/', $path), true) || !is_file(app_path($path))) return '';
             return url($path);
         };
+        $fallbackInclusionImage = static function (string $name) use ($resolveImagePath): string {
+            $rules = [
+                ['/firework|celebration|romantic/', 'images/nuptials.jpg'],
+                ['/bouquet|boutonniere|flower|floral/', 'images/decoration_styling2.jpg'],
+                ['/flower girl|gown|bridal|bride|dress/', 'images/garden_ceremony_gown.jpg'],
+                ['/groom|suit|boys?|tuxedo|bow tie|formal attire/', 'images/classic_black_suit.jpg'],
+                ['/garden|venue|estate|ceremony|lawn|reception/', 'images/garden_estate.jpg'],
+                ['/photo|photography|videography|video/', 'images/photography_videography.jpg'],
+                ['/coordination|coordinator|planning|planner/', 'images/on_the_day_coordination1.jpg'],
+                ['/decor|decoration|styling|setup/', 'images/decoration_styling.jpg'],
+                ['/catering|buffet|food|meal|dining|cuisine/', 'images/premium_buffet.jpg'],
+                ['/cake|dessert/', 'images/premium_buffet1.jpg'],
+                ['/hair|hairstyle/', 'images/classic_bridal_gown3.jpg'],
+                ['/shoe|accessor|jewelry|filipino/', 'images/classic_filipino_set.jpg'],
+            ];
+            foreach ($rules as [$pattern, $path]) {
+                if (preg_match($pattern, strtolower($name)) === 1) {
+                    $imageUrl = $resolveImagePath($path);
+                    if ($imageUrl !== '') return $imageUrl;
+                }
+            }
+            return $resolveImagePath('images/services.jpg');
+        };
         foreach ($pdo->query("SELECT name, image_path, gallery_images FROM services WHERE status = 'published' AND category <> 'packages'") as $serviceImage) {
             $nameKey = $normalizeImageName((string)$serviceImage['name']);
             if ($nameKey === '') continue;
@@ -196,11 +219,13 @@ try {
             $packageFreebies = is_array($bookingDetails['weddingPackage']['freebies'] ?? null)
                 ? array_values(array_filter($bookingDetails['weddingPackage']['freebies'], 'is_string'))
                 : [];
-            $packageFreebieItems = array_map(static function (string $name) use ($normalizeImageName, $packageImagesByName, $serviceImagesByName): array {
+            $packageFreebieItems = array_map(static function (string $name) use ($normalizeImageName, $packageImagesByName, $serviceImagesByName, $fallbackInclusionImage): array {
                 $nameKey = $normalizeImageName($name);
                 return [
                     'name' => $name,
-                    'image' => $packageImagesByName[$nameKey] ?? $serviceImagesByName[$nameKey] ?? '',
+                    'image' => $packageImagesByName[$nameKey]
+                        ?? $serviceImagesByName[$nameKey]
+                        ?? $fallbackInclusionImage($name),
                 ];
             }, $packageFreebies);
             $serviceSnapshots = is_array($bookingDetails['selectedServices'] ?? null) ? $bookingDetails['selectedServices'] : [];

@@ -267,15 +267,6 @@ if ($action === 'rsvp') {
             ]);
         }
 
-        $adminNotify = $pdo->prepare(
-            "INSERT INTO admin_notifications (title, body, type, link)
-             VALUES (:title, :body, 'invitation', :link)"
-        );
-        $adminNotify->execute([
-            'title' => 'Wedding Invitation RSVP',
-            'body' => $name . ' ' . $attendance . ' a wedding invitation.',
-            'link' => '../pages/Invitations_admin.php',
-        ]);
         $pdo->commit();
 
         ivJson(200, [
