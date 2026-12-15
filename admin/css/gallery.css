@@ -2913,10 +2913,10 @@ body.dark-mode.admin-page .admin-page-header .theme-toggle:hover {
 
 @media (max-width: 380px) {
   .gallery-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .gallery-grid .gallery-card img {
-    height: 205px;
+    height: 150px;
   }
 }
 

@@ -303,9 +303,9 @@ if (!is_string($csrfToken) || $csrfToken === '') {
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/dashboard.css?v=20261209-reports">
+    <link rel="stylesheet" href="../css/dashboard.css?v=20261215-mobile-card-grid">
     <link rel="stylesheet" href="../css/notifications.css?v=20261210-shared-sidebar-counts">
-    <link rel="stylesheet" href="../css/reports.css?v=20261212-report-analytics">
+    <link rel="stylesheet" href="../css/reports.css?v=20261215-mobile-card-grid">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
 

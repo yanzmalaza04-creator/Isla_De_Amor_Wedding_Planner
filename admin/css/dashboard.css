@@ -3076,7 +3076,7 @@ body.dark-mode.admin-page .admin-page-header .theme-toggle:hover {
 
 @media (max-width: 480px) {
   .dashboard-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .service-summary-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3676,3 +3676,29 @@ body.dark-mode
     }
     .sidebar-count[hidden] { display: none !important; }
     .sidebar-menu a .nav-current { margin-left: 4px; }
+
+@media (max-width: 480px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dashboard-grid .dashboard-panel {
+    padding: 12px;
+  }
+  .dashboard-grid .dashboard-activity-filters {
+    align-items: stretch;
+  }
+  .dashboard-grid .dashboard-activity-filters label,
+  .dashboard-grid .dashboard-activity-filters :is(select, input, button) {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .dashboard-grid .status-list > div {
+    gap: 6px;
+    padding: 9px 7px;
+    font-size: 11px;
+  }
+  .dashboard-grid .status-key {
+    gap: 5px;
+  }
+}

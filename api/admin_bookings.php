@@ -491,8 +491,17 @@ try {
                     'completed' => 'Your wedding booking is marked completed.',
                     'pending' => 'Your booking is awaiting confirmation.',
                 ];
+                $notificationTitle = 'Booking ' . strtoupper($status) . ' · ' . $bookingRow['booking_code'];
+                $notificationBody = $labels[$status] ?? 'Your booking status was updated.';
+                if ($status === 'completed') {
+                    $clientName = trim((string)$bookingRow['client_name']);
+                    $notificationTitle = 'Congratulations from Isla De Amor!';
+                    $notificationBody = 'Congratulations, ' . $clientName
+                        . '! Your wedding booking has been marked complete. Thank you for trusting Isla De Amor to be part of your special day. '
+                        . 'Wishing you both a lifetime of love and happiness. — The Isla De Amor Team';
+                }
                 $pdo->prepare('INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,?,0)')
-                    ->execute([(int)$bookingRow['user_id'], 'Booking ' . strtoupper($status) . ' · ' . $bookingRow['booking_code'], $labels[$status] ?? 'Your booking status was updated.', 'booking', 'My_bookings.php#booking-' . (int)$bookingId]);
+                    ->execute([(int)$bookingRow['user_id'], $notificationTitle, $notificationBody, 'booking', 'My_bookings.php#booking-' . (int)$bookingId]);
             }
             if (in_array($status, ['confirmed', 'cancelled'], true)) {
                 $title = $status === 'confirmed' ? 'Booking Confirmed' : 'Booking Cancelled';

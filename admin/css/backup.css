@@ -655,7 +655,30 @@ body.dark-mode.admin-page .backup-reset-card h2 {
     padding: 20px 14px;
   }
   .backup-options {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .backup-options article {
+    padding: 12px 8px;
+  }
+  .backup-options article > i {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .backup-options h3 {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .backup-options p {
+    min-height: 0;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .backup-create {
+    width: 100%;
+    padding: 8px 4px;
+    font-size: 10px;
+    line-height: 1.3;
   }
   .backup-page .admin-page-header {
     align-items: flex-start;
