@@ -395,6 +395,7 @@ $(function () {
       confirmed: allBookings.filter((b) => (b.status || "").toLowerCase() === "confirmed").length,
       pending: allBookings.filter((b) => (b.status || "").toLowerCase() === "pending").length,
       cancelled: allBookings.filter((b) => ["cancelled", "rejected"].includes((b.status || "").toLowerCase())).length,
+      completed: allBookings.filter((b) => (b.status || "").toLowerCase() === "completed").length,
     };
     Object.entries(statusCounts).forEach(([status, count]) => {
       $(`[data-booking-count="${status}"]`).text(count);
@@ -456,16 +457,18 @@ $(function () {
         $(
           '<button class="details-btn" type="button" title="View details" aria-expanded="false"><i class="fa-solid fa-circle-info"></i></button>',
         ).appendTo($actions);
-        $(
-          '<button type="button" class="approve-btn" title="Confirm"><i class="fa-solid fa-check"></i></button>',
-        )
-          .attr("data-id", id)
-          .appendTo($actions);
-        $(
-          '<button type="button" class="cancel-btn" title="Cancel"><i class="fa-solid fa-xmark"></i></button>',
-        )
-          .attr("data-id", id)
-          .appendTo($actions);
+        if (status.toLowerCase() !== "completed") {
+          $(
+            '<button type="button" class="approve-btn" title="Confirm"><i class="fa-solid fa-check"></i></button>',
+          )
+            .attr("data-id", id)
+            .appendTo($actions);
+          $(
+            '<button type="button" class="cancel-btn" title="Cancel"><i class="fa-solid fa-xmark"></i></button>',
+          )
+            .attr("data-id", id)
+            .appendTo($actions);
+        }
         $(
           '<button type="button" class="delete-btn" title="Delete"><i class="fa-solid fa-trash"></i></button>',
         )

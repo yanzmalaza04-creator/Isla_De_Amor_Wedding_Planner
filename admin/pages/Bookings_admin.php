@@ -24,7 +24,7 @@ $islaAdminSession = admin_require_login(true);
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/bookings.css?v=20261215-package-inclusion-photos">
+    <link rel="stylesheet" href="../css/bookings.css?v=20261215-completed-bookings">
     <link rel="stylesheet" href="../css/notifications.css?v=20261210-shared-sidebar-counts">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
@@ -124,6 +124,9 @@ $islaAdminSession = admin_require_login(true);
 
                 <button class="booking-nav-btn" type="button" data-booking-filter="Cancelled">
                     <i class="fas fa-times-circle"></i> Cancelled <span class="booking-filter-count" data-booking-count="cancelled">0</span>
+                </button>
+                <button class="booking-nav-btn" type="button" data-booking-filter="Completed">
+                    <i class="fas fa-heart"></i> Completed <span class="booking-filter-count" data-booking-count="completed">0</span>
                 </button>
 
             </div>
@@ -256,7 +259,7 @@ $islaAdminSession = admin_require_login(true);
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="../js/notifications.js?v=20261210-a11y-stack"></script>
-    <script src="../js/bookings.js?v=20261215-package-inclusion-photos"></script>
+    <script src="../js/bookings.js?v=20261215-completed-bookings"></script>
 </body>
 
 </html>

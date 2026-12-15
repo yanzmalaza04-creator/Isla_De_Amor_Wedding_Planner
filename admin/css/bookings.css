@@ -860,6 +860,10 @@ body.admin-page {
   background: #eaf3ec;
   color: #52795b;
 }
+.admin-page-content .status.completed {
+  background: #e7f2ef;
+  color: #47776a;
+}
 .admin-page-content .status.pending,
 .admin-page-content .status.draft {
   background: #fbf1df;

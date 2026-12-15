@@ -22,6 +22,7 @@ if (empty($_SESSION['csrf_token'])) {
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/booking_availability.php';
 require_once __DIR__ . '/booking_email.php';
+require_once __DIR__ . '/booking_completion.php';
 require_once __DIR__ . '/payment_accounting.php';
 
 function abJson(int $status, array $payload): void
@@ -61,6 +62,7 @@ $dateLock = null;
 
 try {
     $pdo = islaDatabase();
+    bookingCompletePastDuePaid($pdo);
 
     if ($admin['role'] === 'staff') {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') abJson(403, ['success'=>false, 'message'=>'Staff may only view bookings.']);
@@ -479,6 +481,9 @@ try {
                 throw new DomainException('The booking date changed. Refresh and try again.');
             }
             $oldStatus = (string)$bookingRow['status'];
+            if ($oldStatus === 'completed' && $status !== 'completed') {
+                throw new DomainException('Completed bookings cannot be confirmed or cancelled.');
+            }
             if ($oldStatus === $status) {
                 $pdo->commit();
                 bookingReleaseDateLock($pdo, $dateLock);
@@ -545,6 +550,13 @@ try {
             $pdo->commit();
             bookingReleaseDateLock($pdo, $dateLock);
             $dateLock = null;
+            bookingCompletePastDuePaid($pdo);
+            $finalStatusStmt = $pdo->prepare('SELECT status FROM bookings WHERE id = ? LIMIT 1');
+            $finalStatusStmt->execute([(int)$bookingId]);
+            $finalStatus = $finalStatusStmt->fetchColumn();
+            if (is_string($finalStatus) && $finalStatus !== '') {
+                $status = $finalStatus;
+            }
         } catch (Throwable $txError) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $txError;
@@ -604,6 +616,7 @@ try {
         }
 
         paymentChangeStatus($pdo, (int)$payment['id'], $paymentStatus);
+        bookingCompletePastDuePaid($pdo);
 
         $emailStatus = null;
         if ($paymentStatus === 'paid') {

@@ -6,6 +6,7 @@ $admin = admin_require_login();
 
 require_once dirname(__DIR__, 2) . '/api/database.php';
 require_once dirname(__DIR__, 2) . '/api/payment_accounting.php';
+require_once dirname(__DIR__, 2) . '/api/booking_completion.php';
 
 function reportsEscape(mixed $value): string
 {
@@ -89,6 +90,7 @@ if ($reportPeriod === 'week') {
 
 try {
     $pdo = islaDatabase();
+    bookingCompletePastDuePaid($pdo);
 
     $contactStmt = $pdo->query(
         "SELECT content_key, content_value

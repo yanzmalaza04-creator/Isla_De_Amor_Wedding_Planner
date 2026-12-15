@@ -625,13 +625,13 @@ $(function () {
         cover.id = "recipientInvitationCover";
         cover.className = "recipient-invitation-cover";
         const card = document.createElement("div");
-        card.className = "recipient-cover-card";
+        card.className = "recipient-cover-card cover-design-" + safeCoverDesign(invitation.coverDesign);
         const flower = document.createElement("span"); flower.className = "recipient-cover-flower"; flower.textContent = "✿";
         const eyebrow = document.createElement("p"); eyebrow.className = "recipient-cover-eyebrow"; eyebrow.textContent = "A LITTLE NOTE FROM OUR HEARTS";
         const seal = document.createElement("div"); seal.className = "recipient-cover-seal";
         const initials = ((invitation.brideName || "B").trim()[0] || "B") + " & " + ((invitation.groomName || "G").trim()[0] || "G");
         seal.textContent = initials;
-        const heading = document.createElement("h1"); heading.textContent = "You're invited";
+        const heading = document.createElement("h1"); heading.className = "recipient-cover-title"; heading.textContent = "You're invited";
         const sub = document.createElement("p"); sub.className = "recipient-cover-subtitle"; sub.textContent = "to celebrate our love";
         const names = document.createElement("p"); names.className = "recipient-cover-names"; names.textContent = `${invitation.brideName || "Bride"}  &  ${invitation.groomName || "Groom"}`;
         const open = document.createElement("button"); open.type = "button"; open.className = "recipient-cover-open"; open.textContent = "Open Invitation ♡";
@@ -1044,6 +1044,23 @@ if (invitationId) {
             : "design-floral";
     }
 
+    function safeCoverDesign(value) {
+        const allowed = [
+            "blush-garden",
+            "ivory-heirloom",
+            "champagne-pearl",
+            "sage-estate",
+            "midnight-gold",
+            "black-tie",
+            "botanical-vows",
+            "french-romance",
+            "terracotta-sunset",
+            "modern-minimal"
+        ];
+
+        return allowed.includes(value) ? value : "blush-garden";
+    }
+
     function safeFont(value) {
         const allowed = [
             '"Playfair Display", serif',
@@ -1093,6 +1110,7 @@ if (invitationId) {
             ),
             fontStyle: safeFont($id("fontStyle").val()),
             designStyle: safeDesign($id("designStyle").val()),
+            coverDesign: safeCoverDesign($id("coverDesign").val()),
             couplePhoto: couplePhoto,
             storyPhoto: storyPhoto,
             musicUrl: String($id("musicUrl").val() || "").trim()
@@ -1215,6 +1233,19 @@ if (invitationId) {
     function updatePreview(data = getInvitation()) {
         const bride = data.brideName || "Bride's Name";
         const groom = data.groomName || "Groom's Name";
+
+        const coverPreview = document.getElementById("coverDesignPreview");
+        if (coverPreview) {
+            coverPreview.className = "recipient-cover-card cover-design-editor-preview cover-design-" +
+                safeCoverDesign(data.coverDesign);
+            const previewNames = document.getElementById("coverDesignPreviewNames");
+            const previewSeal = document.getElementById("coverDesignPreviewSeal");
+            if (previewNames) previewNames.textContent = `${bride} & ${groom}`;
+            if (previewSeal) {
+                previewSeal.textContent =
+                    `${(bride.trim()[0] || "B")} & ${(groom.trim()[0] || "G")}`;
+            }
+        }
 
         $id("previewBride").text(bride);
         $id("previewGroom").text(groom);
@@ -1342,7 +1373,8 @@ if (invitationId) {
             "accentColor",
             "paperColor",
             "fontStyle",
-            "designStyle"
+            "designStyle",
+            "coverDesign"
         ];
 
         fields.forEach(function (field) {
@@ -1350,7 +1382,11 @@ if (invitationId) {
                 data[field] !== undefined &&
                 $id(field).length
             ) {
-                $id(field).val(data[field]);
+                $id(field).val(
+                    field === "coverDesign"
+                        ? safeCoverDesign(data[field])
+                        : data[field]
+                );
             }
         });
 
@@ -1645,6 +1681,7 @@ if (invitationId) {
 
             data.fontStyle = safeFont(data.fontStyle);
             data.designStyle = safeDesign(data.designStyle);
+            data.coverDesign = safeCoverDesign(data.coverDesign);
 
             return data;
         } catch (error) {
@@ -2211,7 +2248,8 @@ if (invitationId) {
         "brideName", "groomName", "weddingDate", "weddingTime", "venueName",
         "venueAddress", "receptionVenue", "receptionAddress", "dressCode",
         "mapUrl", "invitationMessage", "loveStory", "closingText", "musicUrl",
-        "primaryColor", "accentColor", "paperColor", "fontStyle", "designStyle"
+        "primaryColor", "accentColor", "paperColor", "fontStyle", "designStyle",
+        "coverDesign"
     ];
     invitationEditorFields.forEach(function (id) {
         $id(id).on("input change", function () {

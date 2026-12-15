@@ -9,7 +9,8 @@ Web application para sa wedding planning business na may public customer site, c
 - Public website para sa homepage, services, packages, gallery, at contact page.
 - Customer registration, login, profile, settings, favorites, booking, at booking history na may branded print view para sa booking details.
 - Admin dashboard para sa bookings, customers, services, payments, messages, gallery, website content, at notifications. Hindi ipinapakita ang customer wedding invitations o RSVP details sa admin panel.
-- Customer wedding invitation editor na nagsa-save sa database. Sariling invitation ang nakatali sa bawat customer account; puwedeng pumili ang couple ng isa sa limang design bago i-share ang public RSVP link. Makikita ng guests ang uploaded photos at puwede nilang i-tap ang mga ito para palakihin. Hindi dapat makita o ma-edit ng ibang customer ang invitation nila.
+- Awtomatikong minamarkahang `Completed` sa database ang pending o confirmed wedding booking kapag lumipas na ang wedding date at fully verified na ang kabuuang bayad. Nawawala ang Confirm/Cancel actions sa completed booking records.
+- Customer wedding invitation editor na nagsa-save sa database. Sariling invitation ang nakatali sa bawat customer account; puwedeng pumili ang couple ng 10 luxury wedding cover-card designs at isa sa limang inside-invitation designs bago i-share ang public RSVP link. Makikita ng guests ang napiling cover at uploaded photos; puwede nilang i-tap ang photos para palakihin. Hindi dapat makita o ma-edit ng ibang customer ang invitation nila.
 - Account-specific na light/dark theme sa customer pages; hiwalay ang theme ng bisita sa public invitation link.
 - Wedding invitation background music upload (MP3, OGG, M4A, AAC, WAV; hanggang 5 MB) at banayad na notification chime pagkatapos payagan ng browser ang audio.
 - Public invitation link at RSVP responses na nakatali sa invitation token.

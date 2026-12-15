@@ -26,6 +26,7 @@ if (empty($_SESSION['csrf_token'])) {
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/payment_accounting.php';
 require_once __DIR__ . '/booking_availability.php';
+require_once __DIR__ . '/booking_completion.php';
 require_once __DIR__ . '/package_inclusions.php';
 
 function bkJson(int $status, array $payload): void
@@ -226,6 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
     try {
         $pdo = islaDatabase();
+        bookingCompletePastDuePaid($pdo);
 
         $verifiedExpression = paymentVerifiedSql('p', paymentRefundsAvailable($pdo));
         $unknownExpression = paymentUnknownSql('p');
@@ -511,6 +513,7 @@ $action = (string)($_POST['action'] ?? '');
 
 try {
     $pdo = islaDatabase();
+    bookingCompletePastDuePaid($pdo);
 
     if ($action === 'cancel') {
         require_once __DIR__ . '/booking_email.php';

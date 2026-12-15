@@ -23,7 +23,7 @@ if (empty($_SESSION['csrf_token'])) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/Wedding_Invitation.css?v=20261215-invitation-photo-viewer">
+    <link rel="stylesheet" href="../css/Wedding_Invitation.css?v=20261215-luxury-cover-designs">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
@@ -127,7 +127,7 @@ if (empty($_SESSION['csrf_token'])) {
                                 <option value='"Times New Roman", serif'>Traditional</option>
                             </select>
 
-                            <label class="form-label" for="designStyle">Choose your invitation design</label>
+                            <label class="form-label" for="designStyle">Choose your inside invitation design</label>
                             <select class="form-select" id="designStyle" aria-describedby="designStyleHelp">
                                 <option value="design-floral">Romantic Floral</option>
                                 <option value="design-classic">Classic Elegant</option>
@@ -135,7 +135,32 @@ if (empty($_SESSION['csrf_token'])) {
                                 <option value="design-rose">Rose Romance</option>
                                 <option value="design-ocean">Ocean Romance</option>
                             </select>
-                            <small id="designStyleHelp" class="d-block text-muted mt-2">Your saved design is the one guests see when they open your shared RSVP invitation link.</small>
+                            <small id="designStyleHelp" class="d-block text-muted mt-2">This design styles the invitation details shown after guests open your link.</small>
+
+                            <label class="form-label mt-3" for="coverDesign">Choose your wedding cover card</label>
+                            <select class="form-select" id="coverDesign" aria-describedby="coverDesignHelp">
+                                <option value="blush-garden">Blush Garden</option>
+                                <option value="ivory-heirloom">Ivory Heirloom</option>
+                                <option value="champagne-pearl">Champagne Pearl</option>
+                                <option value="sage-estate">Sage Estate</option>
+                                <option value="midnight-gold">Midnight Gold</option>
+                                <option value="black-tie">Black Tie</option>
+                                <option value="botanical-vows">Botanical Vows</option>
+                                <option value="french-romance">French Romance</option>
+                                <option value="terracotta-sunset">Terracotta Sunset</option>
+                                <option value="modern-minimal">Modern Minimal</option>
+                            </select>
+                            <small id="coverDesignHelp" class="d-block text-muted mt-2">Choose the first card guests see before opening your invitation. Your choice is saved and shared with your RSVP link.</small>
+                            <div id="coverDesignPreview" class="recipient-cover-card cover-design-editor-preview cover-design-blush-garden" aria-label="Live wedding invitation cover preview">
+                                <span class="recipient-cover-flower" aria-hidden="true">✿</span>
+                                <p class="recipient-cover-eyebrow">A LITTLE NOTE FROM OUR HEARTS</p>
+                                <div class="recipient-cover-seal" id="coverDesignPreviewSeal" aria-hidden="true">B &amp; G</div>
+                                <h2 class="recipient-cover-title">You're invited</h2>
+                                <p class="recipient-cover-subtitle">to celebrate our love</p>
+                                <p class="recipient-cover-names" id="coverDesignPreviewNames">BRIDE &amp; GROOM</p>
+                                <span class="recipient-cover-open">Open Invitation ♡</span>
+                                <small>Please open our invitation with love</small>
+                            </div>
                         </div>
 
                         <div class="editor-section">
@@ -355,7 +380,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/Wedding_Invitation.js?v=20261215-invitation-photo-viewer" defer></script>
+    <script src="../js/Wedding_Invitation.js?v=20261215-luxury-cover-designs" defer></script>
 </body>
 
 </html>
