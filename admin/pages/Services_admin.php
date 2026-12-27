@@ -115,6 +115,8 @@ function svcRow(array $row): array
         'inclusions'   => is_array($extra['inclusions'] ?? null) ? $extra['inclusions'] : [],
         'inclusion_images' => $inclusionImages,
         'guest_capacity' => $guestCapacity === false ? null : $guestCapacity,
+        'fitting_sizes' => is_array($extra['fitting_sizes'] ?? null) ? array_values($extra['fitting_sizes']) : [],
+        'fitting_overlay_path' => is_string($extra['fitting_overlay'] ?? null) ? $extra['fitting_overlay'] : '',
         'featured'     => !empty($extra['featured']),
         'badge'        => (string)($extra['badge'] ?? ''),
         'icon'         => (string)($row['icon'] ?? ''),
@@ -122,6 +124,38 @@ function svcRow(array $row): array
         'is_available' => (int)($row['is_available'] ?? 1),
         'sort_order'   => (int)($row['sort_order'] ?? 0),
     ];
+}
+
+function svcHomepageServiceSelections(PDO $pdo): array
+{
+    $keys = ['home_featured_services', 'index_featured_services'];
+    $stmt = $pdo->prepare(
+        'SELECT content_key, content_value FROM homepage_content WHERE content_key IN (?, ?)'
+    );
+    $stmt->execute($keys);
+    $stored = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+    $defaults = [
+        'home_featured_services' => $pdo->query(
+            "SELECT id FROM services WHERE status = 'published' ORDER BY sort_order, id"
+        )->fetchAll(PDO::FETCH_COLUMN),
+        'index_featured_services' => $pdo->query(
+            "SELECT id FROM services WHERE status = 'published' AND is_available = 1 ORDER BY sort_order, id"
+        )->fetchAll(PDO::FETCH_COLUMN),
+    ];
+    $selections = [];
+    foreach ($keys as $key) {
+        $raw = $stored[$key] ?? null;
+        if (!is_string($raw)) {
+            $raw = implode(',', array_map('intval', $defaults[$key]));
+        }
+        $selections[$key] = $raw === ''
+            ? []
+            : array_values(array_unique(array_filter(
+                array_map('intval', explode(',', $raw)),
+                static fn(int $id): bool => $id > 0
+            )));
+    }
+    return $selections;
 }
 
 /** Return the storage folder for a validated catalog category. */
@@ -193,6 +227,53 @@ function svcStoreUpload(array $file, string $category): ?string
     }
 
     return 'uploads/' . $folder . '/' . $name;
+}
+
+function svcStoreFittingOverlay(array $file, string $category): ?string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+        || ($file['size'] ?? 0) < 1
+        || ($file['size'] ?? 0) > 4 * 1024 * 1024
+        || !in_array($category, ['gowns', 'suits'], true)
+        || empty($file['tmp_name'])
+        || !is_uploaded_file((string)$file['tmp_name'])) {
+        return null;
+    }
+
+    $image = @getimagesize((string)$file['tmp_name']);
+    $bytes = @file_get_contents((string)$file['tmp_name']);
+    if (!$image || ($image['mime'] ?? '') !== 'image/png'
+        || !is_string($bytes) || strlen($bytes) < 33
+        || substr($bytes, 0, 8) !== "\x89PNG\r\n\x1a\n") {
+        return null;
+    }
+
+    $hasAlpha = ord($bytes[25]) === 4 || ord($bytes[25]) === 6;
+    if (!$hasAlpha) {
+        $offset = 8;
+        $length = strlen($bytes);
+        while ($offset + 12 <= $length) {
+            $chunkLength = unpack('N', substr($bytes, $offset, 4))[1];
+            $chunkType = substr($bytes, $offset + 4, 4);
+            if ($chunkType === 'tRNS') {
+                $hasAlpha = true;
+                break;
+            }
+            if ($chunkType === 'IDAT' || $chunkType === 'IEND' || $chunkLength > $length - $offset - 12) {
+                break;
+            }
+            $offset += 12 + $chunkLength;
+        }
+    }
+    if (!$hasAlpha || !svcEnsureCategoryFolder($category)) {
+        return null;
+    }
+
+    $name = $category . '-fitting-' . bin2hex(random_bytes(12)) . '.png';
+    if (!move_uploaded_file((string)$file['tmp_name'], UPLOADS_PATH . '/' . $category . '/' . $name)) {
+        return null;
+    }
+    return 'uploads/' . $category . '/' . $name;
 }
 
 /* ------------------------------------------------------------
@@ -272,7 +353,15 @@ if ($isApi) {
                 )->fetchAll();
             }
 
-            $services = array_map('svcRow', $rows);
+            $selections = svcHomepageServiceSelections($pdo);
+            $homeIds = array_fill_keys($selections['home_featured_services'], true);
+            $indexIds = array_fill_keys($selections['index_featured_services'], true);
+            $services = array_map(static function (array $row) use ($homeIds, $indexIds): array {
+                $service = svcRow($row);
+                $service['show_on_home'] = isset($homeIds[$service['id']]);
+                $service['show_on_index'] = isset($indexIds[$service['id']]);
+                return $service;
+            }, $rows);
 
             $stats = [
                 'total'     => count($services),
@@ -348,6 +437,14 @@ if ($isApi) {
             $sortOrder = (int)($_POST['sort_order'] ?? 0);
             $status = (string)($_POST['status'] ?? 'draft');
             $isAvailable = (string)($_POST['is_available'] ?? '1') === '1' ? 1 : 0;
+            $showOnHomeInput = $_POST['show_on_home'] ?? null;
+            $showOnIndexInput = $_POST['show_on_index'] ?? null;
+            if (!in_array($showOnHomeInput, ['0', '1'], true)
+                || !in_array($showOnIndexInput, ['0', '1'], true)) {
+                svcJson(422, ['success' => false, 'message' => 'Choose whether this service appears on Home and Index.']);
+            }
+            $showOnHome = $showOnHomeInput === '1';
+            $showOnIndex = $showOnIndexInput === '1';
 
             if ($name === '' || mb_strlen($name) > 180) {
                 svcJson(422, ['success' => false, 'message' => 'Enter a service name (max 180 characters).']);
@@ -411,6 +508,34 @@ if ($isApi) {
                 $previousInclusionImages,
                 static fn($path): bool => is_string($path) && trim($path) !== ''
             ));
+            $fittingSizesInput = $_POST['fitting_sizes'] ?? '';
+            if (!is_string($fittingSizesInput)) {
+                svcJson(422, ['success' => false, 'message' => 'Choose valid fitting sizes.']);
+            }
+            $fittingSizes = array_values(array_unique(array_filter(array_map(
+                static fn(string $size): string => strtoupper(trim($size)),
+                preg_split('/[,\\s]+/', $fittingSizesInput) ?: []
+            ))));
+            $allowedFittingSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+            if (array_diff($fittingSizes, $allowedFittingSizes)) {
+                svcJson(422, ['success' => false, 'message' => 'Use only XS, S, M, L, XL or XXL for fitting sizes.']);
+            }
+            $createdUploads = [];
+            $fittingOverlay = (string)($previousExtraData['fitting_overlay'] ?? '');
+            if (isset($_FILES['fitting_overlay']) && (int)($_FILES['fitting_overlay']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                if (!in_array($category, ['gowns', 'suits'], true)) {
+                    svcJson(422, ['success' => false, 'message' => 'Fitting overlays can only be added to gowns or suits.']);
+                }
+                $storedOverlay = svcStoreFittingOverlay($_FILES['fitting_overlay'], $category);
+                if ($storedOverlay === null) {
+                    svcJson(422, ['success' => false, 'message' => 'Upload a transparent PNG under 4 MB for the fitting overlay.']);
+                }
+                $fittingOverlay = $storedOverlay;
+                $createdUploads[] = $storedOverlay;
+            }
+            if ((string)($_POST['remove_fitting_overlay'] ?? '0') === '1') {
+                $fittingOverlay = '';
+            }
 
             $inclusionImageItemsProvided = array_key_exists('inclusion_image_items', $_POST);
             $inclusionImageItems = [];
@@ -528,7 +653,6 @@ if ($isApi) {
             }
 
             /* New uploads are routed by the selected catalog category. */
-            $createdUploads = [];
             if (!empty($_FILES['images']['name'][0])) {
                 $count = count($_FILES['images']['name']);
                 for ($i = 0; $i < $count && $i < 5; $i++) {
@@ -599,6 +723,16 @@ if ($isApi) {
             } else {
                 $extraData['guest_capacity'] = $guestCapacity;
             }
+            if (in_array($category, ['gowns', 'suits'], true) && $fittingSizes) {
+                $extraData['fitting_sizes'] = $fittingSizes;
+            } else {
+                unset($extraData['fitting_sizes']);
+            }
+            if ($fittingOverlay !== '' && in_array($category, ['gowns', 'suits'], true)) {
+                $extraData['fitting_overlay'] = $fittingOverlay;
+            } else {
+                unset($extraData['fitting_overlay']);
+            }
             if ($inclusionImageItemsProvided) {
                 $extraData['inclusion_images'] = $inclusionImages;
             }
@@ -664,6 +798,25 @@ if ($isApi) {
                     'sort_order' => $sortOrder,
                 ]);
                 $message = 'Service added successfully.';
+            }
+            $savedServiceId = ($id !== false && $id !== null)
+                ? (int)$id
+                : (int)$pdo->lastInsertId();
+            $serviceSelections = svcHomepageServiceSelections($pdo);
+            foreach ([
+                'home_featured_services' => $showOnHome,
+                'index_featured_services' => $showOnIndex,
+            ] as $settingKey => $shouldDisplay) {
+                $selectedIds = $serviceSelections[$settingKey];
+                $selectedIds = $shouldDisplay
+                    ? array_values(array_unique(array_merge($selectedIds, [$savedServiceId])))
+                    : array_values(array_diff($selectedIds, [$savedServiceId]));
+                sort($selectedIds, SORT_NUMERIC);
+                $saveSelection = $pdo->prepare(
+                    'INSERT INTO homepage_content (content_key, content_value) VALUES (?, ?)
+                     ON DUPLICATE KEY UPDATE content_value = VALUES(content_value)'
+                );
+                $saveSelection->execute([$settingKey, implode(',', $selectedIds)]);
             }
 
             /* Packages are mirrored in services for the admin editor and in
@@ -778,6 +931,17 @@ if ($isApi) {
             if ($stmt->rowCount() === 0) {
                 $pdo->rollBack();
                 svcJson(404, ['success' => false, 'message' => 'That service no longer exists.']);
+            }
+
+            $serviceSelections = svcHomepageServiceSelections($pdo);
+            foreach ($serviceSelections as $settingKey => $selectedIds) {
+                $selectedIds = array_values(array_diff($selectedIds, [(int)$id]));
+                sort($selectedIds, SORT_NUMERIC);
+                $saveSelection = $pdo->prepare(
+                    'INSERT INTO homepage_content (content_key, content_value) VALUES (?, ?)
+                     ON DUPLICATE KEY UPDATE content_value = VALUES(content_value)'
+                );
+                $saveSelection->execute([$settingKey, implode(',', $selectedIds)]);
             }
 
             $pdo->commit();
@@ -973,6 +1137,17 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                         <input type="hidden" name="inclusion_image_items" id="inclusionImageItems" value="[]">
                     </div>
                     <div class="field full"><label for="serviceFreebies">Freebies</label><textarea id="serviceFreebies" name="freebies" placeholder="Separate each inclusion with a comma or new line"></textarea></div>
+                    <div class="field full fitting-inventory-field">
+                        <label for="fittingSizes">Virtual fitting sizes</label>
+                        <input id="fittingSizes" name="fitting_sizes" maxlength="40" placeholder="XS, S, M, L, XL, XXL">
+                        <div class="hint">For gowns and suits, enter the available sizes separated by commas.</div>
+                    </div>
+                    <div class="field full fitting-inventory-field">
+                        <label for="fittingOverlay">Transparent PNG fitting overlay</label>
+                        <input id="fittingOverlay" name="fitting_overlay" type="file" accept="image/png">
+                        <div class="hint">Front-view PNG with transparent pixels, maximum 4 MB. This is the image layered over the camera preview.</div>
+                        <div id="fittingOverlayPreview" class="hint" aria-live="polite"></div>
+                    </div>
                     <div class="field full"><label for="serviceImages">Upload images (up to 5, max 4 MB each)</label><input id="serviceImages" name="images[]" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
                         <div class="hint">Supported: JPG, PNG, GIF, WEBP. Existing images are kept when editing.</div>
                         <div class="preview" id="imagePreview"></div>
@@ -989,6 +1164,11 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
                             <option value="1">Available</option>
                             <option value="0">Not available</option>
                         </select></div>
+                    <div class="field full"><strong>Display this service</strong>
+                        <label><input type="checkbox" id="serviceShowOnIndex" name="show_on_index" value="1"> Show on Index</label>
+                        <label><input type="checkbox" id="serviceShowOnHome" name="show_on_home" value="1"> Show on Home</label>
+                        <div class="hint">Choose independently where this service appears. It will only display publicly when its status and availability meet that page's requirements.</div>
+                    </div>
                     <div class="field"><label for="serviceSort">Sort order</label><input id="serviceSort" name="sort_order" type="number" value="0"></div>
                 </div>
                 <div class="modal-actions"><button class="btn soft" type="button" id="cancelBtn">Cancel</button><button class="btn primary" id="saveBtn" type="submit">Save Service</button></div>
@@ -998,7 +1178,7 @@ $csrf = htmlspecialchars(admin_csrf_token(), ENT_QUOTES, 'UTF-8');
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/notifications.js?v=20261210-a11y-stack"></script>
-    <script src="../js/services.js?v=20261211-guest-capacity"></script>
+    <script src="../js/services.js?v=20261223-page-service-selection"></script>
 </body>
 
 </html>

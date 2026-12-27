@@ -901,6 +901,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
     <script src="../js/Contact.js?v=20261207-emoji" defer></script>
+    <script src="../js/Favorites.js?v=20261223-dark-fav-backtop-red-badge-contrast" defer></script>
 <?php app_analytics_controls(''); ?>
 </body>
 

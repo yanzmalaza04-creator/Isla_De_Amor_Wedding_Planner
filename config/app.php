@@ -181,6 +181,68 @@ function app_site_name(): string
     return $siteName;
 }
 
+/** Load the admin-managed loader text, visibility, and per-screen designs. */
+function app_loader_settings(): array
+{
+    $settings = [
+        'home_loader_enabled' => '1',
+        'home_loader_text' => 'Welcome to {site_name}',
+        'home_loader_style' => 'heart',
+        'index_loader_enabled' => '1',
+        'index_loader_text' => 'Creating moments that last forever',
+        'index_loader_style' => 'heart',
+    ];
+
+    try {
+        require_once __DIR__ . '/database.php';
+        $keys = array_merge(array_keys($settings), ['loader_style', 'loader_second_enabled', 'loader_second_text', 'loader_second_style', 'loader_third_enabled', 'loader_third_text', 'loader_third_style']);
+        $placeholders = implode(',', array_fill(0, count($keys), '?'));
+        $query = app_db()->prepare(
+            'SELECT content_key, content_value FROM homepage_content WHERE content_key IN (' . $placeholders . ')'
+        );
+        $query->execute($keys);
+        $stored = $query->fetchAll(PDO::FETCH_KEY_PAIR);
+        $validStyles = [
+            'heart', 'rings', 'petals', 'bouquet', 'diamond',
+            'champagne', 'bells', 'dove', 'cake', 'confetti',
+        ];
+        $legacyStyle = in_array($stored['loader_style'] ?? '', $validStyles, true)
+            ? $stored['loader_style']
+            : 'heart';
+        foreach (['home_loader_style', 'index_loader_style'] as $styleKey) {
+            $legacyKey = $styleKey === 'home_loader_style' ? 'loader_second_style' : 'loader_third_style';
+            $value = $stored[$styleKey] ?? ($stored[$legacyKey] ?? $legacyStyle);
+            $settings[$styleKey] = in_array($value, $validStyles, true) ? $value : 'heart';
+        }
+        $homeText = $stored['home_loader_text'] ?? ($stored['loader_second_text'] ?? 'Welcome to {site_name}');
+        $indexText = $stored['index_loader_text'] ?? ($stored['loader_third_text'] ?? 'Creating moments that last forever');
+        $settings['home_loader_text'] = is_string($homeText) && trim($homeText) !== '' ? trim($homeText) : 'Welcome to {site_name}';
+        $settings['index_loader_text'] = is_string($indexText) && trim($indexText) !== '' ? trim($indexText) : 'Creating moments that last forever';
+        $settings['home_loader_enabled'] = (($stored['home_loader_enabled'] ?? $stored['loader_second_enabled'] ?? '1') === '0') ? '0' : '1';
+        $settings['index_loader_enabled'] = (($stored['index_loader_enabled'] ?? $stored['loader_third_enabled'] ?? '1') === '0') ? '0' : '1';
+        foreach ($settings as $key => $default) {
+            if (str_ends_with($key, '_style')) {
+                continue;
+            }
+            $value = $stored[$key] ?? null;
+            if (!is_string($value)) {
+                continue;
+            }
+            $value = trim($value);
+            if (str_ends_with($key, '_enabled')) {
+                $settings[$key] = $value === '0' ? '0' : '1';
+            } elseif ($value !== '' && mb_strlen($value) <= 180
+                && preg_match('/[\x00-\x1F\x7F]/u', $value) === 0) {
+                $settings[$key] = $value;
+            }
+        }
+    } catch (Throwable $error) {
+        error_log('Unable to load wedding loader settings: ' . $error->getMessage());
+    }
+
+    return $settings;
+}
+
 /** Resolve the administrator-managed logo path stored in homepage content. */
 function app_site_logo_path(): string
 {

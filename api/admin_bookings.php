@@ -10,7 +10,7 @@ declare(strict_types=1);
    POST action=create -> create a pending booking and audit event
    POST action=status  -> confirm / cancel / complete / reject
    POST action=payment_status -> update payment state
-   POST action=delete  -> remove a booking (and its items)
+   POST action=delete  -> remove an eligible booking (and its items)
 ============================================================ */
 
 require_once dirname(__DIR__) . '/config/admin.php';
@@ -646,12 +646,44 @@ try {
 
     if ($action === 'delete') {
         if (trim((string)($_POST['confirm_word'] ?? '')) !== 'DELETE') abJson(422, ['success' => false, 'message' => 'Deletion confirmation is required.']);
-        $bookingStmt = $pdo->prepare('SELECT user_id,booking_code,client_name,status FROM bookings WHERE id=? LIMIT 1');
-        $bookingStmt->execute([(int)$bookingId]);
-        $bookingRow = $bookingStmt->fetch(PDO::FETCH_ASSOC);
-        if (!$bookingRow) abJson(404, ['success' => false, 'message' => 'That booking no longer exists.']);
         $pdo->beginTransaction();
         try {
+            $bookingStmt = $pdo->prepare('SELECT user_id,booking_code,client_name,status FROM bookings WHERE id=? LIMIT 1 FOR UPDATE');
+            $bookingStmt->execute([(int)$bookingId]);
+            $bookingRow = $bookingStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$bookingRow) throw new OutOfBoundsException('That booking no longer exists.');
+
+            $paymentColumns = $pdo->query('SHOW COLUMNS FROM payments')->fetchAll(PDO::FETCH_COLUMN);
+            $hasReceipt = in_array('receipt_path', $paymentColumns, true);
+            $receiptColumn = $hasReceipt ? ', receipt_path' : '';
+            $paymentStmt = $pdo->prepare(
+                "SELECT id, status$receiptColumn FROM payments WHERE booking_id = ? ORDER BY id FOR UPDATE"
+            );
+            $paymentStmt->execute([(int)$bookingId]);
+            $payments = $paymentStmt->fetchAll(PDO::FETCH_ASSOC);
+            $deleteBlockedMessage = 'This booking has a paid, partially paid, or refunded payment, a recorded refund, or a pending payment receipt. Cancel the booking instead of deleting it.';
+            foreach ($payments as $payment) {
+                if (in_array((string)$payment['status'], ['paid', 'partially_paid', 'refunded'], true)
+                    || ((string)$payment['status'] === 'pending'
+                        && $hasReceipt
+                        && trim((string)($payment['receipt_path'] ?? '')) !== '')
+                ) {
+                    throw new DomainException($deleteBlockedMessage);
+                }
+            }
+
+            if (paymentRefundsAvailable($pdo)) {
+                $refundStmt = $pdo->prepare(
+                    'SELECT r.id FROM payment_refunds r
+                     INNER JOIN payments p ON p.id = r.payment_id
+                     WHERE p.booking_id = ? FOR UPDATE'
+                );
+                $refundStmt->execute([(int)$bookingId]);
+                if ($refundStmt->fetchColumn() !== false) {
+                    throw new DomainException($deleteBlockedMessage);
+                }
+            }
+
             if (!empty($bookingRow['user_id'])) $pdo->prepare("INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,NULL,0)")->execute([(int)$bookingRow['user_id'], 'Booking Deleted · ' . $bookingRow['booking_code'], 'Your booking was removed by the administrator. Please contact us if you need assistance.', 'booking']);
             $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'admin',?,?,NULL,'deleted','Admin permanently deleted booking')")
                 ->execute([(int)$bookingId, $bookingRow['booking_code'], $bookingRow['user_id'], (int)$admin['id'], $bookingRow['status']]);

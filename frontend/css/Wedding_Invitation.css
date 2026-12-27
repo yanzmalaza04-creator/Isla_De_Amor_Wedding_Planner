@@ -123,9 +123,7 @@ img {
 }
 
 .editor-panel,
-.preview-panel,
-.rsvp-card,
-.organizer-rsvp-section {
+.preview-panel {
     min-width: 0;
     padding: clamp(18px, 2.5vw, 34px);
     background: rgba(255, 255, 255, .93);
@@ -140,17 +138,13 @@ img {
 }
 
 .editor-panel:hover,
-.preview-panel:hover,
-.rsvp-card:hover,
-.organizer-rsvp-section:hover {
+.preview-panel:hover {
     border-color: rgba(184, 92, 120, .3);
     box-shadow: var(--shadow-hover);
 }
 
 .editor-panel h4,
-.preview-heading h4,
-.rsvp-card h2,
-.organizer-heading h2 {
+.preview-heading h4 {
     color: var(--ink);
     font-family: "Playfair Display", serif;
     font-weight: 700;
@@ -737,107 +731,6 @@ body.invitation-image-viewer-open {
     animation: heartPulse 2s ease-in-out infinite;
 }
 
-/* =========================================================
-   GUEST RSVP
-========================================================= */
-
-.guest-rsvp-section {
-    width: 100%;
-    max-width: 780px;
-    margin: 38px auto;
-}
-
-/* RSVP is for invited guests only; the invitation owner sees the editor. */
-body.invitation-editor-view .guest-rsvp-section {
-    display: none !important;
-}
-
-.rsvp-card {
-    padding: clamp(22px, 4vw, 42px);
-}
-
-.rsvp-eyebrow {
-    color: var(--primary);
-    font-size: .72rem;
-    font-weight: 600;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-}
-
-.rsvp-card h2,
-.organizer-heading h2 {
-    margin: 8px 0;
-    font-size: clamp(1.35rem, 2.5vw, 2rem);
-}
-
-.rsvp-stat-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 22px 0;
-}
-
-.rsvp-stat {
-    padding: 16px;
-    background: linear-gradient(145deg, #fff6f8, #fffdfb);
-    border: 1px solid #f0dfe6;
-    border-radius: 12px;
-    transition: transform var(--transition), box-shadow var(--transition);
-}
-
-.rsvp-stat:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 9px 20px rgba(184, 92, 120, .09);
-}
-
-.rsvp-stat span,
-.rsvp-stat strong {
-    display: block;
-}
-
-.rsvp-stat span {
-    color: var(--muted);
-    font-size: .82rem;
-}
-
-.rsvp-stat strong {
-    color: var(--primary-dark);
-    font-size: 1.7rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.rsvp-table-wrap {
-    max-width: 100%;
-    overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    -webkit-overflow-scrolling: touch;
-}
-
-.rsvp-table-wrap table {
-    min-width: 850px;
-    margin: 0;
-}
-
-.rsvp-table-wrap th {
-    color: var(--primary-dark);
-    background: #fff7f9;
-    font-size: .8rem;
-    white-space: nowrap;
-}
-
-.rsvp-table-wrap td {
-    vertical-align: middle;
-}
-
-.rsvp-table-wrap tbody tr {
-    transition: background-color var(--transition);
-}
-
-.rsvp-table-wrap tbody tr:hover {
-    background: #fff8fa;
-}
-
 .status-message {
     min-height: 1.5em;
     margin-top: 10px;
@@ -1121,8 +1014,6 @@ body.invitation-editor-view .guest-rsvp-section {
     .no-print,
     .topbar,
     #editorColumn,
-    .guest-rsvp-section,
-    .organizer-rsvp-section,
     .site-footer,
     .preview-heading,
     #previewStatus,
@@ -1197,7 +1088,7 @@ body.invitation-editor-view .guest-rsvp-section {
 /* =========================================================
    ISLA DE AMOR — SHARED WEDDING INVITATION VIEW
    Organizer: Full editor interface
-   Guest: Invitation + guest RSVP only
+   Guest: Invitation with a link to the separate RSVP page
    Invalid link: Error message only
 ========================================================= */
 
@@ -1215,7 +1106,6 @@ body.guest-invitation-view {
 /* Hide the normal website interface for invited guests */
 
 body.guest-invitation-view .navbar,
-body.guest-invitation-view nav,
 body.guest-invitation-view header,
 body.guest-invitation-view footer,
 body.guest-invitation-view .topbar,
@@ -1224,9 +1114,7 @@ body.guest-invitation-view .hero-section,
 body.guest-invitation-view .quick-tools,
 body.guest-invitation-view .site-footer,
 body.guest-invitation-view #editorColumn,
-body.guest-invitation-view #organizerRSVPSection,
 body.guest-invitation-view .organizer-dashboard,
-body.guest-invitation-view .organizer-rsvp-section,
 body.guest-invitation-view .organizer-controls,
 body.guest-invitation-view .preview-heading,
 body.guest-invitation-view #saveInvitation,
@@ -1357,23 +1245,7 @@ body.guest-invitation-view #sharedNotice {
     text-align: center;
 }
 
-/* Guest RSVP form remains available */
-
-body.guest-invitation-view .guest-rsvp-section {
-    display: block !important;
-    width: 100%;
-    max-width: 780px;
-    margin: 28px auto 0;
-}
-
-body.guest-invitation-view .guest-rsvp-section .rsvp-card {
-    display: block !important;
-}
-
-/* Never show organizer-only RSVP management */
-
-body.guest-invitation-view #organizerRSVPSection,
-body.guest-invitation-view #exportRSVPs,
+/* Never show organizer-only management controls. */
 body.guest-invitation-view .organizer-dashboard {
     display: none !important;
 }
@@ -1406,7 +1278,6 @@ body.invalid-invitation-view {
 /* Hide all normal website and organizer sections */
 
 body.invalid-invitation-view .navbar,
-body.invalid-invitation-view nav,
 body.invalid-invitation-view header,
 body.invalid-invitation-view footer,
 body.invalid-invitation-view .topbar,
@@ -1415,15 +1286,13 @@ body.invalid-invitation-view .hero-section,
 body.invalid-invitation-view .quick-tools,
 body.invalid-invitation-view .site-footer,
 body.invalid-invitation-view #editorColumn,
-body.invalid-invitation-view #organizerRSVPSection,
 body.invalid-invitation-view .organizer-dashboard,
-body.invalid-invitation-view .guest-rsvp-section,
 body.invalid-invitation-view .preview-heading,
 body.invalid-invitation-view #saveInvitation,
 body.invalid-invitation-view #downloadPdf,
 body.invalid-invitation-view #copyInvitationLink,
 body.invalid-invitation-view #shareInvitation,
-body.invalid-invitation-view #exportRSVPs {
+body.invalid-invitation-view #shareInvitation {
     display: none !important;
 }
 
@@ -1466,7 +1335,6 @@ body.invalid-invitation-view .invalid-invitation-message {
     }
 
     body.guest-invitation-view #sharedNotice,
-    body.guest-invitation-view .guest-rsvp-section,
     body.guest-invitation-view #invitationToastContainer {
         display: none !important;
     }
@@ -1617,6 +1485,138 @@ h1, h2, h3, .section-title, .logo-text {
   html { scroll-behavior:auto; }
   *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   .ida-reveal { opacity:1 !important; transform:none !important; filter:none !important; }
+}
+
+.design-style-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.design-style-choice {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.design-style-choice:hover,
+.design-style-choice:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(184, 92, 120, .12);
+}
+
+.design-style-choice:hover { transform: translateY(-2px); }
+.design-style-choice.selected { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+
+.design-style-swatch {
+    display: grid;
+    min-height: 48px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid rgba(76, 52, 70, .12);
+    border-radius: 8px;
+    background: #fffaf7;
+}
+
+.design-style-photo-frame {
+    display: block;
+    width: 23px;
+    height: 27px;
+    border: 2px solid rgba(135, 59, 88, .75);
+    border-radius: 50% 50% 4px 4px;
+    background: rgba(255, 255, 255, .65);
+}
+
+.design-style-label { display: block; margin-top: 6px; font-size: .68rem; font-weight: 600; line-height: 1.25; }
+.design-style-swatch.design-classic { background: linear-gradient(135deg, #f8f2e7, #fff); border: 3px double #b8975e; }
+.design-style-swatch.design-modern { background: linear-gradient(135deg, #fff, #ececec); border-radius: 2px; }
+.design-style-swatch.design-rose { background: radial-gradient(circle at 30% 20%, #f6c6d6, #fff2f5 70%); }
+.design-style-swatch.design-ocean { background: linear-gradient(155deg, #c5e1e6, #f4fbfc); }
+.design-style-swatch.design-botanical { background: linear-gradient(135deg, #dce8d9, #f7fbf4); }
+.design-style-swatch.design-champagne { background: linear-gradient(135deg, #f2e4c8, #fffaf0); }
+.design-style-swatch.design-rustic { background: linear-gradient(135deg, #ead5b6, #f7ede0); }
+.design-style-swatch.design-celestial { background: radial-gradient(circle at 65% 25%, #465477, #202942); }
+.design-style-swatch.design-celestial .design-style-photo-frame { border-color: #e6cf91; background: rgba(248, 237, 199, .16); }
+.design-style-swatch.design-vintage { background: linear-gradient(135deg, #f1e8dc, #fffaf2); border-style: double; border-color: #a9896b; }
+.design-style-swatch.design-classic .design-style-photo-frame,
+.design-style-swatch.design-champagne .design-style-photo-frame { border-radius: 4px; }
+.design-style-swatch.design-modern .design-style-photo-frame { border-radius: 1px; }
+.design-style-swatch.design-ocean .design-style-photo-frame,
+.design-style-swatch.design-vintage .design-style-photo-frame { border-radius: 50%; }
+.design-style-swatch.design-rustic .design-style-photo-frame { border-radius: 45% 45% 12px 12px; }
+.design-style-swatch.design-celestial .design-style-photo-frame { border-radius: 50%; }
+
+.invitation-card.design-botanical {
+    border-radius: 30px 8px;
+    background-image: radial-gradient(ellipse at 0 0, rgba(102, 139, 95, .15), transparent 38%), radial-gradient(ellipse at 100% 100%, rgba(166, 190, 145, .16), transparent 42%);
+}
+
+.invitation-card.design-champagne {
+    border-radius: 4px;
+    outline: 4px double var(--invite-accent);
+    outline-offset: -14px;
+    background-image: linear-gradient(135deg, rgba(237, 217, 173, .24), transparent 42%), linear-gradient(315deg, rgba(255, 255, 255, .7), transparent 55%);
+}
+
+.invitation-card.design-rustic {
+    border-style: dashed;
+    border-radius: 10px 24px 12px 26px;
+    background-image: repeating-linear-gradient(45deg, rgba(127, 93, 62, .035) 0 2px, transparent 2px 8px);
+}
+
+.invitation-card.design-celestial {
+    border-color: #9c8bb7;
+    outline-color: #d7c58d;
+    border-radius: 50px 12px;
+    background-color: #282d49;
+    background-image: radial-gradient(circle at 12% 18%, rgba(255,255,255,.55) 0 1px, transparent 2px), radial-gradient(circle at 82% 70%, rgba(234,211,149,.4) 0 1px, transparent 2px), linear-gradient(145deg, #343958, #252940);
+}
+
+.invitation-card.design-celestial,
+.invitation-card.design-celestial .invitation-intro,
+.invitation-card.design-celestial .story-text,
+.invitation-card.design-celestial .detail-item small,
+.invitation-card.design-celestial .detail-value,
+.invitation-card.design-celestial .invitation-footer { color: #f2e9d8; }
+
+.invitation-card.design-celestial .couple-names,
+.invitation-card.design-celestial .story-heading,
+.invitation-card.design-celestial .countdown-title { color: #f0d99a; }
+
+.invitation-card.design-vintage {
+    border-style: double;
+    border-width: 5px;
+    outline: 1px solid #aa8b6c;
+    border-radius: 18px;
+    background-image: radial-gradient(circle at 50% 0, rgba(174, 143, 111, .14), transparent 46%);
+}
+
+.invitation-card.design-classic .couple-photo { border-radius: 8px !important; }
+.invitation-card.design-modern .couple-photo { border-radius: 4px !important; }
+.invitation-card.design-rose .couple-photo { border-radius: 50% !important; }
+.invitation-card.design-ocean .couple-photo { border-radius: 50% / 38% !important; }
+.invitation-card.design-botanical .couple-photo { border-radius: 50% 50% 8px 8px !important; }
+.invitation-card.design-champagne .couple-photo { border-radius: 6px !important; }
+.invitation-card.design-rustic .couple-photo { border-radius: 44% 44% 12px 12px !important; }
+.invitation-card.design-celestial .couple-photo { border-radius: 50% !important; }
+.invitation-card.design-vintage .couple-photo { border-radius: 50% / 42% !important; }
+.invitation-card.design-modern .story-photo { border-radius: 2px; }
+.invitation-card.design-rustic .story-photo { border-radius: 6px 20px 8px 24px; }
+.invitation-card.design-vintage .story-photo { border-radius: 50% / 18%; }
+.invitation-card.design-celestial .story-photo { border-color: #d7c58d; }
+
+body.dark-mode .design-style-choice { background: var(--surface); color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+    .design-style-choice { transition: none; }
+    .design-style-choice:hover { transform: none; }
 }
 
 /* ============================================================
@@ -2447,4 +2447,281 @@ body.dark-mode.guest-invitation-view #sharedNotice .guest-control-btn :is(i, svg
 body.dark-mode.guest-invitation-view #sharedNotice .guest-control-btn:focus-visible {
     outline: 2px solid #e1bd79 !important;
     outline-offset: 2px;
+}
+
+.entourage-editor-group{margin-top:18px;padding:14px;border:1px solid var(--border,#eadde0);border-radius:14px;background:var(--surface-soft,#fff7f9)}
+.entourage-editor-group>h6{margin:0 0 12px;color:var(--primary,#b85c78);font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.entourage-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.entourage-editor-grid textarea{resize:vertical;min-height:68px}
+.invitation-party{max-width:680px;margin:32px auto;padding:24px 18px;border-top:1px solid color-mix(in srgb,var(--invite-accent,#c9a45c) 65%,transparent);border-bottom:1px solid color-mix(in srgb,var(--invite-accent,#c9a45c) 65%,transparent)}
+#invitationParty[hidden]{display:none!important}
+.invitation-party>.story-heading{margin-bottom:20px}
+.entourage-group+.entourage-group{margin-top:22px}
+.entourage-group>h4{margin:0 0 12px;color:var(--invite-accent,#c9a45c);font-family:"DM Sans","Poppins",sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.entourage-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.entourage-role{padding:12px 10px;border:1px solid color-mix(in srgb,var(--invite-accent,#c9a45c) 38%,transparent);border-radius:12px;background:color-mix(in srgb,var(--invite-paper,#fffaf7) 88%,var(--invite-accent,#c9a45c) 12%)}
+.entourage-role h5{margin:0 0 8px;color:var(--invite-primary,#b85c78);font-family:"DM Sans","Poppins",sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.entourage-role ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.entourage-role li{color:inherit;font-family:"Cormorant Garamond","Playfair Display",serif;font-size:1.04rem;line-height:1.45;overflow-wrap:anywhere}
+body.dark-mode .entourage-role{border-color:rgba(101,184,203,.3);background:#12374a}
+body.dark-mode .entourage-group>h4{color:#e1bd79!important}
+body.dark-mode .entourage-role h5{color:#8ed3df!important}
+@media(max-width:575px){.entourage-editor-grid,.entourage-role-grid{grid-template-columns:1fr}.entourage-editor-group{padding:12px}.invitation-party{padding:20px 10px}}
+@media(prefers-reduced-motion:reduce){.entourage-editor-group,.entourage-role{transition:none!important}}
+
+.dress-code-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dress-code-choice{display:flex;align-items:center;gap:8px;min-height:42px;padding:7px 9px;border:1px solid var(--line,#eadde0);border-radius:11px;background:var(--surface,#fff);color:var(--text,#624c5c);cursor:pointer;font-size:.82rem}
+.dress-code-choice input{width:16px;height:16px;margin:0;accent-color:var(--primary,#b85c78);flex:0 0 auto}
+.dress-code-choice-swatch{width:20px;height:20px;border:1px solid rgba(0,0,0,.18);border-radius:50%;background:var(--dress-code-color);flex:0 0 auto}
+.dress-code-color-palette{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px auto;min-height:0}
+.dress-code-color-palette[hidden]{display:none!important}
+.dress-code-color-swatch{display:block;width:27px;height:27px;border:2px solid color-mix(in srgb,var(--invite-paper,#fffaf7) 88%,#000);border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.invitation-rsvp-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin:16px auto 22px;padding:12px 24px;border:1px solid var(--invite-primary,#c94f7d);border-radius:999px;background:var(--invite-primary,#c94f7d);color:#fff!important;font-weight:700;letter-spacing:.04em;text-decoration:none;box-shadow:0 8px 20px color-mix(in srgb,var(--invite-primary,#c94f7d) 28%,transparent);transition:transform .2s,box-shadow .2s}
+.invitation-rsvp-button:hover{color:#fff!important;transform:translateY(-2px);box-shadow:0 12px 26px color-mix(in srgb,var(--invite-primary,#c94f7d) 35%,transparent)}
+.invitation-rsvp-button:focus-visible{outline:3px solid var(--invite-accent,#c9a45c);outline-offset:3px}
+.invitation-rsvp-button[hidden]{display:none!important}
+@media(max-width:520px){.dress-code-choice-grid{grid-template-columns:1fr 1fr}.invitation-rsvp-button{width:min(100%,320px)}}
+@media(prefers-reduced-motion:reduce){.invitation-rsvp-button{transition:none!important}}
+
+/* Keep the invitation editor and preview as separate, independently scrolling cards. */
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.invitation-dress-code{margin:20px auto 12px}
+.invitation-dress-code .story-heading{margin:0 0 8px}
+.invitation-dress-code[hidden]{display:none!important}
+@media(min-width:992px){
+    body.invitation-editor-view{height:100vh;height:100dvh;overflow:hidden}
+    body.invitation-editor-view .editor-shell{height:calc(100vh - 80px);height:calc(100dvh - 80px);min-height:0;max-width:1650px;padding-top:14px;padding-bottom:14px;overflow:hidden}
+    body.invitation-editor-view .editor-shell>.row{height:100%;min-height:0}
+    body.invitation-editor-view .editor-shell>.row>#editorColumn,
+    body.invitation-editor-view .editor-shell>.row>#previewColumn{height:100%;min-height:0}
+    body.invitation-editor-view .editor-panel,
+    body.invitation-editor-view .preview-panel{height:100%;max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+    body.invitation-editor-view .site-footer{display:none}
+}
+@media(max-width:991.98px){
+    body.invitation-editor-view{height:auto;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+    body.invitation-editor-view .editor-shell{height:auto;min-height:0;max-height:none;overflow:visible}
+    body.invitation-editor-view .editor-shell>.row{height:auto;min-height:0}
+    body.invitation-editor-view .editor-shell>.row>#editorColumn,
+    body.invitation-editor-view .editor-shell>.row>#previewColumn{height:auto;min-height:0}
+    body.invitation-editor-view .editor-panel,
+    body.invitation-editor-view .preview-panel{height:70vh;height:70svh;min-height:360px;max-height:680px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    .topbar-actions{gap:6px}
+}
+@media(max-width:380px){
+    .topbar-actions .btn{padding:.45rem .55rem;font-size:.75rem}
+}
+@media(max-width:767px){
+    .topbar .container-fluid{justify-content:center!important;padding-right:12px!important}
+    .topbar .container-fluid>div:first-child{width:100%;text-align:center}
+    .topbar-actions{width:100%;justify-content:center;flex-wrap:wrap;margin:4px auto 0}
+    .topbar-actions .page-theme-toggle{position:static;flex:0 0 40px;width:40px;height:40px}
+}
+body.dark-mode #coverDesignHelp{color:var(--text,#d0e0e8)!important;opacity:1}
+body.dark-mode .design-style-choice,
+body.dark-mode .design-style-choice .design-style-label{color:var(--text,#d0e0e8)!important}
+body.dark-mode .design-style-choice{background:var(--surface,#102d40);border-color:var(--border,rgba(101,184,203,.35))}
+body.dark-mode .design-style-swatch{border-color:rgba(208,224,232,.4)}
+body.dark-mode .design-style-photo-frame{border-color:#65b8cb;background:rgba(208,224,232,.15)}
+
+body.invitation-editor-view.dark-mode #editorColumn .editor-panel,
+body.invitation-editor-view.dark-mode #previewColumn .preview-panel{
+    background-color:var(--theme-surface,#102d40)!important;
+    color:#d0e0e8!important;
+}
+body.invitation-editor-view.dark-mode #editorColumn .editor-panel :is(h1,h2,h3,h4,h5,h6,.section-title){
+    color:#f2e9d8!important;
+}
+body.invitation-editor-view.dark-mode #editorColumn .editor-panel :is(p,small,label,span,li,.text-muted,.form-text,.form-label):not(#coverDesignPreview *),
+body.invitation-editor-view.dark-mode #previewColumn .preview-heading :is(small,.text-muted),
+body.invitation-editor-view.dark-mode #coverDesignHelp,
+body.invitation-editor-view.dark-mode #designStyleHelp{
+    color:#d0e0e8!important;
+    opacity:1;
+}
+body.invitation-editor-view.dark-mode #coverDesignPreview :is(.recipient-cover-flower,.recipient-cover-eyebrow,.recipient-cover-seal,.recipient-cover-title,.recipient-cover-subtitle,.recipient-cover-names,.recipient-cover-open,small){
+    color:var(--cover-ink,#4c3446)!important;
+}
+body.invitation-editor-view.dark-mode #coverDesignPreview .recipient-cover-eyebrow,
+body.invitation-editor-view.dark-mode #coverDesignPreview .recipient-cover-subtitle{
+    color:var(--cover-accent,#9f7652)!important;
+}
+body.invitation-editor-view.dark-mode #coverDesignPreview .recipient-cover-seal{
+    color:var(--cover-seal-ink,#fff)!important;
+}
+body.invitation-editor-view.dark-mode #coverDesignPreview .recipient-cover-open{
+    color:var(--cover-button-ink,#fff)!important;
+}
+
+@media(max-width:767px){
+    body.invitation-editor-view .editor-shell>.row{
+        display:grid!important;
+        grid-template-columns:minmax(0,.72fr) minmax(0,1fr);
+        gap:10px;
+        margin:0!important;
+    }
+    body.invitation-editor-view .editor-shell>.row>#editorColumn,
+    body.invitation-editor-view .editor-shell>.row>#previewColumn{
+        width:auto!important;
+        max-width:none!important;
+        min-width:0;
+        padding:0!important;
+    }
+    body.invitation-editor-view .editor-panel,
+    body.invitation-editor-view .preview-panel{
+        height:70vh;
+        height:70svh;
+        min-height:360px;
+        padding:12px 8px;
+        border-radius:13px;
+    }
+    body.invitation-editor-view .editor-panel>h4,
+    body.invitation-editor-view .preview-heading h4{
+        font-size:clamp(.85rem,3.2vw,1.1rem);
+        line-height:1.25;
+    }
+    body.invitation-editor-view .editor-panel>p,
+    body.invitation-editor-view .preview-heading small{
+        font-size:.68rem!important;
+        line-height:1.4;
+    }
+    body.invitation-editor-view .editor-section{
+        padding:12px 0;
+    }
+    body.invitation-editor-view .editor-panel .form-control,
+    body.invitation-editor-view .editor-panel .form-select{
+        min-height:38px;
+        padding:7px 6px;
+        font-size:.72rem;
+    }
+    body.invitation-editor-view .form-label,
+    body.invitation-editor-view .section-title{
+        font-size:.7rem;
+        line-height:1.35;
+    }
+    body.invitation-editor-view .cover-design-editor-preview{
+        min-height:250px;
+        padding:34px 7px 15px;
+    }
+    body.invitation-editor-view .cover-design-editor-preview .recipient-cover-seal{
+        width:44px;
+        height:44px;
+        margin-bottom:10px;
+    }
+    body.invitation-editor-view .cover-design-editor-preview .recipient-cover-title{
+        font-size:clamp(22px,6.5vw,34px);
+    }
+    body.invitation-editor-view .cover-design-editor-preview .recipient-cover-subtitle{
+        font-size:16px;
+        margin-bottom:14px;
+    }
+    body.invitation-editor-view #invitationCard{
+        min-height:0;
+        padding:26px 10px;
+    }
+    body.invitation-editor-view #invitationCard .couple-photo{
+        width:min(78%,100px);
+        height:auto;
+        aspect-ratio:1;
+    }
+    body.invitation-editor-view #invitationCard .couple-names{
+        font-size:clamp(1.2rem,5vw,2rem);
+        overflow-wrap:anywhere;
+    }
+    body.invitation-editor-view #previewColumn .action-row .btn{
+        flex:1 1 100%;
+        min-width:0;
+        padding:7px 5px;
+        font-size:.65rem;
+    }
+}
+
+@media(max-width:380px){
+    body.invitation-editor-view .editor-panel,
+    body.invitation-editor-view .preview-panel{
+        padding:10px 6px;
+    }
+    body.invitation-editor-view .editor-shell>.row{
+        gap:7px;
+    }
+    body.invitation-editor-view .editor-section .form-control,
+    body.invitation-editor-view .editor-section .form-select{
+        font-size:.68rem;
+    }
+}
+
+@media(max-width:640px){
+    body.guest-invitation-view .invitation-details,
+    body.invitation-editor-view #previewColumn .invitation-details{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:clamp(4px,2vw,10px);
+        padding:16px 0;
+    }
+    body.guest-invitation-view .detail-item,
+    body.invitation-editor-view #previewColumn .detail-item{
+        display:flex;
+        align-items:center;
+        gap:5px;
+        padding:4px 2px;
+        text-align:center;
+    }
+    body.guest-invitation-view .detail-item i,
+    body.invitation-editor-view #previewColumn .detail-item i{
+        grid-row:auto;
+        width:32px;
+        height:32px;
+    }
+    body.guest-invitation-view .detail-label,
+    body.invitation-editor-view #previewColumn .detail-label{
+        font-size:clamp(.48rem,1.8vw,.62rem);
+        letter-spacing:.06em;
+    }
+    body.guest-invitation-view .detail-value,
+    body.invitation-editor-view #previewColumn .detail-value{
+        grid-column:auto;
+        font-size:clamp(.58rem,2.4vw,.78rem);
+        line-height:1.35;
+        overflow-wrap:anywhere;
+    }
+    body.guest-invitation-view .detail-item small,
+    body.invitation-editor-view #previewColumn .detail-item small{
+        grid-column:auto;
+        font-size:clamp(.56rem,2vw,.68rem);
+        line-height:1.3;
+        overflow-wrap:anywhere;
+    }
+    body.guest-invitation-view .entourage-role-grid,
+    body.invitation-editor-view #previewColumn .entourage-role-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+    }
+    body.guest-invitation-view .entourage-role,
+    body.invitation-editor-view #previewColumn .entourage-role{
+        min-width:0;
+        padding:10px 7px;
+    }
+    body.guest-invitation-view .entourage-role h5,
+    body.invitation-editor-view #previewColumn .entourage-role h5{
+        font-size:.62rem;
+        overflow-wrap:anywhere;
+    }
+    body.guest-invitation-view .entourage-role li,
+    body.invitation-editor-view #previewColumn .entourage-role li{
+        font-size:.9rem;
+    }
+    body.guest-invitation-view #invitationMusicToggle{
+        display:inline-flex;
+        width:40px;
+        height:40px;
+        align-items:center;
+        justify-content:center;
+        padding:0;
+    }
+    body.guest-invitation-view #invitationMusicToggle span{
+        display:none;
+    }
+}
+
+#invitationMusicPreviewToggle[hidden]{
+    display:none!important;
 }

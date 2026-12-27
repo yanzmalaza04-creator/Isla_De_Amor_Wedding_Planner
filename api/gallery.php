@@ -50,6 +50,43 @@ function galleryManagedImage(string $relativePath): ?array
     ];
 }
 
+function galleryPageSelections(PDO $pdo): array
+{
+    $keys = ['index_gallery_image_ids', 'home_gallery_image_ids'];
+    $stmt = $pdo->prepare(
+        'SELECT content_key, content_value FROM homepage_content WHERE content_key IN (?, ?)'
+    );
+    $stmt->execute($keys);
+    $stored = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+    $selections = [];
+    foreach ($keys as $key) {
+        $ids = [];
+        if (isset($stored[$key]) && is_string($stored[$key])) {
+            $ids = array_values(array_unique(array_filter(
+                array_map('intval', explode(',', $stored[$key])),
+                static fn(int $id): bool => $id > 0
+            )));
+        }
+        $selections[$key] = $ids;
+    }
+    return $selections;
+}
+
+function gallerySavePageSelection(PDO $pdo, string $key, int $imageId, bool $display): void
+{
+    $selection = galleryPageSelections($pdo);
+    $ids = $selection[$key];
+    $ids = $display
+        ? array_values(array_unique(array_merge($ids, [$imageId])))
+        : array_values(array_diff($ids, [$imageId]));
+    sort($ids, SORT_NUMERIC);
+    $stmt = $pdo->prepare(
+        'INSERT INTO homepage_content (content_key, content_value) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE content_value = VALUES(content_value)'
+    );
+    $stmt->execute([$key, implode(',', $ids)]);
+}
+
 try {
     $pdo    = islaDatabase();
     $method = $requestMethod;
@@ -66,16 +103,41 @@ try {
             galleryResponse(403, ['ok' => false, 'message' => 'Administrator login required.']);
         }
 
-        $limit = $adminListing ? 500 : 24;
+        $selections = galleryPageSelections($pdo);
+        $indexIds = array_fill_keys($selections['index_gallery_image_ids'], true);
+        $homeIds = array_fill_keys($selections['home_gallery_image_ids'], true);
+        $displayPage = strtolower(trim((string)($_GET['display'] ?? '')));
         $publishedFilter = $adminListing ? '' : 'WHERE is_published = 1';
-        $stmt = $pdo->prepare(
-            "SELECT id, image_url, title, category, alt_text, is_published
-             FROM gallery_images
-             $publishedFilter
-             ORDER BY sort_order ASC, id DESC
-             LIMIT $limit"
-        );
-        $stmt->execute();
+        if (!$adminListing && in_array($displayPage, ['index', 'home'], true)) {
+            $settingKey = $displayPage === 'index'
+                ? 'index_gallery_image_ids'
+                : 'home_gallery_image_ids';
+            $selectedIds = $selections[$settingKey];
+            $settingCheck = $pdo->prepare('SELECT content_value FROM homepage_content WHERE content_key = ? LIMIT 1');
+            $settingCheck->execute([$settingKey]);
+            $settingExists = $settingCheck->fetchColumn() !== false;
+            if ($settingExists && !$selectedIds) {
+                $publishedFilter .= $publishedFilter ? ' AND ' : 'WHERE ';
+                $publishedFilter .= '1 = 0';
+            } elseif ($selectedIds) {
+                $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
+                $publishedFilter .= $publishedFilter ? ' AND ' : 'WHERE ';
+                $publishedFilter .= "id IN ({$placeholders})";
+            }
+        }
+        $sql = "SELECT id, image_url, title, category, alt_text, is_published
+                FROM gallery_images
+                {$publishedFilter}
+                ORDER BY sort_order ASC, id DESC";
+        $stmt = $pdo->prepare($sql);
+        $activeDisplayIds = in_array($displayPage, ['index', 'home'], true)
+            ? $selections[$displayPage === 'index' ? 'index_gallery_image_ids' : 'home_gallery_image_ids']
+            : [];
+        if (!$adminListing && in_array($displayPage, ['index', 'home'], true) && $activeDisplayIds) {
+            $stmt->execute($activeDisplayIds);
+        } else {
+            $stmt->execute();
+        }
 
 $images = array_map(static function (array $row): array {
             $storedPath = (string)($row['image_url'] ?? '');
@@ -92,6 +154,8 @@ $images = array_map(static function (array $row): array {
                 'category' => $row['category'] ?: 'Wedding',
                 'alt'      => $row['alt_text'] ?: ($row['title'] ?: 'Wedding highlight'),
                 'isPublished' => (int)($row['is_published'] ?? 1) === 1,
+                'showIndex' => isset($indexIds[(int)$row['id']]),
+                'showHome' => isset($homeIds[(int)$row['id']]),
             ];
         }, $stmt->fetchAll());
 
@@ -197,6 +261,8 @@ if ($action === 'update') {
     $title = trim((string)($input['title'] ?? ''));
     $category = trim((string)($input['category'] ?? ''));
     $alt = trim((string)($input['alt'] ?? ''));
+    $showIndex = (int)($input['show_index'] ?? 0) === 1;
+    $showHome = (int)($input['show_home'] ?? 0) === 1;
     if (
         $title === '' || $category === ''
         || galleryTextLength($title) > 180
@@ -238,6 +304,15 @@ if ($action === 'update') {
         if ($movedImage && !@rename(app_path($newRelativePath), $storedImage['absolute'])) {
             error_log('Unable to restore a gallery image after its category update failed.');
         }
+        throw $error;
+    }
+    $pdo->beginTransaction();
+    try {
+        gallerySavePageSelection($pdo, 'index_gallery_image_ids', (int)$id, $showIndex);
+        gallerySavePageSelection($pdo, 'home_gallery_image_ids', (int)$id, $showHome);
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
         throw $error;
     }
     galleryResponse(200, ['ok' => true, 'message' => 'Photo details saved.']);
@@ -317,6 +392,43 @@ if ($action === 'unpublish' || $action === 'publish') {
         'message' => $published ? 'Image restored to the public gallery.' : 'Image removed from the public gallery.',
     ]);
     }
+
+if ($action === 'delete') {
+    $id = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
+        galleryResponse(400, ['ok' => false, 'message' => 'A valid image id is required.']);
+    }
+    $check = $pdo->prepare('SELECT id, image_url FROM gallery_images WHERE id = ? LIMIT 1');
+    $check->execute([$id]);
+    $existing = $check->fetch(PDO::FETCH_ASSOC);
+    if (!$existing) {
+        galleryResponse(404, ['ok' => false, 'message' => 'That gallery image no longer exists.']);
+    }
+
+    $pdo->beginTransaction();
+    try {
+        foreach (['index_gallery_image_ids', 'home_gallery_image_ids'] as $settingKey) {
+            gallerySavePageSelection($pdo, $settingKey, (int)$id, false);
+        }
+        $delete = $pdo->prepare('DELETE FROM gallery_images WHERE id = ?');
+        $delete->execute([$id]);
+        if ($delete->rowCount() !== 1) {
+            throw new RuntimeException('The gallery photo changed before it could be deleted.');
+        }
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $error;
+    }
+
+    $managed = galleryManagedImage((string)$existing['image_url']);
+    if ($managed && is_file($managed['absolute'])) {
+        if (!@unlink($managed['absolute'])) {
+            error_log('Gallery photo database row deleted, but uploaded file could not be removed: ' . $managed['absolute']);
+        }
+    }
+    galleryResponse(200, ['ok' => true, 'message' => 'Gallery photo deleted permanently.']);
+}
 
 galleryResponse(400, ['ok' => false, 'message' => 'Unknown action.']);
 } catch (Throwable $error) {

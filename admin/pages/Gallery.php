@@ -24,7 +24,7 @@ $islaAdminSession = admin_require_login();
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="../css/gallery.css?v=20261215-mobile-card-grid">
+    <link rel="stylesheet" href="../css/gallery.css?v=20261222-gallery-page-placement">
     <link rel="stylesheet" href="../css/notifications.css?v=20261210-shared-sidebar-counts">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
@@ -148,6 +148,11 @@ $islaAdminSession = admin_require_login();
                             <input id="galleryEditCategory" name="category" maxlength="100" required>
                             <label for="galleryEditAlt">Accessible photo description</label>
                             <input id="galleryEditAlt" name="alt" maxlength="255">
+                            <div class="gallery-page-placement">
+                                <strong>Publish on website pages</strong>
+                                <label><input id="galleryShowIndex" name="show_index" type="checkbox" value="1"> Display on Public Index</label>
+                                <label><input id="galleryShowHome" name="show_home" type="checkbox" value="1"> Display on signed-in Home</label>
+                            </div>
                             <button class="gallery-save-details-button" type="submit">Save photo details</button>
                         </form>
                     </div>
@@ -162,7 +167,7 @@ $islaAdminSession = admin_require_login();
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="../js/notifications.js?v=20261210-a11y-stack"></script>
-    <script src="../js/gallery.js?v=20261212-gallery-preview-polish"></script>
+    <script src="../js/gallery.js?v=20261222-gallery-page-placement"></script>
 </body>
 
 </html>

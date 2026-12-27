@@ -5,12 +5,8 @@ declare(strict_types=1);
    ISLA DE AMOR — CUSTOMER BOOKINGS API
    File: api/bookings.php
 
-   New file in the existing api/ folder. It exists because
-   My_bookings.js read the customer's bookings only from
-   localStorage, so an admin status change could never reach the
-   customer and the list vanished on another device.
-
    GET  ?list=1  -> the signed-in customer's own bookings + items
+   GET  ?count=1 -> the signed-in customer's booking count
    POST action=cancel -> request cancellation of one's own booking
 
    Ownership is enforced in SQL (user_id = session user), so a
@@ -25,9 +21,7 @@ if (empty($_SESSION['csrf_token'])) {
 
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/payment_accounting.php';
-require_once __DIR__ . '/booking_availability.php';
 require_once __DIR__ . '/booking_completion.php';
-require_once __DIR__ . '/package_inclusions.php';
 
 function bkJson(int $status, array $payload): void
 {
@@ -52,177 +46,34 @@ function bkUser(): ?array
 
 $user = bkUser();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string)($_POST['action'] ?? '') === 'create') {
-    if ($user === null) {
-        bkJson(401, ['success' => false, 'message' => 'Please sign in first.']);
-    }
-
-    $sessionToken = $_SESSION['csrf_token'] ?? '';
-    $requestToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '');
-    if (!is_string($sessionToken) || $sessionToken === ''
-        || !is_string($requestToken) || $requestToken === ''
-        || !hash_equals($sessionToken, $requestToken)) {
-        bkJson(419, [
-            'success' => false,
-            'message' => 'Your session has expired. Please refresh the page and try again.',
-        ]);
-    }
-
-    $clientName   = trim((string)($_POST['client_name'] ?? ''));
-    $clientEmail  = strtolower(trim((string)($_POST['client_email'] ?? '')));
-    $clientPhone  = trim((string)($_POST['client_phone'] ?? ''));
-    $packageName  = trim((string)($_POST['package_name'] ?? ''));
-    $packageId    = filter_var($_POST['package_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    $weddingDate  = trim((string)($_POST['wedding_date'] ?? ''));
-    $guestCount   = filter_var($_POST['guest_count'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    $specialReqs  = trim((string)($_POST['special_requests'] ?? ''));
-    $items        = json_decode((string)($_POST['items'] ?? '[]'), true);
-
-    if ($clientName === '' || $clientEmail === '' || !filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
-        bkJson(422, ['success' => false, 'message' => 'Please enter a valid name and email.']);
-    }
-    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $weddingDate);
-    if (!$date || $date->format('Y-m-d') !== $weddingDate || $weddingDate < date('Y-m-d')) {
-        bkJson(422, ['success' => false, 'message' => 'Choose a valid future wedding date.']);
-    }
-    if ($guestCount === false || $guestCount === null) {
-        bkJson(422, ['success' => false, 'message' => 'Please enter a valid guest count.']);
-    }
-    if (!is_array($items) || !array_is_list($items) || count($items) > 200) {
-        bkJson(422, ['success' => false, 'message' => 'Please review the selected services.']);
-    }
-
-    $bookingCode = 'IDA-' . strtoupper(bin2hex(random_bytes(4)));
-    $pdo = islaDatabase();
-    $subtotal = 0.0;
-    $lines = [];
-    $quantities = [];
-    foreach ($items as $item) {
-        $name = is_array($item) ? ($item['name'] ?? $item['item_name'] ?? '') : '';
-        $qty = filter_var($item['quantity'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
-        $key = is_string($name) ? strtolower(trim($name)) : '';
-        if ($key === '' || !$qty || isset($quantities[$key])) {
-            bkJson(422, ['success' => false, 'message' => 'Choose each service once and enter a valid quantity.']);
-        }
-        $quantities[$key] = $qty;
-    }
-    if ($quantities || !empty($_POST['package_id'])) {
-        $catalog = $pdo->query("SELECT id,name,category,price FROM services WHERE status = 'published' AND is_available = 1")->fetchAll();
-        $included = [];
-        if (!empty($_POST['package_id'])) {
-            $pkg = $pdo->prepare('SELECT name,price,inclusions FROM packages WHERE id = ? AND is_active = 1');
-            $pkg->execute([$packageId ?: 0]);
-            if (!($row = $pkg->fetch())) bkJson(422, ['success' => false, 'message' => 'This package is unavailable.']);
-            $packageName = $row['name'];
-            $subtotal = (float)$row['price'];
-            $lines[] = [null, $packageName, 'packages', 1, $subtotal, $subtotal];
-            $included = array_flip(packageIncludedServiceIds($row['inclusions'], $catalog));
-        }
-        foreach ($catalog as $row) {
-            $key = strtolower(trim($row['name']));
-            $covered = isset($included[(int)$row['id']]);
-            if (!$covered && !isset($quantities[$key])) continue;
-            $qty = $quantities[$key] ?? 1;
-            if ($covered && $qty !== 1) bkJson(422, ['success' => false, 'message' => 'A package includes one of each listed service.']);
-            $price = $covered ? 0.0 : (float)$row['price'];
-            $lines[] = [(int)$row['id'], $row['name'], $row['category'], $qty, $price, $qty * $price];
-            $subtotal += $qty * $price;
-            unset($quantities[$key]);
-        }
-        if ($quantities) bkJson(422, ['success' => false, 'message' => 'A selected service is no longer available.']);
-    }
-    $totalAmount = $subtotal;
-
-    $dateLock = null;
-    try {
-        ensureCalendarBlocksTable($pdo);
-        $dateLock = bookingAcquireDateLock($pdo, $weddingDate);
-        bookingAssertDateAvailable($pdo, $weddingDate);
-        $pdo->beginTransaction();
-
-        $insertBooking = $pdo->prepare(
-            "INSERT INTO bookings
-                (booking_code, user_id, client_name, client_email, client_phone,
-                 package_id, package_name, wedding_date, guest_count,
-                 special_requests, subtotal, total_amount, status)
-             VALUES
-                (:code, :user_id, :client_name, :client_email, :client_phone,
-                 :package_id, :package_name, :wedding_date, :guest_count,
-                 :special_requests, :subtotal, :total_amount, 'pending')"
-        );
-        $insertBooking->execute([
-            'code'           => $bookingCode,
-            'user_id'        => (int)$user['id'],
-            'client_name'    => $clientName,
-            'client_email'   => $clientEmail,
-            'client_phone'   => $clientPhone,
-            'package_id'     => $packageId !== false ? (int)$packageId : null,
-            'package_name'   => $packageName,
-            'wedding_date'   => $weddingDate,
-            'guest_count'    => (int)$guestCount,
-            'special_requests'=> $specialReqs,
-            'subtotal'       => $subtotal,
-            'total_amount'   => $totalAmount,
-        ]);
-        $bookingId = (int)$pdo->lastInsertId();
-
-        $insertItem = $pdo->prepare('INSERT INTO booking_items
-            (booking_id, service_id, item_name, category, quantity, unit_price, line_total)
-            VALUES (?, ?, ?, ?, ?, ?, ?)');
-        foreach ($lines as $line) $insertItem->execute(array_merge([$bookingId], $line));
-
-        $adminNotice = $pdo->prepare("INSERT INTO admin_notifications (title,body,type,booking_id,booking_code,link) VALUES ('New Booking Submitted',:body,'booking',:booking_id,:code,'../pages/Bookings_admin.php')");
-        $adminNotice->execute(['body'=>$clientName.' submitted a wedding booking request.','booking_id'=>$bookingId,'code'=>$bookingCode]);
-        $customerNotice = $pdo->prepare(
-            "INSERT INTO notifications (user_id, title, body, type, link)
-             VALUES (:user_id, :title, :body, 'booking', :link)"
-        );
-        $customerNotice->execute([
-            'user_id' => (int)$user['id'],
-            'title' => 'Booking request received · ' . $bookingCode,
-            'body' => 'Your wedding booking request was received and is awaiting confirmation.',
-            'link' => 'My_bookings.php#booking-' . $bookingId,
-        ]);
-        $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'customer',?,'','pending','created','Customer submitted booking')")
-            ->execute([$bookingId,$bookingCode,(int)$user['id'],(int)$user['id']]);
-        $pdo->commit();
-        bookingReleaseDateLock($pdo, $dateLock);
-        $dateLock = null;
-
-        bkJson(200, [
-            'success'    => true,
-            'message'    => 'Your booking has been submitted successfully!',
-            'booking'    => [
-                'id'           => $bookingId,
-                'booking_code' => $bookingCode,
-                'status'       => 'pending',
-                'total_amount' => $totalAmount,
-            ],
-            'csrf_token' => $_SESSION['csrf_token'],
-        ]);
-    } catch (Throwable $error) {
-        if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        bookingReleaseDateLock($pdo, $dateLock);
-        if ($error instanceof DomainException) bkJson(409, ['success' => false, 'message' => $error->getMessage()]);
-        error_log('Isla De Amor booking create error: ' . $error->getMessage());
-        bkJson(503, [
-            'success' => false,
-            'message' => 'Your booking could not be saved. Please try again.',
-        ]);
-    }
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($user === null) {
         bkJson(200, [
             'success'    => true,
             'message'    => 'Sign in to view your bookings.',
             'bookings'   => [],
+            'booking_count' => 0,
             'signed_in'  => false,
             'csrf_token' => $_SESSION['csrf_token'],
         ]);
+    }
+
+    if (isset($_GET['count']) && $_GET['count'] === '1') {
+        try {
+            $stmt = islaDatabase()->prepare('SELECT COUNT(*) FROM bookings WHERE user_id = :user_id');
+            $stmt->execute(['user_id' => (int)$user['id']]);
+            bkJson(200, [
+                'success' => true,
+                'booking_count' => (int)$stmt->fetchColumn(),
+                'signed_in' => true,
+            ]);
+        } catch (Throwable $error) {
+            error_log('Isla De Amor booking count read error: ' . $error->getMessage());
+            bkJson(503, [
+                'success' => false,
+                'message' => 'Your booking count could not be loaded. Please try again.',
+            ]);
+        }
     }
 
     try {

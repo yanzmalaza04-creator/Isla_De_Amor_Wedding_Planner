@@ -451,12 +451,6 @@ PREPARE ida_stmt FROM @ida_ddl; EXECUTE ida_stmt; DEALLOCATE PREPARE ida_stmt;
 -- ============================================================
 USE `isla_de_amor`;
 
--- ---------- ADMIN ACCOUNTS ----------
--- password for every account below: Admin@123
-INSERT INTO admin_users (full_name, email, password_hash, role, status) VALUES
-('Isla De Amor Owner', 'admin@isladeamor.test', '$2y$10$AM.CFLsP5bqlI8f8pCkcyeD8xgmW2pjjLAxkt5itw1eAsZRcH71cm', 'owner', 'active')
-ON DUPLICATE KEY UPDATE full_name = VALUES(full_name);
-
 -- ---------- WEDDING PACKAGES ----------
 INSERT INTO packages (package_code, name, description, price, image_path, inclusions, is_active, is_featured, sort_order) VALUES
 ('ocean_breeze', 'Essential', 'A simple and intimate island wedding with essential services and charming touches for your special day, including attire for your little wedding entourage.', 75000, 'images/beach_bless_wedding.jpg', '["Intimate Beach Wedding Venue", "Basic Wedding Decoration", "Bridal Bouquet", "Basic Catering", "Wedding Coordinator", "Basic Wedding Sound System", "Basic Wedding Photography", "Flower Girl Dresses for 5 Girls", "Formal Attire for 5 Boys", "Basic Accessories for Children"]', 1, 0, 10),

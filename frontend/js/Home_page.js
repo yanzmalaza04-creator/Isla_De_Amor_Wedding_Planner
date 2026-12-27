@@ -134,8 +134,8 @@
         ==================================================== */
 
         const THEME_KEY = "islaTheme:user-" + (localStorage.getItem("currentUserId") || "guest");
-        const themeToggle = qs("#themeToggle");
-        const themeIcon = qs("#themeIcon");
+        const themeToggle = qs("#themeToggle, #pageThemeToggle");
+        const themeIcon = qs("#themeIcon, #pageThemeToggle .page-theme-icon");
 
         function applyTheme(theme, save = false) {
             const selected = theme === "dark" ? "dark" : "light";
@@ -1017,37 +1017,6 @@
            11. WELCOME LOADER
         ==================================================== */
 
-        const welcomeLoader = qs("#welcomeLoader");
-        let loaderHidden = false;
-
-        function hideWelcomeLoader() {
-            if (!welcomeLoader || loaderHidden) return;
-
-            loaderHidden = true;
-            welcomeLoader.classList.add("loader-hidden");
-
-            window.setTimeout(function () {
-                welcomeLoader.style.display = "none";
-                welcomeLoader.setAttribute("aria-hidden", "true");
-            }, 550);
-        }
-
-        if (welcomeLoader) {
-            if (document.readyState === "complete") {
-                window.setTimeout(hideWelcomeLoader, 300);
-            } else {
-                window.addEventListener(
-                    "load",
-                    function () {
-                        window.setTimeout(hideWelcomeLoader, 300);
-                    },
-                    { once: true }
-                );
-            }
-
-            // Fallback in case the load event takes too long.
-            window.setTimeout(hideWelcomeLoader, 3500);
-        }
 
         /* ====================================================
            12. WEDDING EXPO COUNTDOWN
@@ -1669,7 +1638,7 @@ const containers = document.querySelectorAll('.admin-gallery-feed');
       ? 'api/gallery.php'
       : '../../api/gallery.php';
 
-return fetch(base, {
+return fetch(base + '?display=home', {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin'
@@ -1690,6 +1659,43 @@ return fetch(base, {
   });
   }
 
+window.showGalleryPhotoPreview = function showGalleryPhotoPreview(src, alt) {
+    let dialog = document.getElementById('idaPhotoPreview');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.id = 'idaPhotoPreview';
+      dialog.className = 'ida-photo-preview-dialog';
+      dialog.innerHTML = '<button type="button" class="ida-photo-preview-close" aria-label="Close photo preview">&times;</button><img alt=""><p></p>';
+      dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        if (typeof dialog.close === 'function') dialog.close();
+        else {
+          dialog.removeAttribute('open');
+          dialog.style.display = 'none';
+        }
+      });
+      dialog.querySelector('.ida-photo-preview-close').addEventListener('click', () => {
+        if (typeof dialog.close === 'function') dialog.close();
+        else {
+          dialog.removeAttribute('open');
+          dialog.style.display = 'none';
+        }
+      });
+      document.body.append(dialog);
+    }
+    const previewImage = dialog.querySelector('img');
+    previewImage.src = src;
+    previewImage.alt = alt;
+    dialog.querySelector('p').textContent = alt;
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+      dialog.style.display = 'block';
+    }
+    dialog.querySelector('.ida-photo-preview-close').focus();
+};
+
 function buildCard(item) {
     const card = document.createElement('article');
     card.className = 'gallery-feed-card';
@@ -1701,6 +1707,18 @@ function buildCard(item) {
       : (source.startsWith('../../') ? source : '../../' + source.replace(/^\.\//, ''));
     image.alt = item.alt || item.name || `${item.category || 'Wedding'} highlight`;
     image.loading = 'lazy';
+    image.title = 'Double-click to view full photo';
+    image.style.cursor = 'zoom-in';
+    image.addEventListener('dblclick', () => {
+      showGalleryPhotoPreview(image.currentSrc || image.src, image.alt);
+    });
+    image.addEventListener('click', event => {
+      if (event.detail >= 2) {
+        event.preventDefault();
+        event.stopPropagation();
+        showGalleryPhotoPreview(image.currentSrc || image.src, image.alt);
+      }
+    });
 
 
 const caption = document.createElement('div');
@@ -1718,15 +1736,14 @@ caption.append(title, category);
   }
 
 function render(images) {
-    const latest = images.slice(0, 9);
-
 containers.forEach(container => {
       container.replaceChildren();
+const latest = images;
 
 if (!latest.length) {
         const empty = document.createElement('p');
         empty.className = 'gallery-feed-empty';
-        empty.textContent = 'Wedding highlights added by our team will appear here.';
+        empty.textContent = 'Published wedding photos from Admin > Gallery will appear here.';
         container.append(empty);
         return;
       }
@@ -2083,15 +2100,15 @@ function renderEmpty() {
    ============================================================ */
 
         /* ====================================================
-           21A. HOME GALLERY — CONTINUOUS CIRCULAR ORBIT
+           21A. HOME GALLERY — SELECTABLE CAROUSEL STYLES
            Uses only the existing DB-backed Gallery_Feed.js cards.
         ==================================================== */
-        (function initHomeGalleryOrbit() {
+        (function initHomeGalleryCarousel() {
             const gallery = qs("#customerGallery .admin-gallery-feed");
-            if (!gallery || gallery.dataset.orbitControllerReady === "true") return;
-            gallery.dataset.orbitControllerReady = "true";
+            if (!gallery || gallery.dataset.carouselControllerReady === "true") return;
+            gallery.dataset.carouselControllerReady = "true";
 
-            let orbitRoot = null;
+            let carouselRoot = null;
             let cards = [];
             let angle = 0;
             let lastFrame = 0;
@@ -2101,6 +2118,10 @@ function renderEmpty() {
             let resizeFrame = null;
             const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
             const speed = 10; // degrees per second
+            const carouselStyles = ["orbit", "depth", "stack", "slider", "filmstrip", "mosaic", "ribbon", "coverflow", "fade", "wheel"];
+            const carouselStyle = carouselStyles.includes(gallery.dataset.carouselStyle)
+                ? gallery.dataset.carouselStyle
+                : "orbit";
 
             function dimensions() {
                 const mobile = window.matchMedia("(max-width: 600px)").matches;
@@ -2108,25 +2129,126 @@ function renderEmpty() {
                 const width = gallery.clientWidth || window.innerWidth;
                 const radiusX = mobile ? Math.min(130, width * 0.38) : tablet ? Math.min(205, width * 0.34) : Math.min(300, width * 0.34);
                 const radiusY = mobile ? 102 : tablet ? 112 : 145;
-                return { radiusX, radiusY, cardWidth: mobile ? 92 : tablet ? 150 : 178, cardHeight: mobile ? 124 : tablet ? 195 : 232 };
+                const cardWidth = carouselStyle === "slider"
+                    ? Math.min(width * .82, 620)
+                    : carouselStyle === "filmstrip"
+                        ? Math.min(width * (mobile ? .72 : .45), 500)
+                        : carouselStyle === "orbit"
+                            ? mobile ? 92 : tablet ? 150 : 178
+                            : carouselStyle === "depth"
+                                ? mobile ? 150 : tablet ? 205 : 245
+                                : ["mosaic","ribbon","coverflow","wheel"].includes(carouselStyle)
+                                    ? mobile ? 150 : tablet ? 190 : 230
+                                    : mobile ? 132 : tablet ? 180 : 218;
+                const cardHeight = carouselStyle === "slider"
+                    ? Math.min(cardWidth * (mobile ? 1.05 : 1.18), mobile ? 320 : 430)
+                    : carouselStyle === "filmstrip"
+                        ? mobile ? 220 : 300
+                        : carouselStyle === "orbit"
+                            ? mobile ? 124 : tablet ? 195 : 232
+                            : carouselStyle === "depth"
+                                ? mobile ? 215 : tablet ? 285 : 340
+                                : mobile ? 190 : tablet ? 250 : 300;
+                return { radiusX, radiusY, cardWidth, cardHeight, mobile, width };
             }
 
             function positionCards() {
-                if (!orbitRoot || !cards.length) return;
-                const { radiusX, radiusY, cardWidth, cardHeight } = dimensions();
-                orbitRoot.style.setProperty("--ida-orbit-card-width", cardWidth + "px");
-                orbitRoot.style.setProperty("--ida-orbit-card-height", cardHeight + "px");
+                if (!carouselRoot || !cards.length) return;
+                const { radiusX, radiusY, cardWidth, cardHeight, mobile, width } = dimensions();
+                carouselRoot.style.setProperty("--ida-orbit-card-width", cardWidth + "px");
+                carouselRoot.style.setProperty("--ida-orbit-card-height", cardHeight + "px");
+                const step = 360 / cards.length;
+                const activeIndex = ((Math.round(angle / step) % cards.length) + cards.length) % cards.length;
+                const currentLabel = carouselRoot.querySelector("[data-gallery-current]");
                 cards.forEach((card, index) => {
-                    const theta = ((360 / cards.length) * index + angle) * Math.PI / 180;
-                    const x = Math.cos(theta) * radiusX;
-                    const y = Math.sin(theta) * radiusY;
-                    const depth = (Math.sin(theta) + 1) / 2;
-                    const scale = 0.78 + depth * 0.22;
-                    card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) scale(${scale})`;
-                    card.style.zIndex = String(Math.round(depth * 100) + 1);
-                    card.style.opacity = String(0.72 + depth * 0.28);
+                    let offset = index - activeIndex;
+                    if (offset > cards.length / 2) offset -= cards.length;
+                    if (offset < -cards.length / 2) offset += cards.length;
+                    const depth = Math.abs(offset);
+                    const active = index === activeIndex;
+                    let x = 0;
+                    let y = 0;
+                    let z = 0;
+                    let scale = 1;
+                    let tilt = 0;
+                    let opacity = Math.max(.25, 1 - depth * .16);
+
+                    if (carouselStyle === "orbit") {
+                        const theta = ((360 / cards.length) * index - angle + 90) * Math.PI / 180;
+                        const front = (Math.sin(theta) + 1) / 2;
+                        x = Math.cos(theta) * radiusX;
+                        y = Math.sin(theta) * radiusY;
+                        z = front * 110;
+                        scale = .78 + front * .22;
+                        opacity = .72 + front * .28;
+                    } else if (carouselStyle === "depth") {
+                        x = offset * (mobile ? 110 : 150);
+                        y = depth * (mobile ? 7 : 10);
+                        z = active ? 95 : -(depth * (mobile ? 72 : 105));
+                        scale = Math.max(mobile ? .64 : .58, 1 - depth * .095);
+                        tilt = -Math.sign(offset) * Math.min(depth * 5, 18);
+                    } else if (carouselStyle === "stack") {
+                        x = offset * (mobile ? 13 : 22);
+                        y = depth * (mobile ? 9 : 14);
+                        z = -depth * 28;
+                        scale = Math.max(.68, 1 - depth * .075);
+                        tilt = Math.sign(offset) * Math.min(depth * 5, 15);
+                        opacity = Math.max(.42, 1 - depth * .13);
+                    } else if (carouselStyle === "slider") {
+                        x = offset * Math.max(width, 300);
+                        opacity = active ? 1 : 0;
+                    } else if (carouselStyle === "filmstrip") {
+                        x = offset * Math.max(width * .64, 210);
+                        y = depth * 4;
+                        z = -depth * 15;
+                        scale = active ? 1 : .86;
+                        opacity = Math.max(.38, 1 - depth * .24);
+                    } else if (carouselStyle === "mosaic") {
+                        x = offset * (mobile ? 72 : 130);
+                        y = (offset % 2) * (mobile ? 24 : 38);
+                        z = -depth * 45;
+                        scale = active ? 1 : .82;
+                        tilt = offset * 2;
+                        opacity = Math.max(.42, 1 - depth * .18);
+                    } else if (carouselStyle === "ribbon") {
+                        x = offset * (mobile ? 82 : 155);
+                        y = Math.sin(offset * 1.2) * (mobile ? 28 : 46);
+                        z = -depth * 30;
+                        scale = active ? 1 : .88;
+                        tilt = offset * -4;
+                        opacity = Math.max(.45, 1 - depth * .17);
+                    } else if (carouselStyle === "coverflow") {
+                        x = offset * (mobile ? 62 : 118);
+                        y = depth * 10;
+                        z = -depth * 72;
+                        scale = active ? 1 : .82;
+                        tilt = -Math.sign(offset) * Math.min(Math.abs(offset) * 38, 55);
+                        opacity = Math.max(.34, 1 - depth * .16);
+                    } else if (carouselStyle === "fade") {
+                        x = 0;
+                        y = 0;
+                        z = 0;
+                        scale = active ? 1 : .96;
+                        tilt = 0;
+                        opacity = active ? 1 : 0;
+                    } else if (carouselStyle === "wheel") {
+                        const wheelAngle = (offset * 28 * Math.PI) / 180;
+                        x = Math.sin(wheelAngle) * (mobile ? 145 : 270);
+                        y = depth * (mobile ? 8 : 14);
+                        z = Math.cos(wheelAngle) * 90;
+                        scale = active ? 1 : .72;
+                        tilt = offset * -8;
+                        opacity = Math.max(.38, 1 - depth * .14);
+                    }
+
+                    card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotate(${tilt}deg) scale(${scale})`;
+                    card.style.zIndex = String(active ? cards.length + 1 : cards.length - depth);
+                    card.style.opacity = String(opacity);
+                    card.classList.toggle("ida-home-carousel-active", active);
+                    card.setAttribute("aria-current", active ? "true" : "false");
                     card.setAttribute("aria-label", `Wedding photograph ${index + 1} of ${cards.length}`);
                 });
+                if (currentLabel) currentLabel.textContent = String(activeIndex + 1).padStart(2, "0");
             }
 
             function stopAnimation() {
@@ -2137,7 +2259,7 @@ function renderEmpty() {
 
             function animate(timestamp) {
                 animationFrame = null;
-                if (!orbitRoot || !cards.length || motionPreference.matches || isPaused || !isVisible || document.hidden) return;
+                if (!carouselRoot || !cards.length || motionPreference.matches || isPaused || !isVisible || document.hidden) return;
                 if (lastFrame) {
                     const delta = Math.min(48, timestamp - lastFrame);
                     angle = (angle + speed * delta / 1000) % 360;
@@ -2154,22 +2276,24 @@ function renderEmpty() {
                 }
             }
 
-            function buildOrbit() {
+            function buildCarousel() {
                 const sourceCards = Array.from(gallery.querySelectorAll(":scope > .gallery-feed-card"));
                 if (!sourceCards.length) return;
-                if (orbitRoot && sourceCards.length === cards.length && sourceCards.every((card, index) => card === cards[index])) return;
+                if (carouselRoot && sourceCards.length === cards.length && sourceCards.every((card, index) => card === cards[index])) return;
 
                 stopAnimation();
                 const wrapper = document.createElement("div");
-                wrapper.className = "ida-orbit-gallery";
+                wrapper.className = `ida-orbit-gallery ida-carousel-style-${carouselStyle}`;
+                wrapper.dataset.carouselStyle = carouselStyle;
                 wrapper.setAttribute("role", "region");
-                wrapper.setAttribute("aria-roledescription", "rotating gallery");
+                wrapper.setAttribute("aria-roledescription", "carousel");
                 wrapper.setAttribute("aria-label", "Real wedding moments");
                 const stage = document.createElement("div");
                 stage.className = "ida-orbit-stage";
                 const center = document.createElement("div");
                 center.className = "ida-orbit-center";
                 center.setAttribute("aria-hidden", "true");
+                center.hidden = carouselStyle !== "orbit";
                 center.innerHTML = '<span>✧</span><small>REAL LOVE<br>STORIES</small>';
                 stage.append(center);
 
@@ -2189,10 +2313,31 @@ function renderEmpty() {
                 wrapper.append(stage);
                 const note = document.createElement("p");
                 note.className = "ida-orbit-note";
-                note.textContent = "A CIRCLE OF UNFORGETTABLE MOMENTS";
+                note.textContent = carouselStyle === "orbit"
+                    ? "A CIRCLE OF UNFORGETTABLE MOMENTS"
+                    : `${carouselStyle.toUpperCase()} WEDDING CAROUSEL`;
+                note.hidden = carouselStyle !== "orbit";
                 wrapper.append(note);
+
+                const controls = document.createElement("div");
+                controls.className = "ida-carousel-controls";
+                controls.innerHTML = '<button class="ida-carousel-arrow ida-carousel-prev" type="button" aria-label="Previous wedding photo"><span aria-hidden="true">‹</span></button><div class="ida-carousel-status" aria-live="polite"><span data-gallery-current>01</span><span class="ida-carousel-status-line"></span><span data-gallery-total></span></div><button class="ida-carousel-arrow ida-carousel-next" type="button" aria-label="Next wedding photo"><span aria-hidden="true">›</span></button>';
+                const totalLabel = controls.querySelector("[data-gallery-total]");
+                controls.querySelectorAll("button").forEach(button => {
+                    button.disabled = sourceCards.length < 2;
+                });
+                totalLabel.textContent = String(sourceCards.length).padStart(2, "0");
+                controls.querySelector(".ida-carousel-prev").addEventListener("click", () => {
+                    angle = (angle + 360 / cards.length) % 360;
+                    positionCards();
+                });
+                controls.querySelector(".ida-carousel-next").addEventListener("click", () => {
+                    angle = (angle - 360 / cards.length + 360) % 360;
+                    positionCards();
+                });
+                wrapper.append(controls);
                 gallery.replaceChildren(wrapper);
-                orbitRoot = wrapper;
+                carouselRoot = wrapper;
                 cards = sourceCards;
                 angle = 0;
                 positionCards();
@@ -2200,7 +2345,7 @@ function renderEmpty() {
             }
 
             const feedObserver = new MutationObserver(() => {
-                if (gallery.querySelector(":scope > .gallery-feed-card")) buildOrbit();
+                if (gallery.querySelector(":scope > .gallery-feed-card")) buildCarousel();
             });
             feedObserver.observe(gallery, { childList: true });
 
@@ -2227,7 +2372,23 @@ function renderEmpty() {
                 resizeFrame = requestAnimationFrame(() => { resizeFrame = null; positionCards(); });
             }, { passive: true });
 
-            if (gallery.querySelector(":scope > .gallery-feed-card")) buildOrbit();
+            gallery.addEventListener("dblclick", function (event) {
+                const image = event.target.closest("img");
+                if (!image || !gallery.contains(image)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                showGalleryPhotoPreview(image.currentSrc || image.src, image.alt);
+            }, true);
+            gallery.addEventListener("click", function (event) {
+                if (event.detail < 2) return;
+                const image = event.target.closest("img");
+                if (!image || !gallery.contains(image)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                showGalleryPhotoPreview(image.currentSrc || image.src, image.alt);
+            }, true);
+
+            if (gallery.querySelector(":scope > .gallery-feed-card")) buildCarousel();
         })();
 
         /* ====================================================

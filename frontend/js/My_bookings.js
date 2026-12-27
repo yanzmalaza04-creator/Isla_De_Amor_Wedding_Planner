@@ -54,6 +54,7 @@
   style.textContent = `
     .ida-notif-bell{position:fixed;right:24px;bottom:84px;z-index:1080;width:54px;height:54px;border:0;border-radius:50%;background:#d94f7d;color:#fff;box-shadow:0 8px 24px #b53a6240;font-size:20px;cursor:pointer}
     .ida-notif-count{position:absolute;top:-4px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#7b263f;color:#fff;font:700 11px/20px system-ui}
+    body.dark-mode #idaNotificationBell span.ida-notif-count{border:2px solid #102d40!important;background:#dc3545!important;color:#fff!important}
     .ida-notif-panel{position:fixed;right:24px;bottom:146px;z-index:1080;display:none;width:min(390px,calc(100vw - 28px));max-height:min(65vh,620px);overflow:auto;padding:16px;border:1px solid #f1c9d6;border-radius:18px;background:#fffaf8;color:#513642;box-shadow:0 18px 48px #4c23302b}
     .ida-notif-panel.open{display:block}.ida-notif-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.ida-notif-head strong{font-size:16px}.ida-notif-head button,.ida-notif-tabs button,.ida-notif-actions button{border:0;border-radius:8px;padding:7px 10px;background:#f8e8ed;color:#8f3655;font:600 12px system-ui;cursor:pointer}
     .ida-notif-tabs{display:flex;gap:8px;margin-bottom:10px}.ida-notif-tabs button[aria-selected="true"]{background:#d94f7d;color:#fff}
@@ -67,6 +68,7 @@
   document.head.appendChild(style);
 
   const bell = document.createElement('button');
+  bell.id = 'idaNotificationBell';
   bell.className = 'ida-notif-bell';
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Open notifications');
@@ -1122,7 +1124,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${serviceFreebiesHtml}
                 ${exclusiveFreebiesHtml}
 
-                <p>
+                <p class="booking-love-story">
                     <strong>Your Love Story:</strong>
                     ${escapeHTML(displayValue(loveStoryText, "Not provided"))}
                 </p>
@@ -1318,10 +1320,20 @@ document.addEventListener("DOMContentLoaded", () => {
             }).join("")}</div></div>`;
         };
         const section = (title, rows) => `<section class="booking-detail-section"><h3>${esc(title)}</h3>${rows.filter(row => row && row.value !== '' && row.value !== null && row.value !== undefined).map(row => `<div class="booking-detail-row"><strong>${esc(row.label)}:</strong><span>${esc(row.value)}</span></div>`).join('')}</section>`;
+        const formatFitDetails = fit => {
+            if (!fit || typeof fit !== 'object') return 'Not provided';
+            return [
+                fit.size ? (fit.size === 'custom' ? 'Custom / not sure' : `Size ${fit.size}`) : '',
+                fit.heightCm !== undefined && fit.heightCm !== null && fit.heightCm !== '' ? `${fit.heightCm} cm` : '',
+                fit.weightKg !== undefined && fit.weightKg !== null && fit.weightKg !== '' ? `${fit.weightKg} kg` : ''
+            ].filter(Boolean).join(' · ') || 'Not provided';
+        };
 
         const packageName = val(booking.packageName, booking.package, pkg.name, 'Not selected');
         const packagePrice = pkg.price !== undefined ? formatTotal(pkg.price) : '';
         const packageImage = booking.packageImage || selectedServices.find(item => item.category === "packages")?.image || "";
+        const gownName = val(booking.gown, bd.weddingGown);
+        const suitName = val(booking.suit, bd.groomSuit);
         const packageSection = `<section class="booking-detail-section"><h3>Wedding Package</h3>${renderBookingImage(packageImage, `Wedding package: ${packageName}`, "booking-package-image")}<div class="booking-detail-row"><strong>${esc(packageName)}</strong><span>${esc(packagePrice || 'Selected package')}</span></div>${renderPackageFreebies(booking.packageFreebies || pkg.freebies, 'Package Freebies')}</section>`;
 
         const servicesToRender = selectedServices.length ? selectedServices : fallbackItems;
@@ -1358,16 +1370,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 {label:'Wedding Date', value:formatDate(booking.weddingDate || wedding.date)},
                 {label:'Wedding Time', value:val(booking.eventTime, wedding.time)},
                 {label:'Guests', value:val(booking.guests, booking.guestCount, wedding.guests, 0)},
-                {label:'Venue / Location', value:val(booking.venue, booking.location, wedding.location)},
+                {label:'Wedding Venue', value:val(booking.venue, bd.weddingVenue)},
+                {label:'Preferred Location', value:val(booking.location, wedding.location)},
                 {label:'Wedding Theme', value:val(booking.weddingTheme, booking.theme, bd.weddingTheme)}
             ]),
+            section('Gown & Suit Fitting', [
+                {label:'Gown Size / Measurements', value:gownName ? formatFitDetails(bd.weddingGownFit) : ''},
+                {label:'Suit Size / Measurements', value:suitName ? formatFitDetails(bd.groomSuitFit) : ''}
+            ]),
             section('Other Booking Selections', [
-                {label:'Wedding Gown Collection', value:val(booking.gown, bd.weddingGown)},
-                {label:'Groom Suit Collection', value:val(booking.suit, bd.groomSuit)},
+                {label:'Wedding Gown Collection', value:gownName},
+                {label:'Groom Suit Collection', value:suitName},
                 {label:'Your Love Meter', value:`${Number(booking.loveMeter || bd.yourLoveMeter || 0)}%`},
-                {label:'Estimated Wedding Investment', value:formatTotal(booking.estimatedWeddingInvestment ?? booking.total)},
-                {label:'Your Love Story', value:val(booking.loveStory, bd.loveStory, 'No story provided')},
-                {label:'Notes / Special Requests', value:val(booking.specialRequests, booking.notes, bd.specialRequests, 'None')}
+                {label:'Estimated Wedding Investment', value:formatTotal(booking.estimatedWeddingInvestment ?? booking.total)}
+            ]),
+            section('Your Love Story', [
+                {label:'Story', value:val(booking.loveStory, bd.loveStory, 'No story provided')}
             ])
         ].join('');
 
@@ -1386,14 +1404,6 @@ document.addEventListener("DOMContentLoaded", () => {
             showNotification("Booking details could not be found.");
             return;
         }
-        const popup = window.open("", "_blank");
-        if (!popup) {
-            showNotification("Please allow pop-ups to print your booking.");
-            return;
-        }
-        popup.opener = null;
-        popup.document.write("<!doctype html><title>Preparing booking print</title><p>Preparing your booking print view…</p>");
-
         try {
             const response = await fetch("../../api/homepage_content.php", {
                 credentials: "same-origin",
@@ -1433,8 +1443,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 timeStyle: "short",
             }).format(new Date());
 
-            popup.document.open();
-            popup.document.write(`<!doctype html>
+            const printDocumentHtml = `<!doctype html>
             <html lang="en">
             <head>
               <meta charset="utf-8">
@@ -1474,19 +1483,41 @@ document.addEventListener("DOMContentLoaded", () => {
               <main>${bookingModalContent.innerHTML}</main>
               <footer class="print-footer"><strong>${escapeHTML(siteName)}</strong>${location ? ` · ${escapeHTML(location)}` : ""}${contact ? `<br>${escapeHTML(contact)}` : ""}<br>Printed ${escapeHTML(printedAt)}</footer>
             </body>
-            </html>`);
-            popup.document.close();
-            const images = Array.from(popup.document.images);
-            const logoImage = popup.document.querySelector(".print-brand img");
-            if (logoImage) await logoImage.decode();
-            await Promise.all(images
-                .filter(image => image !== logoImage)
-                .map(image => image.decode().catch(() => undefined)));
-            window.setTimeout(() => {
-                if (!popup.closed) popup.print();
-            }, 120);
+            </html>`;
+            const printFrame = document.createElement("iframe");
+            printFrame.title = "Booking print view";
+            printFrame.setAttribute("aria-hidden", "true");
+            printFrame.tabIndex = -1;
+            printFrame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+            printFrame.addEventListener("load", async () => {
+                const printWindow = printFrame.contentWindow;
+                const printDocument = printFrame.contentDocument;
+                if (!printWindow || !printDocument) {
+                    printFrame.remove();
+                    showNotification("The booking print view could not be prepared.");
+                    return;
+                }
+
+                try {
+                    const images = Array.from(printDocument.images);
+                    const logoImage = printDocument.querySelector(".print-brand img");
+                    if (logoImage) await logoImage.decode();
+                    await Promise.all(images
+                        .filter(image => image !== logoImage)
+                        .map(image => image.decode().catch(() => undefined)));
+
+                    printWindow.addEventListener("afterprint", () => printFrame.remove(), { once: true });
+                    printWindow.focus();
+                    printWindow.print();
+                    window.setTimeout(() => printFrame.remove(), 60000);
+                } catch (error) {
+                    printFrame.remove();
+                    showNotification(error.message || "The booking print view could not be prepared.");
+                }
+            }, { once: true });
+            document.body.appendChild(printFrame);
+            printFrame.srcdoc = printDocumentHtml;
         } catch (error) {
-            if (!popup.closed) popup.close();
             showNotification(error.message || "Updated website information could not be loaded for printing.");
         }
     }

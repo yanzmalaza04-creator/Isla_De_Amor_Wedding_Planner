@@ -1032,6 +1032,10 @@ body.admin-page {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.booking-section .booking-details-grid .booking-details-love-story {
+  grid-column: 1 / -1;
+  white-space: pre-wrap;
+}
 .booking-detail-card {
   min-width: 0;
   padding: 12px;

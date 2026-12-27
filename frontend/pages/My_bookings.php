@@ -32,7 +32,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <!-- MY BOOKINGS CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/My_bookings.css?v=20261215-booking-photos-print">
+    <link rel="stylesheet" href="../css/My_bookings.css?v=20261215-booking-fit-story-layout">
 
     <!-- GOOGLE FONTS -->
     <link
@@ -591,8 +591,8 @@ if (empty($_SESSION['csrf_token'])) {
     <!-- Load booking logic first. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/My_bookings.js?v=20261215-booking-photos-print" defer></script>
-    <script src="../js/Home_page.js?v=20261206-reveal" defer></script>
+    <script src="../js/My_bookings.js?v=20261215-booking-measurements-dark-badge-contrast" defer></script>
+    <script src="../js/Home_page.js?v=20261206-page-theme-toggle" defer></script>
 
 </body>
 

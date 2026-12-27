@@ -1066,6 +1066,11 @@ input:focus-visible {
     gap: 12px;
 }
 
+.booking-card-details .booking-love-story {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+}
+
 .booking-info i,
 .booking-detail-row i {
     flex-shrink: 0;

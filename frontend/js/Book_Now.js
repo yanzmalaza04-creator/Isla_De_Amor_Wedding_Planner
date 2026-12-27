@@ -121,6 +121,7 @@
                 let loveMeterValue = 90;
 
                 const THEME_KEY = "islaTheme:user-" + (window.islaCurrentUser?.id || localStorage.getItem("currentUserId") || "guest");
+                const LEGACY_THEME_KEY = "islaTheme";
 
                 // ====================================================
                 // 2. SAFE HELPERS
@@ -333,7 +334,7 @@
                     );
                 }
 
-                const savedTheme = readStorage(THEME_KEY, "light");
+                const savedTheme = readStorage(THEME_KEY, readStorage(LEGACY_THEME_KEY, "light"));
                 applyTheme(savedTheme === "dark" ? "dark" : "light");
 
                 if (themeToggle) {
@@ -1022,6 +1023,7 @@
                         }
                         publicServiceCatalog = window.islaBookingCatalog;
                         populateBookingOptions();
+                        applyFittingHandoff();
                     } catch (error) {
                         console.error('Unable to load the booking service catalog:', error);
                         const summary = getEl('#selectedServiceSummary');
@@ -1029,6 +1031,81 @@
                             summary.textContent = 'The current service catalog could not be loaded. Please refresh this page or contact us.';
                         }
                     }
+                }
+
+                function applyFittingHandoff() {
+                    let handoff;
+                    try {
+                        handoff = JSON.parse(sessionStorage.getItem("islaFittingSelection") || "null");
+                    } catch (error) {
+                        console.warn("The fitting-room selection could not be read.", error);
+                    }
+                    if (!handoff || typeof handoff !== "object") return;
+
+                    const restoredItems = [];
+                    const missingItems = [];
+                    const restoredTypes = [];
+                    const restoreOutfit = (select, sizeSelect, id, size, type) => {
+                        if (!id) return;
+                        if (!select) {
+                            missingItems.push(type);
+                            return;
+                        }
+                        const option = Array.from(select.options).find(item => item.dataset.id === String(id));
+                        if (!option) {
+                            missingItems.push(type);
+                            return;
+                        }
+                        select.value = option.value;
+                        select.dispatchEvent(new Event("change", { bubbles: true }));
+                        let restoredSize = "";
+                        if (sizeSelect && size) {
+                            const matchingSize = Array.from(sizeSelect.options).find(item => item.value === String(size));
+                            if (matchingSize) {
+                                sizeSelect.value = matchingSize.value;
+                                restoredSize = matchingSize.textContent.trim();
+                            }
+                        }
+                        restoredItems.push(`${option.value}${restoredSize ? ` (size ${restoredSize})` : ""}`);
+                        restoredTypes.push(type);
+                    };
+                    restoreOutfit(getEl('#gownSelect'), getEl('#gownSize'), handoff.gownId, handoff.gownSize, "gown");
+                    restoreOutfit(getEl('#suitSelect'), getEl('#suitSize'), handoff.suitId, handoff.suitSize, "suit");
+
+                    const height = Number(handoff.heightCm);
+                    const weight = Number(handoff.weightKg);
+                    const hasValidHeight = handoff.heightCm !== "" && Number.isFinite(height) && height >= 80 && height <= 250;
+                    const hasValidWeight = handoff.weightKg !== "" && Number.isFinite(weight) && weight >= 10 && weight <= 350;
+                    restoredTypes.forEach(type => {
+                        const prefix = type === "gown" ? "gown" : "suit";
+                        const heightField = getEl(`#${prefix}HeightCm`);
+                        const weightField = getEl(`#${prefix}WeightKg`);
+                        if (heightField && hasValidHeight) {
+                            heightField.value = String(handoff.heightCm);
+                        }
+                        if (weightField && hasValidWeight) {
+                            weightField.value = String(handoff.weightKg);
+                        }
+                    });
+                    const summary = getEl("#selectedServiceSummary");
+                    if (missingItems.length) {
+                        if (summary) {
+                            const restoredMessage = restoredItems.length ? ` Restored: ${restoredItems.join(", ")}.` : "";
+                            const unavailableMessage = missingItems.length > 1
+                                ? "The selected fitting-room gown and suit are no longer available. Please choose another gown or suit."
+                                : `The fitting-room ${missingItems[0]} is no longer available. Please choose another ${missingItems[0]}.`;
+                            summary.textContent = `${unavailableMessage}${restoredMessage}`;
+                        }
+                    } else if (restoredItems.length) {
+                        const measurementMessage = hasValidHeight || hasValidWeight ? " Height and weight were copied where provided." : "";
+                        if (summary) summary.textContent = `Fitting selection loaded: ${restoredItems.join(", ")}.${measurementMessage} Review the details and complete the remaining booking fields.`;
+                        try {
+                            sessionStorage.removeItem("islaFittingSelection");
+                        } catch (error) {
+                            console.warn("The fitting-room handoff could not be cleared.", error);
+                        }
+                    }
+                    if (restoredItems.length) calculateTotal();
                 }
 
                 loadPublicServices();

@@ -363,6 +363,27 @@
     if (window.__islaFavoritesJQueryInitialized) return;
     window.__islaFavoritesJQueryInitialized = true;
 
+    if (!document.getElementById("isla-shared-floating-controls-css")) {
+        const $countCss = $("<style id='isla-shared-floating-controls-css'></style>");
+        $countCss.text(`
+            .heart-menu-btn,.heart-menu-toggle,#menuToggle,#heartMenuToggle{position:relative}
+            .favorite-menu-count{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#d94f7d;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center;box-shadow:0 4px 12px rgba(121,58,79,.24)}
+            .favorite-menu-inline-count,.booking-menu-inline-count{margin-left:4px;font-size:11px;font-weight:800;color:#d94f7d}
+            body.dark-mode #menuToggle span.favorite-menu-count,body.dark-mode #heartMenuToggle span.favorite-menu-count,body.dark-mode .heart-menu-btn span.favorite-menu-count,body.dark-mode .heart-menu-toggle span.favorite-menu-count{border-color:#fff!important;background:#dc3545!important;color:#fff!important}
+            body.dark-mode .favorite-menu-inline-count,body.dark-mode .booking-menu-inline-count{color:#ff6478!important}
+            body.dark-mode .heart-menu-btn,body.dark-mode .heart-menu-toggle{border-color:#d94f7d!important;background:#d94f7d!important;color:#fff!important}
+            body.dark-mode .favorite-btn.active,body.dark-mode .favorite-btn.is-favorite,body.dark-mode .favorite-btn[aria-pressed="true"]{border-color:#d94f7d!important;background:#d94f7d!important;color:#fff!important}
+            body.dark-mode .card .favorite-btn.active>i,body.dark-mode .card .favorite-btn.is-favorite>i,body.dark-mode .card .favorite-btn[aria-pressed="true"]>i,body.dark-mode .package-card .favorite-btn.active>i,body.dark-mode .package-card .favorite-btn.is-favorite>i,body.dark-mode .package-card .favorite-btn[aria-pressed="true"]>i{color:#fff!important}
+            body.dark-mode #menuToggle.heart-menu-btn>i,body.dark-mode #heartMenuToggle.heart-menu-btn>i{color:#fff!important}
+            #backToTop>i{display:block;color:inherit;line-height:1}
+            body.dark-mode #backToTop{border-color:#e1bd79!important;background:#e1bd79!important;color:#102d40!important}
+            body.dark-mode #backToTop>i{color:#102d40!important}
+            @media(max-width:600px){#backToTop{right:16px!important;bottom:132px!important;width:44px!important;height:44px!important}}
+            @media(max-width:380px){#backToTop{right:14px!important;bottom:14px!important;width:43px!important;height:43px!important}}
+        `);
+        $("head").append($countCss);
+    }
+
     const STORAGE_KEY = "favoriteServices";
     const THEME_KEY = "islaTheme:user-" + (localStorage.getItem("currentUserId") || "guest");
     let toastTimer = null;
@@ -488,9 +509,41 @@
             ? "../../api/favorites.php"
             : "api/favorites.php";
     })();
+    const BOOKINGS_API = window.location.pathname.indexOf("/pages/") !== -1
+        ? "../../api/bookings.php"
+        : "api/bookings.php";
 
     let favoritesSignedIn = false;
     let favoritesCsrf = "";
+    let customerBookingCount = null;
+
+    async function syncCustomerBookingCount() {
+        try {
+            const response = await fetch(BOOKINGS_API + "?list=1", {
+                credentials: "same-origin",
+                headers: { Accept: "application/json" },
+                cache: "no-store"
+            });
+            const payload = await response.json();
+            if (!response.ok || !payload || payload.success !== true ||
+                typeof payload.signed_in !== "boolean") {
+                throw new Error(payload && payload.message
+                    ? payload.message
+                    : "The booking list response was invalid.");
+            }
+
+            if (!payload.signed_in) {
+                customerBookingCount = 0;
+            } else {
+                customerBookingCount = Array.isArray(payload.bookings)
+                    ? payload.bookings.length
+                    : 0;
+            }
+            showFavoriteHeartState();
+        } catch (error) {
+            console.error("Unable to load the customer booking count:", error);
+        }
+    }
 
     function favoritesRequest(action, payload) {
         const body = new FormData();
@@ -696,7 +749,54 @@
     }
 
     function showFavoriteHeartState() {
-        const ids = new Set(getFavorites().map(item => item.id));
+        const favorites = getFavorites();
+        const ids = new Set(favorites.map(item => item.id));
+        const favoriteCount = favorites.length;
+        const bookingCount = customerBookingCount ?? 0;
+        const count = favoriteCount + bookingCount;
+
+        $(".heart-menu-btn, #menuToggle").each(function () {
+            const $button = $(this);
+            let $badge = $button.find(".favorite-menu-count").first();
+            if (!$badge.length) {
+                $badge = $('<span class="favorite-menu-count" aria-hidden="true"></span>');
+                $button.append($badge);
+            }
+            const badgeText = count > 99 ? "99+" : String(count);
+            if ($badge.text() !== badgeText) $badge.text(badgeText);
+            $badge.toggle(count > 0);
+            const ariaLabel = count > 0
+                ? "Open account menu, " + count + " item" + (count === 1 ? "" : "s") +
+                  " saved (" + bookingCount + " booking" + (bookingCount === 1 ? "" : "s") +
+                  ", " + favoriteCount + " favorite" + (favoriteCount === 1 ? "" : "s") + ")"
+                : "Open account menu";
+            if ($button.attr("aria-label") !== ariaLabel) $button.attr("aria-label", ariaLabel);
+        });
+
+        $('a[href="Favorites.php"], a[href="./Favorites.php"]').each(function () {
+            const $link = $(this);
+            let $inline = $link.find(".favorite-menu-inline-count").first();
+            if (!$inline.length) {
+                $inline = $('<span class="favorite-menu-inline-count"></span>');
+                $link.append($inline);
+            }
+            const inlineText = favoriteCount > 0 ? " (" + favoriteCount + ")" : "";
+            if ($inline.text() !== inlineText) $inline.text(inlineText);
+        });
+
+        if (customerBookingCount !== null) {
+            $("#menuDropdown a[href*='My_bookings.php'], .heart-menu-dropdown a[href*='My_bookings.php'], .profile-dropdown a[href*='My_bookings.php']")
+                .each(function () {
+                    const $link = $(this);
+                    let $inline = $link.find(".booking-menu-inline-count").first();
+                    if (!$inline.length) {
+                        $inline = $('<span class="booking-menu-inline-count"></span>');
+                        $link.append($inline);
+                    }
+                    const inlineText = customerBookingCount > 0 ? " (" + customerBookingCount + ")" : "";
+                    if ($inline.text() !== inlineText) $inline.text(inlineText);
+                });
+        }
 
         $(".card[data-service], .package-card[data-package]").each(function () {
             const $card = $(this);
@@ -822,6 +922,10 @@
 
         const detailsUrl = item.detailsUrl || "Services.php";
         const bookUrl = item.bookUrl || "Book_Now.php";
+        const categoryKey = normalize(item.category);
+        const tryOnMarkup = ["gown", "gowns", "bridal gown", "bridal gowns", "suit", "suits", "groom suit", "groom suits"].includes(categoryKey)
+            ? `<a class="favorite-details-btn" href="Fitting_Room.php?outfit_id=${encodeURIComponent(item.id)}">Try it on</a>`
+            : "";
 
         return $(`
             <article class="favorite-card" style="animation-delay:${Math.min(index, 8) * 45}ms">
@@ -841,6 +945,7 @@
                     ${priceMarkup}
                     <div class="favorite-actions">
                         <a class="favorite-details-btn" href="${escapeHTML(detailsUrl)}">View Details</a>
+                        ${tryOnMarkup}
                         <a class="favorite-book-btn" href="${escapeHTML(bookUrl)}">Book Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </div>
@@ -937,18 +1042,21 @@
         }
     }
 
-    let savedTheme = "light";
-    try {
-        savedTheme = localStorage.getItem(THEME_KEY) || "light";
-    } catch (error) {
-        // Use light mode when storage is unavailable.
+    const ownsPageTheme = /\/(?:Home_page|Contact_Us|Book_Now|Services)\.php$/i.test(window.location.pathname) ||
+        Boolean(window.__islaServicesInitialized);
+    if (!ownsPageTheme) {
+        let savedTheme = "light";
+        try {
+            savedTheme = localStorage.getItem(THEME_KEY) || "light";
+        } catch (error) {
+            // Use light mode when storage is unavailable.
+        }
+        applyTheme(savedTheme, false);
     }
-    applyTheme(savedTheme, false);
 
-    // Services.php loads Services.js and Favorites.js together. Keep Services.js
-    // as the only theme-toggle owner there; Favorites.js owns it on Favorites.php.
+    // These pages already initialize their own theme controller.
     const isServicesPage = /\/Services\.php$/i.test(window.location.pathname);
-    if (isServicesPage || window.__islaServicesInitialized) {
+    if (ownsPageTheme || isServicesPage) {
         $("#themeToggle").off("click.islaFavorites");
     } else {
         $("#themeToggle").off("click.islaFavorites").on("click.islaFavorites", function (event) {
@@ -1010,8 +1118,17 @@
     showFavoriteHeartState();
     renderFavoritesPage();
 
+    const accountMenuObserver = new MutationObserver(function () {
+        showFavoriteHeartState();
+    });
+    $("#menuToggle, #heartMenuToggle, #accountToggle, .heart-menu-btn, .heart-menu-toggle, #menuDropdown, .heart-menu-dropdown")
+        .each(function () {
+            accountMenuObserver.observe(this, { childList: true, subtree: true });
+        });
+
     /* pull the signed-in customer's favorites from MySQL */
     favoritesSyncFromDatabase();
+    syncCustomerBookingCount();
 
     console.info("Isla De Amor Favorites (jQuery) initialized.");
 })(window.jQuery, window, document);

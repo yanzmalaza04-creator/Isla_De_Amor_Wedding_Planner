@@ -230,7 +230,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if ($selectedIds) {
             $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
             $serviceQuery = $pdo->prepare(
-                "SELECT id, name, category, price, image_path, freebies FROM services
+                "SELECT id, name, category, price, image_path, freebies, extra_data FROM services
                  WHERE id IN ($placeholders) AND status = 'published' AND is_available = 1
                  FOR UPDATE"
             );
@@ -305,15 +305,32 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             return round($value, 1);
         };
         $gownFit = [
-            'size' => $parseFitSize('gownSize', array_merge(range(0, 30, 2), ['custom'])),
+            'serviceId' => $gownId,
+            'size' => $parseFitSize('gownSize', ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'custom']),
             'heightCm' => $parseFitMeasurement('gownHeightCm', 'gown height between 80 and 250 cm', 80, 250),
             'weightKg' => $parseFitMeasurement('gownWeightKg', 'gown weight between 10 and 350 kg', 10, 350),
         ];
         $suitFit = [
-            'size' => $parseFitSize('suitSize', array_merge(range(34, 60, 2), ['custom'])),
+            'serviceId' => $suitId,
+            'size' => $parseFitSize('suitSize', ['XS', 'S', 'M', 'L', 'XL', 'XXL']),
             'heightCm' => $parseFitMeasurement('suitHeightCm', 'suit height between 80 and 250 cm', 80, 250),
             'weightKg' => $parseFitMeasurement('suitWeightKg', 'suit weight between 10 and 350 kg', 10, 350),
         ];
+        foreach ([
+            [$gownId, $gownFit['size'], 'gown'],
+            [$suitId, $suitFit['size'], 'suit'],
+        ] as [$serviceId, $size, $label]) {
+            if ($serviceId === null || $size === null || !isset($servicesById[$serviceId])) {
+                continue;
+            }
+            $outfitExtra = json_decode((string)($servicesById[$serviceId]['extra_data'] ?? ''), true);
+            $availableSizes = is_array($outfitExtra) && is_array($outfitExtra['fitting_sizes'] ?? null)
+                ? array_values(array_filter($outfitExtra['fitting_sizes'], static fn($value): bool => is_string($value)))
+                : [];
+            if ($availableSizes && !in_array($size, $availableSizes, true)) {
+                $reply(422, ['success' => false, 'message' => 'The selected ' . $label . ' is not available in that size.']);
+            }
+        }
         $total = 0.0;
         foreach ($servicesById as $row) {
             if (!isset($includedIdSet[(int)$row['id']])) $total += (float)$row['price'];
@@ -1384,19 +1401,29 @@ function bookingPackageFeatures(mixed $value): array
                                 <label for="gownSize">Gown Size (optional)</label>
                                 <select id="gownSize" name="gownSize">
                                     <option value="">Not provided</option>
-                                    <?php for ($size = 0; $size <= 30; $size += 2): ?>
-                                        <option value="<?= $size ?>">US <?= $size ?></option>
-                                    <?php endfor; ?>
+                                    <?php foreach (['XS', 'S', 'M', 'L', 'XL', 'XXL'] as $size): ?>
+                                        <option value="<?= $size ?>"><?= $size ?></option>
+                                    <?php endforeach; ?>
                                     <option value="custom">Custom / not sure</option>
                                 </select>
                             </div>
                             <div class="field">
                                 <label for="gownHeightCm">Height (cm, optional)</label>
-                                <input id="gownHeightCm" name="gownHeightCm" type="number" min="80" max="250" step="0.1" inputmode="decimal">
+                                <select id="gownHeightCm" name="gownHeightCm">
+                                    <option value="">Not provided</option>
+                                    <?php for ($height = 140; $height <= 220; $height += 5): ?>
+                                        <option value="<?= $height ?>"><?= $height ?> cm</option>
+                                    <?php endfor; ?>
+                                </select>
                             </div>
                             <div class="field">
                                 <label for="gownWeightKg">Weight (kg, optional)</label>
-                                <input id="gownWeightKg" name="gownWeightKg" type="number" min="10" max="350" step="0.1" inputmode="decimal">
+                                <select id="gownWeightKg" name="gownWeightKg">
+                                    <option value="">Not provided</option>
+                                    <?php for ($weight = 40; $weight <= 150; $weight += 5): ?>
+                                        <option value="<?= $weight ?>"><?= $weight ?> kg</option>
+                                    <?php endfor; ?>
+                                </select>
                             </div>
                         </div>
 
@@ -1456,19 +1483,28 @@ function bookingPackageFeatures(mixed $value): array
                                 <label for="suitSize">Suit Size (optional)</label>
                                 <select id="suitSize" name="suitSize">
                                     <option value="">Not provided</option>
-                                    <?php for ($size = 34; $size <= 60; $size += 2): ?>
+                                    <?php foreach (['XS', 'S', 'M', 'L', 'XL', 'XXL'] as $size): ?>
                                         <option value="<?= $size ?>"><?= $size ?></option>
-                                    <?php endfor; ?>
-                                    <option value="custom">Custom / not sure</option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="field">
                                 <label for="suitHeightCm">Height (cm, optional)</label>
-                                <input id="suitHeightCm" name="suitHeightCm" type="number" min="80" max="250" step="0.1" inputmode="decimal">
+                                <select id="suitHeightCm" name="suitHeightCm">
+                                    <option value="">Not provided</option>
+                                    <?php for ($height = 140; $height <= 220; $height += 5): ?>
+                                        <option value="<?= $height ?>"><?= $height ?> cm</option>
+                                    <?php endfor; ?>
+                                </select>
                             </div>
                             <div class="field">
                                 <label for="suitWeightKg">Weight (kg, optional)</label>
-                                <input id="suitWeightKg" name="suitWeightKg" type="number" min="10" max="350" step="0.1" inputmode="decimal">
+                                <select id="suitWeightKg" name="suitWeightKg">
+                                    <option value="">Not provided</option>
+                                    <?php for ($weight = 40; $weight <= 150; $weight += 5): ?>
+                                        <option value="<?= $weight ?>"><?= $weight ?> kg</option>
+                                    <?php endfor; ?>
+                                </select>
                             </div>
                         </div>
 
@@ -2182,9 +2218,10 @@ function bookingPackageFeatures(mixed $value): array
 
 
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Book_Now.js?v=20261210-deposit-flow" defer></script>
+    <script src="../js/Book_Now.js?v=20261223-user-theme" defer></script>
     <script src="../js/package-inclusions.js?v=20261204-package-inclusions" defer></script>
     <script src="../js/booking-date-availability.js?v=20261209" defer></script>
+    <script src="../js/Favorites.js?v=20261223-dark-fav-backtop-red-badge-contrast" defer></script>
 <?php app_analytics_controls(''); ?>
 </body>
 

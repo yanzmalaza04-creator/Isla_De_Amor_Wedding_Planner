@@ -41,6 +41,7 @@ try {
     http_response_code(500);
     exit('Database connection failed. Please check your database configuration.');
 }
+$loaderSettings = app_loader_settings();
 
 /*
  * Customer login stays on the customer authentication page.
@@ -123,7 +124,7 @@ if ($sessionUser !== null) {
         rel="stylesheet">
 
     <!-- LOGIN CSS -->
-    <link rel="stylesheet" href="../css/Login.css?v=20261215-login-content-settings">
+    <link rel="stylesheet" href="../css/Login.css?v=20261221-admin-loader-controls">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
 
     <!-- GOOGLE FONTS -->
@@ -142,15 +143,6 @@ if ($sessionUser !== null) {
 </head>
 
 <body>
-
-    <!-- LOGIN LOADING SCREEN -->
-    <div class="login-loading" id="loginLoading">
-        <div class="loading-content">
-            <div class="heart-loader"></div>
-            <h3>Welcome to <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></h3>
-            <p>Preparing your wedding journey...</p>
-        </div>
-    </div>
 
     <!-- ANIMATED OCEAN BACKGROUND -->
     <div class="ocean-background" aria-hidden="true">

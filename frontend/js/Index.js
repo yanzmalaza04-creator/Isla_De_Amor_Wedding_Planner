@@ -1477,7 +1477,7 @@
 
 
         /* ====================================================
-           19. 3D CIRCULAR WEDDING INSPIRATION GALLERY
+           19. WEDDING INSPIRATION CAROUSEL
            Vanilla JS; scoped to the homepage gallery only.
         ==================================================== */
 
@@ -1486,6 +1486,12 @@
             const root = document.querySelector("[data-ida-carousel]");
             if (!root) return;
 
+            const carouselStyles = ["orbit", "depth", "stack", "slider", "filmstrip", "mosaic", "ribbon", "coverflow", "fade", "wheel"];
+            const carouselStyle = carouselStyles.includes(root.dataset.carouselStyle)
+                ? root.dataset.carouselStyle
+                : "depth";
+            root.dataset.carouselStyle = carouselStyle;
+            root.classList.add("ida-carousel-style-" + carouselStyle);
             const track = root.querySelector(".ida-carousel-track");
             const cards = Array.from(root.querySelectorAll("[data-gallery-card]"));
             const previous = root.querySelector(".ida-carousel-prev");
@@ -1521,6 +1527,43 @@
             let animationFrame = null;
             let lastActive = -1;
 
+            function showPhotoPreview(src, alt) {
+                let dialog = document.getElementById("idaPhotoPreview");
+                if (!dialog) {
+                    dialog = document.createElement("dialog");
+                    dialog.id = "idaPhotoPreview";
+                    dialog.className = "ida-photo-preview-dialog";
+                    dialog.innerHTML = '<button type="button" class="ida-photo-preview-close" aria-label="Close photo preview">&times;</button><img alt=""><p></p>';
+                    dialog.addEventListener("click", function (event) {
+                        if (event.target !== dialog) return;
+                        if (typeof dialog.close === "function") dialog.close();
+                        else {
+                            dialog.removeAttribute("open");
+                            dialog.style.display = "none";
+                        }
+                    });
+                    dialog.querySelector(".ida-photo-preview-close").addEventListener("click", function () {
+                        if (typeof dialog.close === "function") dialog.close();
+                        else {
+                            dialog.removeAttribute("open");
+                            dialog.style.display = "none";
+                        }
+                    });
+                    document.body.append(dialog);
+                }
+                const previewImage = dialog.querySelector("img");
+                previewImage.src = src;
+                previewImage.alt = alt;
+                dialog.querySelector("p").textContent = alt;
+                if (typeof dialog.showModal === "function") {
+                    if (!dialog.open) dialog.showModal();
+                } else {
+                    dialog.setAttribute("open", "");
+                    dialog.style.display = "block";
+                }
+                dialog.querySelector(".ida-photo-preview-close").focus();
+            }
+
             function wrapAngle(value) {
                 return ((value % 360) + 360) % 360;
             }
@@ -1555,18 +1598,89 @@
                     const depth = Math.abs(offset);
                     const direction = Math.sign(offset);
                     const isActive = index === activeIndex;
-                    const x = offset * (window.innerWidth < 768 ? 54 : 112);
-                    const y = depth * (window.innerWidth < 768 ? 7 : 10);
-                    const z = isActive ? 95 : -(depth * (window.innerWidth < 768 ? 88 : 118));
-                    const scale = Math.max(window.innerWidth < 768 ? .62 : .58, 1 - depth * .095);
-                    const tilt = -direction * Math.min(depth * 5, 18);
+                    let x = offset * (window.innerWidth < 768 ? 54 : 112);
+                    let y = depth * (window.innerWidth < 768 ? 7 : 10);
+                    let z = isActive ? 95 : -(depth * (window.innerWidth < 768 ? 88 : 118));
+                    let scale = Math.max(window.innerWidth < 768 ? .62 : .58, 1 - depth * .095);
+                    let tilt = -direction * Math.min(depth * 5, 18);
+                    let opacity = Math.max(.25, 1 - depth * .16);
+
+                    if (carouselStyle === "orbit") {
+                        const theta = ((index * step + rotation) * Math.PI) / 180;
+                        const radiusX = Math.min(root.clientWidth * .32, window.innerWidth < 768 ? 145 : 330);
+                        const radiusY = window.innerWidth < 768 ? 92 : 142;
+                        const front = Math.cos(theta);
+                        x = Math.sin(theta) * radiusX;
+                        y = Math.cos(theta) * radiusY;
+                        z = front * 170;
+                        scale = .78 + ((front + 1) / 2) * .22;
+                        tilt = 0;
+                        opacity = .6 + ((front + 1) / 2) * .4;
+                    } else if (carouselStyle === "stack") {
+                        x = offset * (window.innerWidth < 768 ? 13 : 22);
+                        y = depth * (window.innerWidth < 768 ? 9 : 14);
+                        z = -depth * 28;
+                        scale = Math.max(.68, 1 - depth * .075);
+                        tilt = direction * Math.min(depth * 5, 15);
+                        opacity = Math.max(.42, 1 - depth * .13);
+                    } else if (carouselStyle === "slider") {
+                        x = offset * Math.max(root.clientWidth, 300);
+                        y = 0;
+                        z = 0;
+                        scale = 1;
+                        tilt = 0;
+                        opacity = isActive ? 1 : 0;
+                    } else if (carouselStyle === "filmstrip") {
+                        x = offset * Math.max(root.clientWidth * .64, 210);
+                        y = depth * 4;
+                        z = -depth * 15;
+                        scale = isActive ? 1 : .86;
+                        tilt = 0;
+                        opacity = Math.max(.38, 1 - depth * .24);
+                    } else if (carouselStyle === "mosaic") {
+                        x = offset * (window.innerWidth < 768 ? 72 : 130);
+                        y = (offset % 2) * (window.innerWidth < 768 ? 24 : 38);
+                        z = -depth * 45;
+                        scale = isActive ? 1 : .82;
+                        tilt = offset * 2;
+                        opacity = Math.max(.42, 1 - depth * .18);
+                    } else if (carouselStyle === "ribbon") {
+                        x = offset * (window.innerWidth < 768 ? 82 : 155);
+                        y = Math.sin(offset * 1.2) * (window.innerWidth < 768 ? 28 : 46);
+                        z = -depth * 30;
+                        scale = isActive ? 1 : .88;
+                        tilt = offset * -4;
+                        opacity = Math.max(.45, 1 - depth * .17);
+                    } else if (carouselStyle === "coverflow") {
+                        x = offset * (window.innerWidth < 768 ? 62 : 118);
+                        y = depth * 10;
+                        z = -depth * 72;
+                        scale = isActive ? 1 : .82;
+                        tilt = -Math.sign(offset) * Math.min(Math.abs(offset) * 38, 55);
+                        opacity = Math.max(.34, 1 - depth * .16);
+                    } else if (carouselStyle === "fade") {
+                        x = 0;
+                        y = 0;
+                        z = 0;
+                        scale = isActive ? 1 : .96;
+                        tilt = 0;
+                        opacity = isActive ? 1 : 0;
+                    } else if (carouselStyle === "wheel") {
+                        const wheelAngle = ((offset * 28) * Math.PI) / 180;
+                        x = Math.sin(wheelAngle) * (window.innerWidth < 768 ? 145 : 270);
+                        y = Math.abs(offset) * (window.innerWidth < 768 ? 8 : 14);
+                        z = Math.cos(wheelAngle) * 90;
+                        scale = isActive ? 1 : .72;
+                        tilt = offset * -8;
+                        opacity = Math.max(.38, 1 - depth * .14);
+                    }
 
                     card.style.setProperty("--ida-depth-x", x + "px");
                     card.style.setProperty("--ida-depth-y", y + "px");
                     card.style.setProperty("--ida-depth-z", z + "px");
                     card.style.setProperty("--ida-depth-scale", scale);
                     card.style.setProperty("--ida-depth-tilt", tilt + "deg");
-                    card.style.setProperty("--ida-depth-opacity", Math.max(.25, 1 - depth * .16));
+                    card.style.setProperty("--ida-depth-opacity", opacity);
                     card.style.setProperty("--ida-depth-order", String(cards.length - depth));
                     card.style.setProperty("--ida-depth-saturation", isActive ? "1" : ".78");
                     card.classList.toggle("ida-card-active", isActive);
@@ -1638,6 +1752,8 @@
                 const image = card.querySelector("img");
 
                 if (image) {
+                    image.title = "Double-click to view full photo";
+                    image.style.cursor = "zoom-in";
                     image.addEventListener("error", function () {
                         card.classList.add("ida-image-missing");
                     }, { once: true });
@@ -1647,7 +1763,38 @@
                     if (dragged) return;
                     focusCard(index);
                 });
+                card.addEventListener("dblclick", function () {
+                    if (!image) return;
+                    showPhotoPreview(image.currentSrc || image.src, image.alt);
+                });
+                if (image) {
+                    image.addEventListener("click", function (event) {
+                        if (event.detail >= 2) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            showPhotoPreview(image.currentSrc || image.src, image.alt);
+                        }
+                    });
+                }
             });
+
+            root.addEventListener("dblclick", function (event) {
+                const card = event.target.closest("[data-gallery-card]");
+                const image = card ? card.querySelector("img") : null;
+                if (!image) return;
+                event.preventDefault();
+                event.stopPropagation();
+                showPhotoPreview(image.currentSrc || image.src, image.alt);
+            }, true);
+            root.addEventListener("click", function (event) {
+                if (event.detail < 2) return;
+                const card = event.target.closest("[data-gallery-card]");
+                const image = card ? card.querySelector("img") : null;
+                if (!image) return;
+                event.preventDefault();
+                event.stopPropagation();
+                showPhotoPreview(image.currentSrc || image.src, image.alt);
+            }, true);
 
             root.addEventListener("pointerdown", function (event) {
                 if (event.target.closest(".ida-carousel-arrow")) return;
@@ -1659,9 +1806,6 @@
                 rotationStart = rotation;
                 stopAutoplay();
 
-                if (root.setPointerCapture && event.pointerId !== undefined) {
-                    try { root.setPointerCapture(event.pointerId); } catch (_) {}
-                }
             });
 
             root.addEventListener("pointermove", function (event) {

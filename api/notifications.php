@@ -80,11 +80,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
              WHERE user_id = :user_id AND is_read = 0 AND is_archived = 0'
         );
         $unreadStmt->execute(['user_id' => $userId]);
+        $notifications = array_map(
+            static function (array $notification): array {
+                if (($notification['type'] ?? '') === 'invitation_rsvp') {
+                    $notification['link'] = 'Wedding_Invitation_RSVP.php?manage=1';
+                }
+                return $notification;
+            },
+            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        );
 
         customerNotificationsJson(200, [
             'success' => true,
             'signed_in' => true,
-            'notifications' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'notifications' => $notifications,
             'unread' => (int)$unreadStmt->fetchColumn(),
             'push_enabled' => true,
             'csrf_token' => $_SESSION['csrf_token'],

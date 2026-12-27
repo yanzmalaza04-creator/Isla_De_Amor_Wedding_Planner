@@ -9,6 +9,7 @@ function hpJson(int $status, array $data): never { http_response_code($status); 
 function hpHomepageImageDefaults(): array {
   return [
     'home_hero_image'=>'images/banner/home-hero.jpg',
+    'index_hero_image'=>'images/banner/home-hero.jpg',
     'services_hero_image'=>'images/services.jpg',
     'contact_hero_image'=>'images/contact_us.jpg',
     'booking_hero_image'=>'images/book_now.jpg',
@@ -95,6 +96,14 @@ try {
       'contact_facebook_url'=>'https://www.facebook.com/',
       'contact_instagram_url'=>'https://www.instagram.com/',
       'contact_tiktok_url'=>'https://www.tiktok.com/',
+      'home_loader_enabled'=>'1',
+      'home_loader_text'=>'Welcome to {site_name}',
+      'home_loader_style'=>'heart',
+      'index_loader_enabled'=>'1',
+      'index_loader_text'=>'Creating moments that last forever',
+      'index_loader_style'=>'heart',
+      'home_carousel_style'=>'orbit',
+      'index_carousel_style'=>'depth',
       'about_eyebrow'=>'Discover Our Passion',
       'about_title'=>'About Isla De Amor',
       'about_description'=>'Isla De Amor is a wedding planning platform dedicated to creating unforgettable celebrations of love. Our team helps couples plan every detail of their special day, from choosing the perfect venue to organizing catering, photography, decorations, and more.',
@@ -107,7 +116,36 @@ try {
     ];
     $settings=array_merge($settings,app_theme_defaults());
     foreach(hpHomepageImageDefaults() as $key=>$path) $settings[$key]=$path;
-    foreach($pdo->query('SELECT content_key, content_value FROM homepage_content')->fetchAll() as $r) $settings[$r['content_key']]=$r['content_value'];
+    $storedSettingKeys = [];
+    foreach($pdo->query('SELECT content_key, content_value FROM homepage_content')->fetchAll() as $r) {
+      $settings[$r['content_key']]=$r['content_value'];
+      $storedSettingKeys[$r['content_key']] = true;
+    }
+    $defaultHomeServices = $pdo->query("SELECT id FROM services WHERE status = 'published' ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_COLUMN);
+    $defaultIndexServices = $pdo->query("SELECT id FROM services WHERE status = 'published' AND is_available = 1 ORDER BY sort_order ASC, id ASC")->fetchAll(PDO::FETCH_COLUMN);
+    if (!array_key_exists('home_featured_services', $settings)) $settings['home_featured_services'] = implode(',', array_map('intval', $defaultHomeServices));
+    if (!array_key_exists('index_featured_services', $settings)) $settings['index_featured_services'] = implode(',', array_map('intval', $defaultIndexServices));
+    if (!isset($storedSettingKeys['home_loader_style'])) $settings['home_loader_style'] = $settings['loader_second_style'] ?? 'heart';
+    if (!isset($storedSettingKeys['home_loader_text'])) $settings['home_loader_text'] = $settings['loader_second_text'] ?? 'Welcome to {site_name}';
+    if (!isset($storedSettingKeys['home_loader_enabled'])) $settings['home_loader_enabled'] = $settings['loader_second_enabled'] ?? '1';
+    if (!isset($storedSettingKeys['index_loader_style'])) $settings['index_loader_style'] = $settings['loader_third_style'] ?? 'heart';
+    if (!isset($storedSettingKeys['index_loader_text'])) $settings['index_loader_text'] = $settings['loader_third_text'] ?? 'Creating moments that last forever';
+    if (!isset($storedSettingKeys['index_loader_enabled'])) $settings['index_loader_enabled'] = $settings['loader_third_enabled'] ?? '1';
+    unset(
+      $settings['loader_style'],
+      $settings['loader_second_enabled'],
+      $settings['loader_second_text'],
+      $settings['loader_second_style'],
+      $settings['loader_third_enabled'],
+      $settings['loader_third_text'],
+      $settings['loader_third_style'],
+      $settings['home_hero_effect'],
+      $settings['home_hero_effect_enabled'],
+      $settings['index_hero_effect'],
+      $settings['index_hero_effect_enabled'],
+      $settings['home_carousel_gallery_ids'],
+      $settings['index_carousel_gallery_ids']
+    );
     $settings['site_name']=app_site_name();
     $themeFonts=['DM Sans','Playfair Display','Arial','Georgia','Verdana','Trebuchet MS','Allura','Bodoni Moda','Cinzel','Cormorant Garamond','Crimson Text','EB Garamond','Great Vibes','Lora','Libre Baskerville','Marcellus','Parisienne','Pinyon Script','Prata','Sacramento','Tangerine'];
     foreach(app_theme_defaults() as $key=>$default){
@@ -199,7 +237,7 @@ try {
     hpJson(200,['success'=>true,'message'=>'Homepage image updated. Refresh the customer homepage to see the change.','image_key'=>$key,'image_url'=>url($relativePath)]);
   }
   $themeDefaults=app_theme_defaults();
-  $allowed=array_merge(['site_name','login_customer_eyebrow','login_customer_title','login_customer_title_accent','login_customer_description','login_customer_quote','login_customer_location','login_customer_footer','login_admin_eyebrow','login_admin_title','login_admin_title_accent','login_admin_description','login_admin_quote','login_admin_location','hero_eyebrow','hero_title','services_eyebrow','services_title','expo_title','expo_description','expo_date','stat_weddings','stat_venues','stat_satisfaction','stat_packages','booking_theme_title','booking_theme_options','freebies_title','freebies_description','freebies_items','inspiration_eyebrow','inspiration_description','inspiration_title','inspiration_title_accent','experience_eyebrow','experience_label','experience_title','experience_title_accent','experience_description','isla_eyebrow','isla_title','isla_title_accent','isla_description','promise_eyebrow','promise_title','promise_title_accent','promise_title_final','promise_description','freebies_eyebrow','featured_eyebrow','featured_title','featured_description','contact_eyebrow','contact_title','contact_description','contact_location_line1','contact_location_line2','contact_location_line3','contact_phone_1','contact_phone_2','contact_email_1','contact_email_2','contact_hours_weekdays','contact_hours_saturday','contact_hours_sunday','contact_social_title','contact_social_description','contact_facebook_url','contact_instagram_url','contact_tiktok_url','about_eyebrow','about_title','about_description','story_title','story_description','mission_title','mission_description','vision_title','vision_description'],array_keys($themeDefaults));
+  $allowed=array_merge(['site_name','login_customer_eyebrow','login_customer_title','login_customer_title_accent','login_customer_description','login_customer_quote','login_customer_location','login_customer_footer','login_admin_eyebrow','login_admin_title','login_admin_title_accent','login_admin_description','login_admin_quote','login_admin_location','home_loader_enabled','home_loader_text','home_loader_style','index_loader_enabled','index_loader_text','index_loader_style','home_carousel_style','index_carousel_style','home_featured_services','index_featured_services','hero_eyebrow','hero_title','services_eyebrow','services_title','expo_title','expo_description','expo_date','stat_weddings','stat_venues','stat_satisfaction','stat_packages','booking_theme_title','booking_theme_options','freebies_title','freebies_description','freebies_items','inspiration_eyebrow','inspiration_description','inspiration_title','inspiration_title_accent','experience_eyebrow','experience_label','experience_title','experience_title_accent','experience_description','isla_eyebrow','isla_title','isla_title_accent','isla_description','promise_eyebrow','promise_title','promise_title_accent','promise_title_final','promise_description','freebies_eyebrow','featured_eyebrow','featured_title','featured_description','contact_eyebrow','contact_title','contact_description','contact_location_line1','contact_location_line2','contact_location_line3','contact_phone_1','contact_phone_2','contact_email_1','contact_email_2','contact_hours_weekdays','contact_hours_saturday','contact_hours_sunday','contact_social_title','contact_social_description','contact_facebook_url','contact_instagram_url','contact_tiktok_url','about_eyebrow','about_title','about_description','story_title','story_description','mission_title','mission_description','vision_title','vision_description'],array_keys($themeDefaults));
   if (array_key_exists('site_name', $input['settings'] ?? [])) {
     $siteName = $input['settings']['site_name'];
     if (!is_string($siteName)) hpJson(422,['success'=>false,'message'=>'The website name must be submitted as text.']);
@@ -220,8 +258,63 @@ try {
       hpJson(422,['success'=>false,'message'=>'Theme colors must use a valid six-digit hex color.']);
     }
   }
+  foreach (['home_loader_enabled','index_loader_enabled'] as $key) {
+    if (!array_key_exists($key, $input['settings'] ?? [])) continue;
+    if (!in_array((string)$input['settings'][$key], ['0', '1'], true)) {
+      hpJson(422,['success'=>false,'message'=>'Loader visibility must be enabled or disabled.']);
+    }
+  }
+  foreach (['home_loader_text','index_loader_text'] as $key) {
+    if (!array_key_exists($key, $input['settings'] ?? [])) continue;
+    $value = $input['settings'][$key];
+    if (!is_string($value) || trim($value) === '' || mb_strlen($value) > 180
+        || preg_match('/[\x00-\x1F\x7F]/u', $value) !== 0) {
+      hpJson(422,['success'=>false,'message'=>'Enter loader messages between 1 and 180 characters.']);
+    }
+  }
+  foreach (['home_loader_style', 'index_loader_style'] as $key) {
+    if (array_key_exists($key, $input['settings'] ?? [])
+        && !in_array($input['settings'][$key], [
+          'heart', 'rings', 'petals', 'bouquet', 'diamond',
+          'champagne', 'bells', 'dove', 'cake', 'confetti',
+        ], true)) {
+      hpJson(422,['success'=>false,'message'=>'Choose one of the 10 available wedding loader designs.']);
+    }
+  }
+  $carouselStyles = ['orbit', 'depth', 'stack', 'slider', 'filmstrip', 'mosaic', 'ribbon', 'coverflow', 'fade', 'wheel'];
+  foreach (['home_carousel_style', 'index_carousel_style'] as $key) {
+    if (array_key_exists($key, $input['settings'] ?? [])
+        && !in_array($input['settings'][$key], $carouselStyles, true)) {
+      hpJson(422,['success'=>false,'message'=>'Choose one of the 10 available carousel designs.']);
+    }
+  }
+  foreach (['home_featured_services', 'index_featured_services'] as $key) {
+    if (!array_key_exists($key, $input['settings'] ?? [])) continue;
+    $value = $input['settings'][$key];
+    if (!is_string($value) || ($value !== '' && !preg_match('/\A\d+(?:,\d+)*\z/', $value))) {
+      hpJson(422,['success'=>false,'message'=>'Choose valid services for each page.']);
+    }
+    $serviceIds = $value === '' ? [] : array_values(array_unique(array_map('intval', explode(',', $value))));
+    if ($serviceIds) {
+      $placeholders = implode(',', array_fill(0, count($serviceIds), '?'));
+      $check = $pdo->prepare("SELECT id FROM services WHERE status = 'published' AND id IN ({$placeholders})");
+      $check->execute($serviceIds);
+      $validIds = array_map('intval', $check->fetchAll(PDO::FETCH_COLUMN));
+      if (count($validIds) !== count($serviceIds)) {
+        hpJson(422,['success'=>false,'message'=>'One or more selected services are no longer available for that page.']);
+      }
+      $input['settings'][$key] = implode(',', $serviceIds);
+    }
+  }
   $pdo->beginTransaction();
-  foreach($allowed as $key){if(!array_key_exists($key,$input['settings']??[]))continue;$value=trim((string)($input['settings'][$key]??'')); if(mb_strlen($value)>1000) throw new InvalidArgumentException('A homepage field is too long.'); $s=$pdo->prepare('INSERT INTO homepage_content(content_key,content_value) VALUES(?,?) ON DUPLICATE KEY UPDATE content_value=VALUES(content_value)');$s->execute([$key,$value]);}
+  foreach($allowed as $key){
+    if(!array_key_exists($key,$input['settings']??[]))continue;
+    $value=trim((string)($input['settings'][$key]??''));
+    $maxLength = in_array($key, ['home_featured_services', 'index_featured_services'], true) ? 65535 : 1000;
+    if(mb_strlen($value)>$maxLength) throw new InvalidArgumentException('A homepage field is too long.');
+    $s=$pdo->prepare('INSERT INTO homepage_content(content_key,content_value) VALUES(?,?) ON DUPLICATE KEY UPDATE content_value=VALUES(content_value)');
+    $s->execute([$key,$value]);
+  }
   if(isset($input['testimonials'])&&is_array($input['testimonials'])){
     $seen=[]; foreach($input['testimonials'] as $i=>$t){ if(!is_array($t)) continue; $id=(int)($t['id']??0);$name=trim((string)($t['couple_names']??''));$quote=trim((string)($t['quote_text']??''));$published=!empty($t['is_published'])?1:0; if($name===''||$quote==='') continue; if(mb_strlen($name)>180||mb_strlen($quote)>1000) throw new InvalidArgumentException('A testimonial is too long.'); if($id>0){$s=$pdo->prepare('UPDATE testimonials SET couple_names=?,quote_text=?,is_published=?,sort_order=? WHERE id=?');$s->execute([$name,$quote,$published,($i+1)*10,$id]);$seen[]=$id;}else{$s=$pdo->prepare('INSERT INTO testimonials(couple_names,quote_text,is_published,sort_order) VALUES(?,?,?,?)');$s->execute([$name,$quote,$published,($i+1)*10]);$seen[]=(int)$pdo->lastInsertId();}}
     if(isset($input['delete_ids'])&&is_array($input['delete_ids'])&&count($input['delete_ids'])>0&&trim((string)($input['confirm_word']??''))!=='DELETE'){http_response_code(422);echo json_encode(['success'=>false,'message'=>'Deletion confirmation is required.']);exit;}if(isset($input['delete_ids'])&&is_array($input['delete_ids'])){foreach($input['delete_ids'] as $id){$s=$pdo->prepare('DELETE FROM testimonials WHERE id=?');$s->execute([(int)$id]);}}

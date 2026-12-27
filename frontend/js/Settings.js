@@ -381,8 +381,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const confirmPassword =
             confirmPasswordInput?.value || "";
 
-        // No password change requested.
-        if (!currentPassword && !newPassword && !confirmPassword) {
+        // A current-password autofill alone must not block preference saves.
+        if (!newPassword && !confirmPassword) {
             return {
                 valid: true,
                 newPassword: ""
