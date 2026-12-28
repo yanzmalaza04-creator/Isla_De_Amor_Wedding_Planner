@@ -299,15 +299,21 @@ $(function () {
     printFrame.setAttribute("aria-hidden", "true");
     printFrame.tabIndex = -1;
     printFrame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
-    printFrame.addEventListener("load", () => {
+    printFrame.addEventListener("load", async () => {
       const printWindow = printFrame.contentWindow;
-      if (!printWindow) {
+      const printDocument = printFrame.contentDocument;
+      if (!printWindow || !printDocument) {
         printFrame.remove();
         window.IslaUI.notice("The booking print view could not be prepared.");
         return;
       }
 
       try {
+        await Promise.all(
+          Array.from(printDocument.images).map((image) =>
+            image.decode().catch(() => undefined),
+          ),
+        );
         printWindow.addEventListener("afterprint", () => printFrame.remove(), { once: true });
         printWindow.focus();
         printWindow.print();
