@@ -10,7 +10,7 @@ declare(strict_types=1);
    POST action=create -> create a pending booking and audit event
    POST action=status  -> confirm / cancel / complete / reject
    POST action=payment_status -> update payment state
-   POST action=delete  -> remove a booking (and its items)
+   POST action=delete  -> remove an eligible booking (and its items)
 ============================================================ */
 
 require_once dirname(__DIR__) . '/config/admin.php';
@@ -22,6 +22,7 @@ if (empty($_SESSION['csrf_token'])) {
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/booking_availability.php';
 require_once __DIR__ . '/booking_email.php';
+require_once __DIR__ . '/booking_completion.php';
 require_once __DIR__ . '/payment_accounting.php';
 
 function abJson(int $status, array $payload): void
@@ -61,6 +62,7 @@ $dateLock = null;
 
 try {
     $pdo = islaDatabase();
+    bookingCompletePastDuePaid($pdo);
 
     if ($admin['role'] === 'staff') {
         if ($_SERVER['REQUEST_METHOD'] !== 'GET') abJson(403, ['success'=>false, 'message'=>'Staff may only view bookings.']);
@@ -133,6 +135,29 @@ try {
             if ($path === '' || in_array('..', explode('/', $path), true) || !is_file(app_path($path))) return '';
             return url($path);
         };
+        $fallbackInclusionImage = static function (string $name) use ($resolveImagePath): string {
+            $rules = [
+                ['/firework|celebration|romantic/', 'images/nuptials.jpg'],
+                ['/bouquet|boutonniere|flower|floral/', 'images/decoration_styling2.jpg'],
+                ['/flower girl|gown|bridal|bride|dress/', 'images/garden_ceremony_gown.jpg'],
+                ['/groom|suit|boys?|tuxedo|bow tie|formal attire/', 'images/classic_black_suit.jpg'],
+                ['/garden|venue|estate|ceremony|lawn|reception/', 'images/garden_estate.jpg'],
+                ['/photo|photography|videography|video/', 'images/photography_videography.jpg'],
+                ['/coordination|coordinator|planning|planner/', 'images/on_the_day_coordination1.jpg'],
+                ['/decor|decoration|styling|setup/', 'images/decoration_styling.jpg'],
+                ['/catering|buffet|food|meal|dining|cuisine/', 'images/premium_buffet.jpg'],
+                ['/cake|dessert/', 'images/premium_buffet1.jpg'],
+                ['/hair|hairstyle/', 'images/classic_bridal_gown3.jpg'],
+                ['/shoe|accessor|jewelry|filipino/', 'images/classic_filipino_set.jpg'],
+            ];
+            foreach ($rules as [$pattern, $path]) {
+                if (preg_match($pattern, strtolower($name)) === 1) {
+                    $imageUrl = $resolveImagePath($path);
+                    if ($imageUrl !== '') return $imageUrl;
+                }
+            }
+            return $resolveImagePath('images/services.jpg');
+        };
         foreach ($pdo->query("SELECT name, image_path, gallery_images FROM services WHERE status = 'published' AND category <> 'packages'") as $serviceImage) {
             $nameKey = $normalizeImageName((string)$serviceImage['name']);
             if ($nameKey === '') continue;
@@ -196,11 +221,13 @@ try {
             $packageFreebies = is_array($bookingDetails['weddingPackage']['freebies'] ?? null)
                 ? array_values(array_filter($bookingDetails['weddingPackage']['freebies'], 'is_string'))
                 : [];
-            $packageFreebieItems = array_map(static function (string $name) use ($normalizeImageName, $packageImagesByName, $serviceImagesByName): array {
+            $packageFreebieItems = array_map(static function (string $name) use ($normalizeImageName, $packageImagesByName, $serviceImagesByName, $fallbackInclusionImage): array {
                 $nameKey = $normalizeImageName($name);
                 return [
                     'name' => $name,
-                    'image' => $packageImagesByName[$nameKey] ?? $serviceImagesByName[$nameKey] ?? '',
+                    'image' => $packageImagesByName[$nameKey]
+                        ?? $serviceImagesByName[$nameKey]
+                        ?? $fallbackInclusionImage($name),
                 ];
             }, $packageFreebies);
             $serviceSnapshots = is_array($bookingDetails['selectedServices'] ?? null) ? $bookingDetails['selectedServices'] : [];
@@ -454,6 +481,9 @@ try {
                 throw new DomainException('The booking date changed. Refresh and try again.');
             }
             $oldStatus = (string)$bookingRow['status'];
+            if ($oldStatus === 'completed' && $status !== 'completed') {
+                throw new DomainException('Completed bookings cannot be confirmed or cancelled.');
+            }
             if ($oldStatus === $status) {
                 $pdo->commit();
                 bookingReleaseDateLock($pdo, $dateLock);
@@ -491,8 +521,17 @@ try {
                     'completed' => 'Your wedding booking is marked completed.',
                     'pending' => 'Your booking is awaiting confirmation.',
                 ];
+                $notificationTitle = 'Booking ' . strtoupper($status) . ' · ' . $bookingRow['booking_code'];
+                $notificationBody = $labels[$status] ?? 'Your booking status was updated.';
+                if ($status === 'completed') {
+                    $clientName = trim((string)$bookingRow['client_name']);
+                    $notificationTitle = 'Congratulations from Isla De Amor!';
+                    $notificationBody = 'Congratulations, ' . $clientName
+                        . '! Your wedding booking has been marked complete. Thank you for trusting Isla De Amor to be part of your special day. '
+                        . 'Wishing you both a lifetime of love and happiness. — The Isla De Amor Team';
+                }
                 $pdo->prepare('INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,?,0)')
-                    ->execute([(int)$bookingRow['user_id'], 'Booking ' . strtoupper($status) . ' · ' . $bookingRow['booking_code'], $labels[$status] ?? 'Your booking status was updated.', 'booking', 'My_bookings.php#booking-' . (int)$bookingId]);
+                    ->execute([(int)$bookingRow['user_id'], $notificationTitle, $notificationBody, 'booking', 'My_bookings.php#booking-' . (int)$bookingId]);
             }
             if (in_array($status, ['confirmed', 'cancelled'], true)) {
                 $title = $status === 'confirmed' ? 'Booking Confirmed' : 'Booking Cancelled';
@@ -511,6 +550,13 @@ try {
             $pdo->commit();
             bookingReleaseDateLock($pdo, $dateLock);
             $dateLock = null;
+            bookingCompletePastDuePaid($pdo);
+            $finalStatusStmt = $pdo->prepare('SELECT status FROM bookings WHERE id = ? LIMIT 1');
+            $finalStatusStmt->execute([(int)$bookingId]);
+            $finalStatus = $finalStatusStmt->fetchColumn();
+            if (is_string($finalStatus) && $finalStatus !== '') {
+                $status = $finalStatus;
+            }
         } catch (Throwable $txError) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $txError;
@@ -570,6 +616,7 @@ try {
         }
 
         paymentChangeStatus($pdo, (int)$payment['id'], $paymentStatus);
+        bookingCompletePastDuePaid($pdo);
 
         $emailStatus = null;
         if ($paymentStatus === 'paid') {
@@ -599,12 +646,44 @@ try {
 
     if ($action === 'delete') {
         if (trim((string)($_POST['confirm_word'] ?? '')) !== 'DELETE') abJson(422, ['success' => false, 'message' => 'Deletion confirmation is required.']);
-        $bookingStmt = $pdo->prepare('SELECT user_id,booking_code,client_name,status FROM bookings WHERE id=? LIMIT 1');
-        $bookingStmt->execute([(int)$bookingId]);
-        $bookingRow = $bookingStmt->fetch(PDO::FETCH_ASSOC);
-        if (!$bookingRow) abJson(404, ['success' => false, 'message' => 'That booking no longer exists.']);
         $pdo->beginTransaction();
         try {
+            $bookingStmt = $pdo->prepare('SELECT user_id,booking_code,client_name,status FROM bookings WHERE id=? LIMIT 1 FOR UPDATE');
+            $bookingStmt->execute([(int)$bookingId]);
+            $bookingRow = $bookingStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$bookingRow) throw new OutOfBoundsException('That booking no longer exists.');
+
+            $paymentColumns = $pdo->query('SHOW COLUMNS FROM payments')->fetchAll(PDO::FETCH_COLUMN);
+            $hasReceipt = in_array('receipt_path', $paymentColumns, true);
+            $receiptColumn = $hasReceipt ? ', receipt_path' : '';
+            $paymentStmt = $pdo->prepare(
+                "SELECT id, status$receiptColumn FROM payments WHERE booking_id = ? ORDER BY id FOR UPDATE"
+            );
+            $paymentStmt->execute([(int)$bookingId]);
+            $payments = $paymentStmt->fetchAll(PDO::FETCH_ASSOC);
+            $deleteBlockedMessage = 'This booking has a paid, partially paid, or refunded payment, a recorded refund, or a pending payment receipt. Cancel the booking instead of deleting it.';
+            foreach ($payments as $payment) {
+                if (in_array((string)$payment['status'], ['paid', 'partially_paid', 'refunded'], true)
+                    || ((string)$payment['status'] === 'pending'
+                        && $hasReceipt
+                        && trim((string)($payment['receipt_path'] ?? '')) !== '')
+                ) {
+                    throw new DomainException($deleteBlockedMessage);
+                }
+            }
+
+            if (paymentRefundsAvailable($pdo)) {
+                $refundStmt = $pdo->prepare(
+                    'SELECT r.id FROM payment_refunds r
+                     INNER JOIN payments p ON p.id = r.payment_id
+                     WHERE p.booking_id = ? FOR UPDATE'
+                );
+                $refundStmt->execute([(int)$bookingId]);
+                if ($refundStmt->fetchColumn() !== false) {
+                    throw new DomainException($deleteBlockedMessage);
+                }
+            }
+
             if (!empty($bookingRow['user_id'])) $pdo->prepare("INSERT INTO notifications (user_id,title,body,type,link,is_read) VALUES (?,?,?,?,NULL,0)")->execute([(int)$bookingRow['user_id'], 'Booking Deleted · ' . $bookingRow['booking_code'], 'Your booking was removed by the administrator. Please contact us if you need assistance.', 'booking']);
             $pdo->prepare("INSERT INTO booking_status_events (booking_id,booking_code,user_id,actor_type,actor_id,old_status,new_status,event_type,details) VALUES (?,?,?,'admin',?,?,NULL,'deleted','Admin permanently deleted booking')")
                 ->execute([(int)$bookingId, $bookingRow['booking_code'], $bookingRow['user_id'], (int)$admin['id'], $bookingRow['status']]);

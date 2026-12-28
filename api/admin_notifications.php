@@ -40,7 +40,7 @@ try {
             "SELECT id, title, body, type, booking_id, booking_code, link,
                     is_read, is_archived, created_at
              FROM admin_notifications
-             WHERE {$visibility} AND {$archiveFilter}
+             WHERE {$visibility} AND {$archiveFilter} AND type <> 'invitation'
              ORDER BY id DESC
              LIMIT 30"
         );
@@ -49,7 +49,8 @@ try {
 
         $unreadStmt = $pdo->prepare(
             "SELECT COUNT(*) FROM admin_notifications
-             WHERE is_read = 0 AND is_archived = 0 AND {$visibility}"
+            WHERE is_read = 0 AND is_archived = 0 AND {$visibility}
+              AND type <> 'invitation'"
         );
         $unreadStmt->execute([$adminId]);
 

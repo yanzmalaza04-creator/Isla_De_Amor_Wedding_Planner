@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/config/session.php';
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/payment_accounting.php';
+require_once __DIR__ . '/booking_completion.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
 function cp_out(int $code, array $data): never { http_response_code($code); echo json_encode($data); exit; }
@@ -147,6 +148,7 @@ function cp_storePaymentProof(PDO $pdo, int $userId): array
 
 try {
     $pdo = islaDatabase();
+    bookingCompletePastDuePaid($pdo);
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $result = cp_storePaymentProof($pdo, (int)$userId);
         cp_out(201, ['success'=>true] + $result);

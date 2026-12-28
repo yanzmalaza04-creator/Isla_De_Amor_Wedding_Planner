@@ -355,30 +355,25 @@ $(function () {
        1. SETTINGS + GUEST INVITATION VIEW
     ===================================================== */
 
-    const LEGACY_INVITATION_KEY = "islaWeddingInvitation";
-    const LEGACY_RSVP_KEY = "islaWeddingRSVPs";
-    const INVITATION_MIGRATION_KEY = "islaWeddingInvitation:migrated";
-    const RSVP_MIGRATION_KEY = "islaWeddingRSVPs:migrated";
-
     let couplePhoto = "";
     let storyPhoto = "";
+    let galleryPhotos = [];
     let isSharedInvitation = false;
     let activeInvitationId = "";
     let previewMotionTimer = 0;
+    const MAX_INVITATION_GALLERY_PHOTOS = 6;
+    const INVITATION_PHOTO_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     // Background database refreshes must never replace text the organizer is editing.
     let invitationEditorDirty = false;
     let invitationEditorRevision = 0;
 
     /* =====================================================
        DATABASE SYNC
-       The invitation and its RSVPs live in MySQL
-       (api/invitations.php). localStorage stays as an instant
-       cache so the editor paints immediately, but the database is
-       the source of truth: a guest's RSVP reaches the couple's
-       account and survives another device.
+       The invitation lives in MySQL (api/invitations.php).
+       localStorage stays as an instant cache so the editor paints
+       immediately, but the database remains the source of truth.
     ===================================================== */
 
-    const INVITATION_API = "../../api/invitations.php";
     let invitationCsrfToken = "";
     // Set only from the authenticated PHP session response. Browser storage is
     // not an authority for deciding which account owns an invitation cache.
@@ -431,14 +426,23 @@ $(function () {
         if (form) form.reset();
         couplePhoto = "";
         storyPhoto = "";
+        galleryPhotos = [];
+        $id("galleryFiles").val("");
         setImage("couplePhotoThumb", "");
         setImage("storyPhotoThumb", "");
-        if (activeInvitationId) {
-            try { localStorage.removeItem(getRSVPStorageKey()); } catch (_) {}
-        }
+        renderGalleryThumbs();
+        syncInvitationMusicPreviewButton();
+        document.dispatchEvent(new Event("isla:invitation-music-changed"));
         activeInvitationId = generateInvitationId();
         updatePreview();
-        refreshRSVPs();
+    }
+
+    function syncInvitationMusicPreviewButton() {
+        const button = document.getElementById("invitationMusicPreviewToggle");
+        const musicUrl = String(document.getElementById("musicUrl")?.value || "").trim();
+        if (!button) return;
+        button.hidden = !musicUrl;
+        button.disabled = !musicUrl;
     }
 
     function invitationApiUrl() {
@@ -487,8 +491,14 @@ $(function () {
                 if (firstLoad || !invitationEditorDirty) {
                     const storedDraft = firstLoad && owner ? readStorage(invitationDraftKey(), {}) : {};
                     const recovered = {};
-                    [...invitationEditorFields, "couplePhoto", "storyPhoto"].forEach(field => {
-                        if (typeof storedDraft?.[field] === "string") recovered[field] = storedDraft[field];
+                    [...invitationEditorFields, "dressCodeColors", "couplePhoto", "storyPhoto"].forEach(field => {
+                        if (field === "dressCodeColors" && Array.isArray(storedDraft?.[field])) {
+                            recovered[field] = normalizeDressCodeColors(storedDraft[field]).map(color => color.value);
+                        } else if (field === "galleryPhotos" && Array.isArray(storedDraft?.[field])) {
+                            recovered[field] = safeGalleryPhotos(storedDraft[field]);
+                        } else if (typeof storedDraft?.[field] === "string") {
+                            recovered[field] = storedDraft[field];
+                        }
                     });
                     const draft = firstLoad ? { ...recovered, ...invitationDraft } : {};
                     if (invitation) loadInvitation(invitation);
@@ -502,24 +512,6 @@ $(function () {
                     }
                 }
 
-                if (!invitation) return;
-                const priorResponses = readStorage(getRSVPStorageKey(), []);
-                const priorIds = new Set((Array.isArray(priorResponses) ? priorResponses : []).map(item => String(item.id || item.createdAt || item.email)));
-                const currentResponses = Array.isArray(invitation.rsvps) ? invitation.rsvps : [];
-                if (priorResponses && priorResponses.length && currentResponses.some(item => !priorIds.has(String(item.id || item.createdAt || item.email)))) {
-                    showAlert("New Guest Response", "A guest has responded to your wedding invitation.", "success");
-                }
-
-                if (Array.isArray(invitation.rsvps)) {
-                    localStorage.setItem(
-                        getRSVPStorageKey(),
-                        JSON.stringify(invitation.rsvps)
-                    );
-
-                    if (typeof refreshRSVPs === "function") {
-                        refreshRSVPs();
-                    }
-                }
             })
             .catch(error => {
                 console.warn("Invitation could not be synced from the database:", error);
@@ -625,13 +617,13 @@ $(function () {
         cover.id = "recipientInvitationCover";
         cover.className = "recipient-invitation-cover";
         const card = document.createElement("div");
-        card.className = "recipient-cover-card";
+        card.className = "recipient-cover-card cover-design-" + safeCoverDesign(invitation.coverDesign);
         const flower = document.createElement("span"); flower.className = "recipient-cover-flower"; flower.textContent = "✿";
         const eyebrow = document.createElement("p"); eyebrow.className = "recipient-cover-eyebrow"; eyebrow.textContent = "A LITTLE NOTE FROM OUR HEARTS";
         const seal = document.createElement("div"); seal.className = "recipient-cover-seal";
         const initials = ((invitation.brideName || "B").trim()[0] || "B") + " & " + ((invitation.groomName || "G").trim()[0] || "G");
         seal.textContent = initials;
-        const heading = document.createElement("h1"); heading.textContent = "You're invited";
+        const heading = document.createElement("h1"); heading.className = "recipient-cover-title"; heading.textContent = "You're invited";
         const sub = document.createElement("p"); sub.className = "recipient-cover-subtitle"; sub.textContent = "to celebrate our love";
         const names = document.createElement("p"); names.className = "recipient-cover-names"; names.textContent = `${invitation.brideName || "Bride"}  &  ${invitation.groomName || "Groom"}`;
         const open = document.createElement("button"); open.type = "button"; open.className = "recipient-cover-open"; open.textContent = "Open Invitation ♡";
@@ -641,16 +633,13 @@ $(function () {
         const guestToolbar = document.getElementById("sharedNotice");
         if (guestToolbar) guestToolbar.classList.add("recipient-content-locked");
         const invitationCard = document.getElementById("invitationCard");
-        const rsvpSection = document.getElementById("guestRSVPSection");
         if (invitationCard) invitationCard.classList.add("recipient-content-locked");
-        if (rsvpSection) rsvpSection.classList.add("recipient-content-locked");
         open.addEventListener("click", () => {
             cover.classList.add("recipient-cover-opening");
             window.setTimeout(() => {
                 cover.remove();
                 if (guestToolbar) guestToolbar.classList.remove("recipient-content-locked");
                 if (invitationCard) invitationCard.classList.remove("recipient-content-locked");
-                if (rsvpSection) rsvpSection.classList.remove("recipient-content-locked");
                 if (invitationCard) invitationCard.scrollIntoView({ behavior: "smooth", block: "start" });
             }, 650);
         });
@@ -665,51 +654,37 @@ $(function () {
                 throw new Error((result && result.message) || "This invitation is not available.");
             }
             isSharedInvitation = true;
-            activeInvitationId = token; // Public token is the RSVP API credential for this invitation.
             loadInvitation(result.invitation);
             showRecipientInvitationCover(result.invitation);
-            if (Array.isArray(result.invitation.rsvps)) {
-                localStorage.setItem(getRSVPStorageKey(), JSON.stringify(result.invitation.rsvps));
-            }
-            const guestRsvp = document.getElementById("guestRSVPSection");
-            if (guestRsvp) guestRsvp.style.removeProperty("display");
+            setInvitationRsvpUrl(token);
             $id("editorColumn").addClass("d-none");
             $id("sharedNotice").removeClass("d-none");
-            $id("organizerRSVPSection").addClass("d-none");
             showStatus("previewStatus", "You're viewing the shared wedding invitation.");
-            if (typeof refreshRSVPs === "function") refreshRSVPs();
         });
     }
 
-    function saveRsvpToDatabase(response) {
-        const body = new URLSearchParams();
-        body.set("action", "rsvp");
-        body.set("token", activeInvitationId || "");
-        body.set("name", response.name || "");
-        body.set("email", response.email || "");
-        body.set("attendance", String(response.attendance || "").toLowerCase());
-        body.set("guests", String(response.guests || 1));
-        body.set("message", response.message || "");
-
-        return fetch(invitationApiUrl(), {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded",
-                Accept: "application/json"
-            },
-            body: body.toString()
-        })
-            .then(result => result.json())
-            .then(result => {
-                if (!result || !result.success) {
-                    throw new Error((result && result.message) || "The RSVP could not be saved.");
-                }
-                return result;
-            });
-    }
-
     const $id = id => $("#" + id);
+
+    function setInvitationRsvpUrl(token) {
+        const topLink = document.getElementById("topInvitationRsvpLink");
+        const links = [
+            document.getElementById("invitationRSVPLink"),
+            document.getElementById("invitationCardRSVPButton")
+        ].filter(Boolean);
+        if (!token) {
+            links.forEach(link => { link.hidden = true; });
+            if (topLink) {
+                topLink.href = "Wedding_Invitation_RSVP.php?manage=1";
+                topLink.hidden = isSharedInvitation;
+            }
+            return;
+        }
+        const rsvpUrl = "Wedding_Invitation_RSVP.php?token=" + encodeURIComponent(token);
+        [...links, topLink].filter(Boolean).forEach(link => {
+            link.href = rsvpUrl;
+            link.hidden = false;
+        });
+    }
 
     function getPublicInvitationToken() {
         try { const params = new URL(window.location.href).searchParams; return params.get("token") || params.get("public") || ""; }
@@ -766,34 +741,6 @@ $(function () {
         return "legacy-" + (first >>> 0).toString(36) + "-" + (second >>> 0).toString(36);
     }
 
-    function getRSVPStorageKey() {
-        if (!activeInvitationId) activeInvitationId = generateInvitationId();
-        return "islaWeddingRSVPs:" + encodeURIComponent(activeInvitationId);
-    }
-
-    function loadOwnInvitation() {
-        const ownKey = getInvitationStorageKey();
-        const saved = readStorage(ownKey, null);
-        if (saved && typeof saved === "object") return saved;
-
-        try {
-            const legacyRaw = localStorage.getItem(LEGACY_INVITATION_KEY);
-            const migrated = localStorage.getItem(INVITATION_MIGRATION_KEY) === "true";
-            if (legacyRaw && !migrated) {
-                const legacy = JSON.parse(legacyRaw);
-                if (legacy && typeof legacy === "object" && !Array.isArray(legacy)) {
-                    localStorage.setItem(ownKey, JSON.stringify(legacy));
-                    localStorage.removeItem(LEGACY_INVITATION_KEY);
-                    localStorage.setItem(INVITATION_MIGRATION_KEY, "true");
-                    return legacy;
-                }
-            }
-        } catch (error) {
-            console.warn("Could not migrate the saved invitation to this account.", error);
-        }
-        return null;
-    }
-
     const params = new URLSearchParams(window.location.search);
 const invitationId = params.get("invitation");
 
@@ -805,9 +752,7 @@ if (invitationId) {
         const guestView = isGuestInvitationLink();
 
         document.body.classList.toggle("invitation-editor-view", !guestView);
-        const guestRsvp = document.getElementById("guestRSVPSection");
-        if (guestView && guestRsvp) guestRsvp.style.display = "none";
-
+        if (guestView) setInvitationRsvpUrl(getPublicInvitationToken());
         document.body.classList.toggle(
             "guest-invitation-view",
             guestView
@@ -819,11 +764,11 @@ if (invitationId) {
 
         /*
          * Hide the normal website interface.
-         * Keep the invitation preview and guest RSVP available.
+         * Keep the invitation preview and RSVP link available.
          */
         const selectorsToHide = [
             ".navbar",
-            "nav",
+            ".topbar",
             "header",
             "footer",
             ".home-section",
@@ -831,13 +776,11 @@ if (invitationId) {
             ".quick-tools",
             ".site-footer",
             "#editorColumn",
-            "#organizerRSVPSection",
             ".organizer-dashboard",
             "#saveInvitation",
             "#downloadPdf",
             "#copyInvitationLink",
             "#shareInvitation",
-            "#exportRSVPs"
         ];
 
         selectorsToHide.forEach(function (selector) {
@@ -975,6 +918,47 @@ if (invitationId) {
         return isValidHexColor(value) ? value : fallback;
     }
 
+    const INVITATION_DRESS_CODE_COLORS = [
+        { value: "blush", label: "Blush", hex: "#e8a6b8" },
+        { value: "rose", label: "Rose", hex: "#c45b76" },
+        { value: "burgundy", label: "Burgundy", hex: "#7a263a" },
+        { value: "champagne", label: "Champagne", hex: "#e8d3a5" },
+        { value: "terracotta", label: "Terracotta", hex: "#c87852" },
+        { value: "sage", label: "Sage", hex: "#a3b18a" },
+        { value: "emerald", label: "Emerald", hex: "#1b6b50" },
+        { value: "dusty-blue", label: "Dusty blue", hex: "#7897b5" },
+        { value: "lavender", label: "Lavender", hex: "#b7a1d4" },
+        { value: "navy", label: "Navy", hex: "#23395b" }
+    ];
+
+    function normalizeDressCodeColors(value) {
+        if (!Array.isArray(value)) return [];
+        return INVITATION_DRESS_CODE_COLORS.filter(color => value.includes(color.value));
+    }
+
+    function getSelectedDressCodeColors() {
+        return Array.from(document.querySelectorAll('input[name="dressCodeColors"]:checked'))
+            .map(input => input.value);
+    }
+
+    function renderDressCodeColors(value) {
+        const palette = document.getElementById("previewDressCodeColors");
+        const section = document.getElementById("previewDressCodeSection");
+        if (!palette) return;
+        palette.replaceChildren();
+        normalizeDressCodeColors(value).forEach(color => {
+            const swatch = document.createElement("span");
+            swatch.className = "dress-code-color-swatch";
+            swatch.setAttribute("role", "listitem");
+            swatch.setAttribute("aria-label", color.label);
+            swatch.style.backgroundColor = color.hex;
+            palette.appendChild(swatch);
+        });
+        const hasColors = palette.childElementCount > 0;
+        palette.hidden = !hasColors;
+        if (section) section.hidden = !hasColors;
+    }
+
     // Retain the chosen hue when possible, darkening or lightening only text
     // that would otherwise be difficult to read on the light theme background.
     function readableInvitationColor(foreground, background) {
@@ -1030,18 +1014,96 @@ if (invitationId) {
         if (card) updateInvitationReadableColors(card);
     }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
-    function safeDesign(value) {
-        const allowed = [
-            "design-floral",
-            "design-classic",
-            "design-modern",
-            "design-rose",
-            "design-ocean"
-        ];
+    const INVITATION_DESIGN_OPTIONS = [
+        { value: "design-floral", label: "Romantic Floral" },
+        { value: "design-classic", label: "Classic Elegant" },
+        { value: "design-modern", label: "Modern Minimalist" },
+        { value: "design-rose", label: "Rose Romance" },
+        { value: "design-ocean", label: "Ocean Romance" },
+        { value: "design-gold", label: "Golden Luxe" },
+        { value: "design-garden", label: "Garden Botanical" },
+        { value: "design-vintage", label: "Vintage Lace" },
+        { value: "design-royal", label: "Royal Navy & Gold" },
+        { value: "design-sunset", label: "Tropical Sunset" }
+    ];
 
-        return allowed.includes(value)
+    function safeDesign(value) {
+        return INVITATION_DESIGN_OPTIONS.some(option => option.value === value)
             ? value
             : "design-floral";
+    }
+
+    function safeFrame(value) {
+        const allowed = [
+            "frame-circle", "frame-oval", "frame-arch", "frame-heart",
+            "frame-hexagon", "frame-diamond", "frame-squircle",
+            "frame-polaroid", "frame-ring", "frame-leaf"
+        ];
+        return allowed.includes(value) ? value : "";
+    }
+
+    function safeGalleryPhotos(value) {
+        if (!Array.isArray(value)) return [];
+        return value
+            .filter(photo => typeof photo === "string" && INVITATION_PHOTO_DATA_URL.test(photo))
+            .slice(0, MAX_INVITATION_GALLERY_PHOTOS);
+    }
+
+    function updateDesignStyleChoices(selectedStyle) {
+        document.querySelectorAll(".design-style-choice").forEach(button => {
+            const selected = button.dataset.designStyle === selectedStyle;
+            button.classList.toggle("selected", selected);
+            button.setAttribute("aria-pressed", String(selected));
+        });
+    }
+
+    function initDesignStyleChoices() {
+        const container = document.getElementById("designStyleChoices");
+        const select = document.getElementById("designStyle");
+        if (!container || !select) return;
+
+        container.replaceChildren();
+        INVITATION_DESIGN_OPTIONS.forEach(option => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "design-style-choice";
+            button.dataset.designStyle = option.value;
+            button.setAttribute("aria-pressed", "false");
+
+            const swatch = document.createElement("span");
+            swatch.className = "design-style-swatch " + option.value;
+            swatch.setAttribute("aria-hidden", "true");
+            const photoFrame = document.createElement("span");
+            photoFrame.className = "design-style-photo-frame";
+            swatch.appendChild(photoFrame);
+
+            const label = document.createElement("span");
+            label.className = "design-style-label";
+            label.textContent = option.label;
+            button.append(swatch, label);
+            button.addEventListener("click", () => {
+                select.value = option.value;
+                select.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+            container.appendChild(button);
+        });
+    }
+
+    function safeCoverDesign(value) {
+        const allowed = [
+            "blush-garden",
+            "ivory-heirloom",
+            "champagne-pearl",
+            "sage-estate",
+            "midnight-gold",
+            "black-tie",
+            "botanical-vows",
+            "french-romance",
+            "terracotta-sunset",
+            "modern-minimal"
+        ];
+
+        return allowed.includes(value) ? value : "blush-garden";
     }
 
     function safeFont(value) {
@@ -1049,7 +1111,9 @@ if (invitationId) {
             '"Playfair Display", serif',
             '"Poppins", sans-serif',
             '"Great Vibes", cursive',
-            "Georgia, serif"
+            "Georgia, serif",
+            "Arial, sans-serif",
+            '"Times New Roman", serif'
         ];
 
         return allowed.includes(value)
@@ -1061,18 +1125,61 @@ if (invitationId) {
        4. GET INVITATION DATA
     ===================================================== */
 
+    const INVITATION_PARTY_SECTIONS = [
+        {
+            title: "Couple's Parents",
+            fields: [
+                { id: "brideParents", label: "Bride's Parents" },
+                { id: "groomParents", label: "Groom's Parents" }
+            ]
+        },
+        {
+            title: "Sponsors",
+            fields: [
+                { id: "principalSponsors", label: "Principal Sponsors" },
+                { id: "secondarySponsors", label: "Secondary Sponsors" }
+            ]
+        },
+        {
+            title: "Wedding Party",
+            fields: [
+                { id: "maidOfHonor", label: "Maid / Matron of Honor" },
+                { id: "bestMan", label: "Best Man" },
+                { id: "bridesmaids", label: "Bridesmaids" },
+                { id: "groomsmen", label: "Groomsmen" }
+            ]
+        },
+        {
+            title: "Ceremony Roles",
+            fields: [
+                { id: "flowerGirls", label: "Flower Girls" },
+                { id: "ringBearer", label: "Ring Bearer" },
+                { id: "coinBearer", label: "Coin Bearer" },
+                { id: "bibleBearer", label: "Bible Bearer" },
+                { id: "candleSponsors", label: "Candle Sponsors" },
+                { id: "veilSponsors", label: "Veil Sponsors" },
+                { id: "cordSponsors", label: "Cord Sponsors" }
+            ]
+        }
+    ];
+    const INVITATION_PARTY_FIELDS = INVITATION_PARTY_SECTIONS.flatMap(group => group.fields);
+
     function getInvitation() {
         return {
             invitationId: activeInvitationId || (activeInvitationId = generateInvitationId()),
             brideName: String($id("brideName").val() || "").trim(),
             groomName: String($id("groomName").val() || "").trim(),
+            ...Object.fromEntries(INVITATION_PARTY_FIELDS.map(field => [
+                field.id,
+                String($id(field.id).val() || "").trim()
+            ])),
             weddingDate: $id("weddingDate").val() || "",
             weddingTime: $id("weddingTime").val() || "",
             venueName: String($id("venueName").val() || "").trim(),
             venueAddress: String($id("venueAddress").val() || "").trim(),
             receptionVenue: String($id("receptionVenue").val() || "").trim(),
             receptionAddress: String($id("receptionAddress").val() || "").trim(),
-            dressCode: String($id("dressCode").val() || "").trim(),
+            dressCodeColors: getSelectedDressCodeColors(),
             mapUrl: String($id("mapUrl").val() || "").trim(),
             invitationMessage: String(
                 $id("invitationMessage").val() || ""
@@ -1093,8 +1200,11 @@ if (invitationId) {
             ),
             fontStyle: safeFont($id("fontStyle").val()),
             designStyle: safeDesign($id("designStyle").val()),
+            photoFrame: safeFrame($id("photoFrame").val()),
+            coverDesign: safeCoverDesign($id("coverDesign").val()),
             couplePhoto: couplePhoto,
             storyPhoto: storyPhoto,
+            galleryPhotos: safeGalleryPhotos(galleryPhotos),
             musicUrl: String($id("musicUrl").val() || "").trim()
         };
     }
@@ -1126,6 +1236,170 @@ if (invitationId) {
         }
     }
 
+    function renderGalleryThumbs() {
+        const thumbs = document.getElementById("galleryThumbs");
+        const count = document.getElementById("galleryCount");
+        if (!thumbs || !count) return;
+
+        galleryPhotos = safeGalleryPhotos(galleryPhotos);
+        const fragment = document.createDocumentFragment();
+        galleryPhotos.forEach((photo, index) => {
+            const item = document.createElement("div");
+            item.className = "invitation-gallery-thumb";
+            const image = document.createElement("img");
+            image.src = photo;
+            image.alt = `Gallery photo ${index + 1} preview`;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn btn-sm btn-outline-danger";
+            remove.dataset.galleryIndex = String(index);
+            remove.setAttribute("aria-label", `Remove gallery photo ${index + 1}`);
+            remove.textContent = "Remove";
+            item.append(image, remove);
+            fragment.appendChild(item);
+        });
+        thumbs.replaceChildren(fragment);
+        count.textContent = `${galleryPhotos.length}/${MAX_INVITATION_GALLERY_PHOTOS} photos`;
+    }
+
+    function renderInvitationGalleryPhotos(photos) {
+        const gallery = document.getElementById("invitationGallery");
+        const grid = gallery?.querySelector(".invitation-gallery-grid");
+        if (!gallery || !grid) return;
+
+        grid.querySelectorAll(".gallery-extra").forEach(image => image.remove());
+        const safePhotos = safeGalleryPhotos(photos);
+        safePhotos.forEach((photo, index) => {
+            const image = document.createElement("img");
+            image.className = "gallery-extra invitation-image-view-trigger";
+            image.src = photo;
+            image.alt = `Wedding gallery photo ${index + 1}`;
+            image.tabIndex = 0;
+            image.setAttribute("role", "button");
+            image.title = "Click to view full-size";
+            grid.appendChild(image);
+        });
+        gallery.hidden = !(couplePhoto || storyPhoto || safePhotos.length);
+    }
+
+    function renderInvitationParty(data) {
+        const section = document.getElementById("invitationParty");
+        const container = document.getElementById("previewPartyGroups");
+        if (!section || !container) return;
+
+        const content = document.createDocumentFragment();
+        let hasContent = false;
+        INVITATION_PARTY_SECTIONS.forEach(group => {
+            const roles = [];
+            group.fields.forEach(field => {
+                const names = String(data[field.id] || "")
+                    .split(/\r\n?|\n/)
+                    .map(name => name.trim())
+                    .filter(Boolean);
+                if (!names.length) return;
+
+                const role = document.createElement("section");
+                role.className = "entourage-role";
+                const heading = document.createElement("h5");
+                heading.textContent = field.label;
+                const list = document.createElement("ul");
+                names.forEach(name => {
+                    const item = document.createElement("li");
+                    item.textContent = name;
+                    list.appendChild(item);
+                });
+                role.append(heading, list);
+                roles.push(role);
+            });
+            if (!roles.length) return;
+
+            hasContent = true;
+            const groupSection = document.createElement("section");
+            groupSection.className = "entourage-group";
+            const heading = document.createElement("h4");
+            heading.textContent = group.title;
+            const grid = document.createElement("div");
+            grid.className = "entourage-role-grid";
+            grid.append(...roles);
+            groupSection.append(heading, grid);
+            content.appendChild(groupSection);
+        });
+
+        container.replaceChildren(content);
+        section.hidden = !hasContent;
+    }
+
+    const invitationImageViewer = document.createElement("div");
+    invitationImageViewer.className = "invitation-image-viewer";
+    invitationImageViewer.hidden = true;
+    invitationImageViewer.setAttribute("aria-hidden", "true");
+    invitationImageViewer.innerHTML =
+        '<div class="invitation-image-viewer-backdrop"></div><section class="invitation-image-viewer-dialog" role="dialog" aria-modal="true" aria-label="Invitation photo preview"><button type="button" class="invitation-image-viewer-close" aria-label="Close photo preview"><span aria-hidden="true">&times;</span></button><img class="invitation-image-viewer-full" alt=""><p class="invitation-image-viewer-caption"></p></section>';
+    document.body.appendChild(invitationImageViewer);
+    const invitationViewerImage = invitationImageViewer.querySelector(".invitation-image-viewer-full");
+    const invitationViewerCaption = invitationImageViewer.querySelector(".invitation-image-viewer-caption");
+    const invitationViewerClose = invitationImageViewer.querySelector(".invitation-image-viewer-close");
+    let invitationViewerReturnFocus = null;
+
+    function closeInvitationImageViewer() {
+        if (invitationImageViewer.hidden) return;
+        invitationImageViewer.hidden = true;
+        invitationImageViewer.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("invitation-image-viewer-open");
+        invitationViewerImage.removeAttribute("src");
+        if (invitationViewerReturnFocus?.isConnected) invitationViewerReturnFocus.focus();
+        invitationViewerReturnFocus = null;
+    }
+
+    function openInvitationImageViewer(image) {
+        const source = image.currentSrc || image.src;
+        if (!source) return;
+        invitationViewerReturnFocus = image;
+        invitationViewerImage.src = source;
+        invitationViewerImage.alt = image.alt || "Wedding invitation photo";
+        invitationViewerCaption.textContent = image.alt || "Wedding invitation photo";
+        invitationImageViewer.hidden = false;
+        invitationImageViewer.setAttribute("aria-hidden", "false");
+        document.body.classList.add("invitation-image-viewer-open");
+        invitationViewerClose.focus();
+    }
+
+    invitationImageViewer.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
+        if (
+            event.target === invitationImageViewer ||
+            event.target.classList.contains("invitation-image-viewer-backdrop") ||
+            event.target.closest(".invitation-image-viewer-close")
+        ) {
+            closeInvitationImageViewer();
+        }
+    });
+
+    document.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
+        const image = event.target.closest(".invitation-image-view-trigger");
+        if (image instanceof HTMLImageElement && !image.hidden) {
+            openInvitationImageViewer(image);
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (!invitationImageViewer.hidden && event.key === "Escape") {
+            closeInvitationImageViewer();
+            return;
+        }
+        if (
+            (event.key === "Enter" || event.key === " ") &&
+            event.target instanceof Element
+        ) {
+            const image = event.target.closest(".invitation-image-view-trigger");
+            if (image instanceof HTMLImageElement && !image.hidden) {
+                event.preventDefault();
+                openInvitationImageViewer(image);
+            }
+        }
+    });
+
     /* =====================================================
        6. LIVE PREVIEW
     ===================================================== */
@@ -1144,6 +1418,22 @@ if (invitationId) {
     function updatePreview(data = getInvitation()) {
         const bride = data.brideName || "Bride's Name";
         const groom = data.groomName || "Groom's Name";
+        const designStyle = safeDesign(data.designStyle);
+        updateDesignStyleChoices(designStyle);
+        const photoFrame = safeFrame(data.photoFrame);
+
+        const coverPreview = document.getElementById("coverDesignPreview");
+        if (coverPreview) {
+            coverPreview.className = "recipient-cover-card cover-design-editor-preview cover-design-" +
+                safeCoverDesign(data.coverDesign);
+            const previewNames = document.getElementById("coverDesignPreviewNames");
+            const previewSeal = document.getElementById("coverDesignPreviewSeal");
+            if (previewNames) previewNames.textContent = `${bride} & ${groom}`;
+            if (previewSeal) {
+                previewSeal.textContent =
+                    `${(bride.trim()[0] || "B")} & ${(groom.trim()[0] || "G")}`;
+            }
+        }
 
         $id("previewBride").text(bride);
         $id("previewGroom").text(groom);
@@ -1158,10 +1448,11 @@ if (invitationId) {
         $id("previewAddress").text(data.venueAddress || "");
         const receptionText = [data.receptionVenue, data.receptionAddress].filter(Boolean).join(" · ");
         $id("previewReception").text(receptionText || "");
-        $id("previewDressCode").text(data.dressCode ? "Dress Code: " + data.dressCode : "");
+        renderDressCodeColors(data.dressCodeColors);
         const mapLink = document.getElementById("previewMapLink");
         const safeMapUrl = /^https:\/\/(?:www\.)?(?:google\.com\/maps|maps\.google\.com)\//i.test(String(data.mapUrl || "")) ? data.mapUrl : "";
         if (mapLink) { mapLink.href = safeMapUrl || "#"; mapLink.hidden = !safeMapUrl; }
+        renderInvitationParty(data);
 
         $id("previewStory").text(
             data.loveStory ||
@@ -1222,8 +1513,7 @@ if (invitationId) {
             );
 
             card.style.fontFamily = safeFont(data.fontStyle);
-            card.className = "invitation-card " +
-                safeDesign(data.designStyle);
+            card.className = "invitation-card " + designStyle + (photoFrame ? " " + photoFrame : "");
             updateInvitationReadableColors(card);
         }
 
@@ -1231,8 +1521,7 @@ if (invitationId) {
         setImage("previewStoryPhoto", data.storyPhoto);
         setImage("galleryCouplePhoto", data.couplePhoto);
         setImage("galleryStoryPhoto", data.storyPhoto);
-        const gallery = document.getElementById("invitationGallery");
-        if (gallery) gallery.hidden = !(data.couplePhoto || data.storyPhoto);
+        renderInvitationGalleryPhotos(data.galleryPhotos);
 
         updateCountdown(data);
     }
@@ -1255,13 +1544,13 @@ if (invitationId) {
         const fields = [
             "brideName",
             "groomName",
+            ...INVITATION_PARTY_FIELDS.map(field => field.id),
             "weddingDate",
             "weddingTime",
             "venueName",
             "venueAddress",
             "receptionVenue",
             "receptionAddress",
-            "dressCode",
             "mapUrl",
             "invitationMessage",
             "loveStory",
@@ -1271,7 +1560,9 @@ if (invitationId) {
             "accentColor",
             "paperColor",
             "fontStyle",
-            "designStyle"
+            "designStyle",
+            "photoFrame",
+            "coverDesign"
         ];
 
         fields.forEach(function (field) {
@@ -1279,8 +1570,26 @@ if (invitationId) {
                 data[field] !== undefined &&
                 $id(field).length
             ) {
-                $id(field).val(data[field]);
+                $id(field).val(
+                    field === "coverDesign"
+                        ? safeCoverDesign(data[field])
+                        : field === "designStyle"
+                            ? safeDesign(data[field])
+                            : field === "photoFrame"
+                                ? safeFrame(data[field])
+                            : data[field]
+                );
             }
+        });
+        if (data.musicUrl === undefined) $id("musicUrl").val("");
+        syncInvitationMusicPreviewButton();
+        document.dispatchEvent(new Event("isla:invitation-music-changed"));
+
+        const selectedDressCodeColors = new Set(
+            normalizeDressCodeColors(data.dressCodeColors).map(color => color.value)
+        );
+        document.querySelectorAll('input[name="dressCodeColors"]').forEach(input => {
+            input.checked = selectedDressCodeColors.has(input.value);
         });
 
         couplePhoto = typeof data.couplePhoto === "string"
@@ -1290,9 +1599,11 @@ if (invitationId) {
         storyPhoto = typeof data.storyPhoto === "string"
             ? data.storyPhoto
             : "";
+        galleryPhotos = safeGalleryPhotos(data.galleryPhotos);
 
         setImage("couplePhotoThumb", couplePhoto);
         setImage("storyPhotoThumb", storyPhoto);
+        renderGalleryThumbs();
 
         updatePreview(getInvitation());
     }
@@ -1424,6 +1735,80 @@ if (invitationId) {
         reader.readAsDataURL(file);
     }
 
+    function resizeGalleryPhoto(file) {
+        return new Promise((resolve, reject) => {
+            const objectUrl = URL.createObjectURL(file);
+            const image = new Image();
+            image.onload = function () {
+                try {
+                    const scale = Math.min(1, 1000 / Math.max(image.naturalWidth, image.naturalHeight));
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                    const context = canvas.getContext("2d");
+                    if (!context) throw new Error("This browser cannot process the selected photo.");
+                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL("image/jpeg", 0.8));
+                } catch (error) {
+                    reject(error);
+                } finally {
+                    URL.revokeObjectURL(objectUrl);
+                }
+            };
+            image.onerror = function () {
+                URL.revokeObjectURL(objectUrl);
+                reject(new Error("Could not read one of the selected photos."));
+            };
+            image.src = objectUrl;
+        });
+    }
+
+    async function addGalleryPhotos(files) {
+        if (isGuestInvitationLink()) return;
+        const input = document.getElementById("galleryFiles");
+        const selectedFiles = Array.from(files || []);
+        if (input) input.value = "";
+        const available = MAX_INVITATION_GALLERY_PHOTOS - galleryPhotos.length;
+        if (available <= 0) {
+            showStatus("editorStatus", "The gallery already has the maximum of 6 photos. Remove one before adding another.", true);
+            return;
+        }
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        const filesToProcess = selectedFiles.slice(0, available);
+        let skipped = selectedFiles.length - filesToProcess.length;
+        const added = [];
+        for (const file of filesToProcess) {
+            if (!allowedTypes.includes(file.type)) {
+                skipped++;
+                continue;
+            }
+            try {
+                const dataUrl = await resizeGalleryPhoto(file);
+                if (!INVITATION_PHOTO_DATA_URL.test(dataUrl)) {
+                    throw new Error("The selected photo could not be converted to a supported image.");
+                }
+                added.push(dataUrl);
+            } catch (error) {
+                skipped++;
+            }
+        }
+
+        if (added.length) {
+            galleryPhotos = safeGalleryPhotos([...galleryPhotos, ...added]);
+            renderGalleryThumbs();
+            markInvitationEdited("galleryPhotos", galleryPhotos.slice());
+            updatePreview();
+        }
+        if (skipped) {
+            showStatus("editorStatus", `Added ${added.length} photo(s); ${skipped} could not be added. The gallery limit is 6 photos.`, true);
+        } else if (added.length) {
+            showStatus("editorStatus", `${added.length} gallery photo(s) added. Save Invitation to keep them.`, false);
+        } else {
+            showStatus("editorStatus", "Choose JPG, PNG, or WebP photos to add to the gallery.", true);
+        }
+    }
+
     function removePhoto(type) {
         if (isGuestInvitationLink()) return;
 
@@ -1506,22 +1891,8 @@ if (invitationId) {
     }
 
     /* =====================================================
-       11. ENCODE / DECODE SHARED INVITATION
+       11. DECODE LEGACY SHARED INVITATION
     ===================================================== */
-
-    function encodeInvitation(data) {
-        const bytes = new TextEncoder().encode(JSON.stringify(data));
-        let binary = "";
-
-        bytes.forEach(function (byte) {
-            binary += String.fromCharCode(byte);
-        });
-
-        return btoa(binary)
-            .replace(/\+/g, "-")
-            .replace(/\//g, "_")
-            .replace(/=+$/g, "");
-    }
 
     function decodeInvitation(encoded) {
         try {
@@ -1574,6 +1945,9 @@ if (invitationId) {
 
             data.fontStyle = safeFont(data.fontStyle);
             data.designStyle = safeDesign(data.designStyle);
+            data.photoFrame = safeFrame(data.photoFrame);
+            data.galleryPhotos = safeGalleryPhotos(data.galleryPhotos);
+            data.coverDesign = safeCoverDesign(data.coverDesign);
 
             return data;
         } catch (error) {
@@ -1650,105 +2024,6 @@ if (invitationId) {
     }
 
     /* =====================================================
-       12. RSVP STORAGE
-    ===================================================== */
-
-    function getRSVPs() {
-        const key = getRSVPStorageKey();
-        const saved = readStorage(key, null);
-        if (Array.isArray(saved)) return saved;
-
-        if (!isSharedInvitation) {
-            try {
-                const legacy = localStorage.getItem(LEGACY_RSVP_KEY);
-                const migrated = localStorage.getItem(RSVP_MIGRATION_KEY) === "true";
-                if (legacy && !migrated) {
-                    const parsed = JSON.parse(legacy);
-                    const responses = Array.isArray(parsed) ? parsed : [];
-                    localStorage.setItem(key, JSON.stringify(responses));
-                    localStorage.removeItem(LEGACY_RSVP_KEY);
-                    localStorage.setItem(RSVP_MIGRATION_KEY, "true");
-                    return responses;
-                }
-            } catch (error) {
-                console.warn("Could not migrate saved RSVP responses.", error);
-            }
-        }
-        return [];
-    }
-
-    function saveRSVPs(responses) {
-        localStorage.setItem(getRSVPStorageKey(), JSON.stringify(responses));
-    }
-
-    function refreshRSVPs() {
-        const responses = getRSVPs();
-
-        $id("acceptedCount").text(
-            responses.filter(r => r.attendance === "Accepted").length
-        );
-
-        $id("declinedCount").text(
-            responses.filter(r => r.attendance === "Declined").length
-        );
-
-        $id("maybeCount").text(
-            responses.filter(r => r.attendance === "Maybe").length
-        );
-
-        $id("totalRSVPCount").text(responses.length);
-
-        const $body = $id("organizerRSVPBody").empty();
-
-        if (!$body.length) return;
-
-        if (!responses.length) {
-            $body.append(
-                $("<tr>").append(
-                    $("<td>", {
-                        colspan: 7,
-                        class: "text-center",
-                        text: "No responses yet."
-                    })
-                )
-            );
-
-            return;
-        }
-
-        responses.forEach(function (response, index) {
-            const $row = $("<tr>");
-
-            [
-                response.name,
-                response.email,
-                response.attendance,
-                response.guests,
-                response.message || "—",
-                response.submittedAt
-            ].forEach(function (value) {
-                $("<td>")
-                    .text(value == null ? "" : value)
-                    .appendTo($row);
-            });
-
-            const $actionCell = $("<td>");
-
-            $("<button>", {
-                type: "button",
-                class: "btn btn-sm btn-outline-danger delete-rsvp",
-                text: "Delete"
-            })
-                .attr("data-rsvp-id", response.id || "")
-                .attr("data-index", index)
-                .appendTo($actionCell);
-
-            $row.append($actionCell);
-            $body.append($row);
-        });
-    }
-
-    /* =====================================================
        13. FORM EVENTS
     ===================================================== */
 
@@ -1769,6 +2044,21 @@ if (invitationId) {
 
     $id("storyPhoto").on("change", function () {
         handlePhoto("storyPhoto", "story");
+    });
+
+    $id("galleryFiles").on("change", function () {
+        addGalleryPhotos(this.files);
+    });
+
+    document.getElementById("galleryThumbs")?.addEventListener("click", event => {
+        const button = event.target.closest("[data-gallery-index]");
+        if (!button) return;
+        const index = Number(button.dataset.galleryIndex);
+        if (!Number.isInteger(index) || index < 0 || index >= galleryPhotos.length) return;
+        galleryPhotos.splice(index, 1);
+        renderGalleryThumbs();
+        markInvitationEdited("galleryPhotos", galleryPhotos.slice());
+        updatePreview();
     });
 
     $id("uploadInvitationMusic").on("click", async function () {
@@ -1802,6 +2092,8 @@ if (invitationId) {
                 throw new Error((result && result.message) || "The music file could not be uploaded.");
             }
             $id("musicUrl").val(result.music_url);
+            syncInvitationMusicPreviewButton();
+            document.dispatchEvent(new Event("isla:invitation-music-changed"));
             markInvitationEdited("musicUrl", result.music_url);
             showAlert("Music Uploaded", "Save your invitation, then share its link with your guests.", "success");
         } catch (error) {
@@ -1814,6 +2106,8 @@ if (invitationId) {
     $id("removeInvitationMusic").on("click", function () {
         $id("musicUrl").val("");
         $id("invitationMusicFile").val("");
+        syncInvitationMusicPreviewButton();
+        document.dispatchEvent(new Event("isla:invitation-music-changed"));
         markInvitationEdited("musicUrl", "");
     });
 
@@ -1907,182 +2201,27 @@ if (invitationId) {
         }
     });
 
-    /* =====================================================
-       17. GUEST RSVP
-    ===================================================== */
-
-    $("#guestRSVPForm").on("submit", async function (event) {
-        event.preventDefault();
-
-        if (!isGuestInvitationLink() || !isSharedInvitation) {
-            showStatus(
-                "guestRSVPStatus",
-                "Open the shared invitation link before submitting your RSVP.",
-                true
-            );
-            return;
-        }
-
-        const response = {
-            name: String($id("guestName").val() || "").trim(),
-            email: String($id("guestEmail").val() || "").trim(),
-            attendance: $id("guestAttendance").val(),
-            guests: Number($id("guestCount").val()),
-            message: String(
-                $id("guestReplyMessage").val() || ""
-            ).trim(),
-            submittedAt: new Date().toLocaleString()
-        };
-
-        const validEmail =
-            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(response.email);
-
-        if (
-            !response.name ||
-            !validEmail ||
-            !["Accepted", "Declined", "Maybe"].includes(response.attendance) ||
-            !Number.isInteger(response.guests) ||
-            response.guests < 1 ||
-            response.guests > 5
-        ) {
-            showStatus(
-                "guestRSVPStatus",
-                "Please check your name, email, response, and guest count.",
-                true
-            );
-            return;
-        }
-
-        try {
-            // Confirm the server saved the response before showing success.
-            await saveRsvpToDatabase(response);
-            window.IslaGlobalNotifications?.refresh();
-
-            const responses = getRSVPs();
-            responses.push(response);
-            saveRSVPs(responses);
-
-            this.reset();
-            $id("guestCount").val("1");
-            showStatus("guestRSVPStatus", "Thank you! Your RSVP has been sent to the couple.");
-            showAlert("RSVP Submitted!", "Thank you for responding to the wedding invitation.", "success");
-            refreshRSVPs();
-        } catch (error) {
-            showStatus(
-                "guestRSVPStatus",
-                error.message || "Your RSVP could not be sent. Please try again.",
-                true
-            );
-        }
-    });
-
-    /* =====================================================
-       18. DELETE RSVP
-    ===================================================== */
-
-    $id("organizerRSVPBody").on("click", ".delete-rsvp", async function () {
-        if (isGuestInvitationLink()) return;
-        const rsvpId=Number($(this).attr("data-rsvp-id"));
-        if(!Number.isInteger(rsvpId)||rsvpId<1){showAlert("Delete Failed","This response is not linked to a database record. Refresh the invitation and try again.","error");return;}
-        await window.IslaDeleteConfirm.run({title:"Delete RSVP Response?",description:"This permanently removes this guest’s RSVP record from the invitation database.",confirmLabel:"Delete RSVP",word:"DELETE"},async()=>{
-            await ensureInvitationCsrf();
-            const body=new URLSearchParams({action:"delete_rsvp",rsvp_id:String(rsvpId),confirm_word:"DELETE"});
-            const response=await fetch(invitationApiUrl(),{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded","X-CSRF-Token":invitationCsrfToken,Accept:"application/json"},body:body.toString()});
-            const result=await response.json();if(!response.ok||!result||!result.success)throw new Error(result?.message||"The RSVP could not be deleted.");
-            const latest=await fetch(invitationApiUrl()+"?load=1",{credentials:"same-origin",headers:{Accept:"application/json"}}).then(r=>r.json());
-            if(!latest||!latest.success||!latest.invitation)throw new Error("The updated RSVP list could not be loaded.");
-            localStorage.setItem(getRSVPStorageKey(),JSON.stringify(latest.invitation.rsvps||[]));refreshRSVPs();showAlert("RSVP Deleted","The response was deleted from the database.","success");
-        }).catch(error=>showAlert("Delete Failed",error.message||"The RSVP could not be removed.","error"));
-    });
-
-    /* =====================================================
-       19. EXPORT RSVP CSV
-    ===================================================== */
-
-    $id("exportRSVPs").on("click", function () {
-        if (isGuestInvitationLink()) return;
-
-        const responses = getRSVPs();
-
-        if (!responses.length) {
-            showAlert(
-                "No RSVP Responses",
-                "There are no responses to export yet.",
-                "info"
-            );
-            return;
-        }
-
-        const headings = [
-            "Guest Name",
-            "Email",
-            "Response",
-            "Guest Count",
-            "Message",
-            "Date Submitted"
-        ];
-
-        const rows = responses.map(function (response) {
-            return [
-                response.name,
-                response.email,
-                response.attendance,
-                response.guests,
-                response.message,
-                response.submittedAt
-            ];
-        });
-
-        function csvCell(value) {
-            let text = String(value ?? "");
-
-            if (/^[=+\-@\t\r]/.test(text)) {
-                text = "'" + text;
-            }
-
-            return '"' + text.replace(/"/g, '""') + '"';
-        }
-
-        const csv = [headings, ...rows]
-            .map(row => row.map(csvCell).join(","))
-            .join("\r\n");
-
-        const blob = new Blob(["\uFEFF" + csv], {
-            type: "text/csv;charset=utf-8;"
-        });
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "isla-de-amor-rsvp-responses.csv";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        window.setTimeout(function () {
-            URL.revokeObjectURL(url);
-        }, 1000);
-
-        showAlert(
-            "CSV Exported",
-            "Your RSVP spreadsheet has been downloaded.",
-            "success"
-        );
-    });
-
     /* Guest-side ambient audio control. Audio starts only after explicit user interaction. */
     (function initAmbientControl() {
-        const button = document.getElementById("invitationMusicToggle");
-        if (!button) return;
+        const buttons = Array.from(document.querySelectorAll(
+            "#invitationMusicToggle, #invitationMusicPreviewToggle"
+        ));
+        if (!buttons.length) return;
         let ctx = null, oscillators = [], gain = null, active = false;
         let player = null;
         function setButton(isPlaying) {
-            button.innerHTML = isPlaying
-                ? '<i class="fa-solid fa-volume-xmark"></i> Music On'
-                : '<i class="fa-solid fa-music"></i> Music Off';
-            button.setAttribute("aria-pressed", String(isPlaying));
+            buttons.forEach(button => {
+                const isPreview = button.id === "invitationMusicPreviewToggle";
+                button.innerHTML = isPlaying
+                    ? '<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>' + (isPreview ? "Stop Preview" : "Music On") + '</span>'
+                    : '<i class="fa-solid fa-music" aria-hidden="true"></i><span>' + (isPreview ? "Preview Music" : "Music Off") + '</span>';
+                const label = isPlaying
+                    ? (isPreview ? "Stop music preview" : "Turn invitation music off")
+                    : (isPreview ? "Play music preview" : "Play invitation music");
+                button.setAttribute("aria-label", label);
+                button.title = label;
+                button.setAttribute("aria-pressed", String(isPlaying));
+            });
         }
         function stop() {
             active = false;
@@ -2090,6 +2229,11 @@ if (invitationId) {
             oscillators.forEach(o => { try { o.stop(); } catch (_) {} }); oscillators = [];
             if (player) { player.pause(); player.currentTime = 0; }
             setButton(false);
+        }
+        function playbackFailed() {
+            active = false;
+            setButton(false);
+            showStatus("previewStatus", "Could not play this audio file. Please try another music format.", true);
         }
         function start() {
             const musicUrl = String(document.getElementById("musicUrl")?.value || "").trim();
@@ -2105,13 +2249,10 @@ if (invitationId) {
                 player.loop = true;
                 player.preload = "none";
                 player.volume = 0.38;
+                player.addEventListener("error", playbackFailed, { once: true });
                 active = true;
                 setButton(true);
-                player.play().catch(() => {
-                    active = false;
-                    setButton(false);
-                    showStatus("previewStatus", "Could not play this audio file. Please try another music format.", true);
-                });
+                player.play().catch(playbackFailed);
                 return;
             }
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -2129,7 +2270,17 @@ if (invitationId) {
             active = true;
             setButton(true);
         }
-        button.addEventListener("click", () => active ? stop() : start());
+        buttons.forEach(button => {
+            button.addEventListener("click", () => {
+                if (button.disabled) return;
+                if (active) stop();
+                else start();
+            });
+        });
+        document.addEventListener("isla:invitation-music-changed", () => {
+            if (active) stop();
+        });
+        setButton(false);
     })();
 
     /* =====================================================
@@ -2137,16 +2288,24 @@ if (invitationId) {
     ===================================================== */
 
     const invitationEditorFields = [
-        "brideName", "groomName", "weddingDate", "weddingTime", "venueName",
-        "venueAddress", "receptionVenue", "receptionAddress", "dressCode",
+        "brideName", "groomName", ...INVITATION_PARTY_FIELDS.map(field => field.id),
+        "weddingDate", "weddingTime", "venueName",
+        "venueAddress", "receptionVenue", "receptionAddress",
         "mapUrl", "invitationMessage", "loveStory", "closingText", "musicUrl",
-        "primaryColor", "accentColor", "paperColor", "fontStyle", "designStyle"
+        "primaryColor", "accentColor", "paperColor", "fontStyle", "designStyle",
+        "photoFrame", "galleryPhotos", "coverDesign"
     ];
     invitationEditorFields.forEach(function (id) {
         $id(id).on("input change", function () {
             markInvitationEdited(id, String(this.value));
         });
     });
+    document.querySelectorAll('input[name="dressCodeColors"]').forEach(input => {
+        input.addEventListener("change", () => {
+            markInvitationEdited("dressCodeColors", getSelectedDressCodeColors());
+        });
+    });
+    initDesignStyleChoices();
 
     if (getPublicInvitationToken()) {
         // Set this synchronously so organizer-local data cannot overwrite the guest view.
@@ -2160,7 +2319,7 @@ if (invitationId) {
                 text: error.message || "This invitation is not available. Please ask the couple for a new link."
             }));
             $id("editorColumn").addClass("d-none");
-            $id("organizerRSVPSection").addClass("d-none");
+            setInvitationRsvpUrl("");
         });
     } else if (window.location.hash.startsWith("#invite=")) {
         const encoded = window.location.hash.slice("#invite=".length);
@@ -2168,11 +2327,9 @@ if (invitationId) {
         if (sharedData) {
             isSharedInvitation = true;
             loadInvitation(sharedData);
-            const guestRsvp = document.getElementById("guestRSVPSection");
-            if (guestRsvp) guestRsvp.style.removeProperty("display");
+            setInvitationRsvpUrl("");
             $id("editorColumn").addClass("d-none");
             $id("sharedNotice").removeClass("d-none");
-            $id("organizerRSVPSection").addClass("d-none");
             showStatus("previewStatus", "You're viewing the shared wedding invitation.");
         } else {
             isSharedInvitation = false;
@@ -2182,7 +2339,7 @@ if (invitationId) {
                 text: "This invitation link is invalid or incomplete. Please ask the couple for a new link."
             }));
             $id("editorColumn").addClass("d-none");
-            $id("organizerRSVPSection").addClass("d-none");
+            setInvitationRsvpUrl("");
         }
     } else {
         isSharedInvitation = false;
@@ -2192,9 +2349,7 @@ if (invitationId) {
         loadInvitation(null);
     }
 
-    refreshRSVPs();
-
-    /* pull the authoritative invitation + RSVPs from MySQL */
+    /* Pull the authoritative invitation from MySQL. */
     if (!isSharedInvitation) {
         invitationInitialSync = syncInvitationFromDatabase();
         window.setInterval(function () {

@@ -134,6 +134,11 @@ if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
             $extraData = json_decode((string)($serviceRow['extra_data'] ?? ''), true);
             if (!is_array($extraData)) $extraData = [];
             $guestCapacity = detailGuestCapacity($extraData['guest_capacity'] ?? null);
+            $fittingOverlayPath = $extraData['fitting_overlay'] ?? '';
+            $fittingSizes = $extraData['fitting_sizes'] ?? [];
+            $hasFittingOverlay = is_string($fittingOverlayPath)
+                && preg_match('#\Auploads/(?:gowns|suits)/[a-z0-9_-]+\.png\z#i', $fittingOverlayPath)
+                && is_file(app_path($fittingOverlayPath));
             $inclusions = is_array($extraData['inclusions'] ?? null)
                 ? array_values(array_filter($extraData['inclusions'], static fn($item): bool => is_string($item) && trim($item) !== ''))
                 : [];
@@ -171,7 +176,9 @@ if ($serviceKey !== '' && strlen($serviceKey) <= 100) {
                 'name' => $serviceRow['name'],
                 'desc' => $serviceRow['description'] ?? '',
                 'category' => $categoryLabels[$serviceRow['category']] ?? $serviceRow['category'],
+                'categoryKey' => (string)$serviceRow['category'],
                 'isAvailable' => (int)$serviceRow['is_available'] === 1,
+                'fittingAvailable' => $hasFittingOverlay && is_array($fittingSizes) && count($fittingSizes) > 0,
                 'guests' => $guestCapacity === null ? '' : 'Up to ' . number_format($guestCapacity) . ' Guests',
                 'price' => '₱' . number_format((float)$serviceRow['price'], ((float)$serviceRow['price'] === floor((float)$serviceRow['price'])) ? 0 : 2),
                 'images' => $imageUrls,
@@ -268,7 +275,7 @@ if ($databaseServiceDetails === null) {
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet"
-        href="../css/View_Details.css?v=20261211-food-highlight-category-only">
+        href="../css/View_Details.css?v=20261222-gallery-double-click-preview">
 
 
     <!-- =====================================================
@@ -994,6 +1001,13 @@ if ($databaseServiceDetails === null) {
 
                 <div class="btn-group">
 
+                    <?php if (!empty($databaseServiceDetails['isAvailable']) && in_array($databaseServiceDetails['categoryKey'] ?? '', ['gowns', 'suits'], true)): ?>
+                        <a href="Fitting_Room.php?outfit_id=<?= rawurlencode((string)$databaseServiceDetails['id']) ?>"
+                            class="btn-inquire">
+                            <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                            Virtual Fitting Room
+                        </a>
+                    <?php endif; ?>
 
                     <?php if (!array_key_exists('isAvailable', $databaseServiceDetails) || $databaseServiceDetails['isAvailable']): ?>
                         <a href="Book_Now.php<?= $databaseServiceDetails['category'] === 'packages' ? '?package=' . rawurlencode($databaseServiceDetails['name']) : '?service=' . rawurlencode((string)$databaseServiceDetails['id']) ?>"
@@ -1389,6 +1403,15 @@ if ($databaseServiceDetails === null) {
         </section>
 
 
+        <!-- =====================================================
+         GALLERY PHOTO PREVIEW MODAL
+    ====================================================== -->
+        <dialog class="view-details-photo-dialog" id="viewDetailsPhotoModal" aria-labelledby="viewDetailsPhotoTitle">
+            <button type="button" class="view-details-photo-close" id="viewDetailsPhotoClose" aria-label="Close photo preview">&times;</button>
+            <img id="viewDetailsPhotoPreview" src="" alt="">
+            <h2 id="viewDetailsPhotoTitle">Wedding photo preview</h2>
+        </dialog>
+
     </main>
 
 
@@ -1779,7 +1802,7 @@ if ($databaseServiceDetails === null) {
     <script>
         window.islaDatabaseService = <?= json_encode($databaseServiceDetails, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
     </script>
-    <script src="../js/View_Details.js?v=20261212-inclusion-availability"></script>
+    <script src="../js/View_Details.js?v=20261222-gallery-double-click-preview"></script>
 <?php app_analytics_controls($databaseServiceDetails ? ($databaseServiceDetails['category'] === 'packages' ? 'package_view' : 'service_view') : ''); ?>
 </body>
 

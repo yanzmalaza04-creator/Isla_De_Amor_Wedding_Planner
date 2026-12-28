@@ -656,6 +656,10 @@ tbody tr:hover {
   background: #b97978;
   color: white;
 }
+.gallery-card-actions .gallery-delete-button {
+  border-color: #d7aaa7;
+  color: #9d3932;
+}
 .gallery-card-actions button:disabled {
   cursor: wait;
   opacity: 0.6;
@@ -783,6 +787,29 @@ tbody tr:hover {
 .gallery-edit-form #galleryEditAlt,
 .gallery-save-details-button {
   grid-column: 1 / -1;
+}
+.gallery-page-placement {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  background: var(--adm-paper);
+}
+.gallery-page-placement strong {
+  width: 100%;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.gallery-page-placement label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
 }
 .gallery-save-details-button {
   min-height: 40px;
@@ -2913,10 +2940,10 @@ body.dark-mode.admin-page .admin-page-header .theme-toggle:hover {
 
 @media (max-width: 380px) {
   .gallery-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .gallery-grid .gallery-card img {
-    height: 205px;
+    height: 150px;
   }
 }
 

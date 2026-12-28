@@ -822,7 +822,7 @@ $currentUser = $sessionUser;
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/My_profile.js?v=20261206-reveal"></script>
 
-    <script src="../js/Home_page.js?v=20261206-reveal"></script>
+    <script src="../js/Home_page.js?v=20261206-reveal-page-theme-toggle"></script>
 </body>
 
 </html>

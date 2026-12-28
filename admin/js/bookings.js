@@ -191,11 +191,13 @@ $(function () {
       ["Package", booking.package],
       ["Wedding date", booking.weddingDate],
       ["Guests", booking.guests],
-      ["Venue", booking.venue || booking.location],
+      ["Venue", booking.venue],
+      ["Preferred location", booking.location || booking.bookingDetails?.weddingDetails?.location],
       ["Gown", booking.gown],
       ["Gown size / measurements", fitLabel(details.weddingGownFit)],
       ["Suit", booking.suit],
       ["Suit size / measurements", fitLabel(details.groomSuitFit)],
+      ["Love story", booking.loveStory || details.loveStory],
       ["Food packages", (booking.foodPackages || []).join(", ")],
       ["Other services", (booking.otherServices || []).join(", ")],
       ["Package freebies", (booking.packageFreebies || []).join(", ")],
@@ -204,21 +206,65 @@ $(function () {
       ["Payment status", booking.paymentStatus],
       ["Total", money(booking.total)],
       ["Booking status", booking.status],
-      ["Notes", booking.notes],
     ].filter(([, value]) => value !== undefined && value !== null && value !== "");
-    const items = Array.isArray(details.selectedServices) ? details.selectedServices : booking.items || [];
-    const photos = items.map((item) => {
-      const source = bookingImageUrl(item.image || item.image_path);
-      return source
-        ? `<figure><img src="${escapeHtml(source)}" alt="${escapeHtml(item.name || "Selected wedding service")}"><figcaption>${escapeHtml(item.name || "Selected wedding service")}</figcaption></figure>`
-        : "";
-    }).join("");
-    const popup = window.open("", "_blank");
-    if (!popup) {
-      window.IslaUI.notice("Allow pop-ups to print this booking.");
-      return;
-    }
-    popup.opener = null;
+    const items = [
+      ...(Array.isArray(details.selectedServices) ? details.selectedServices : []),
+      ...(Array.isArray(booking.items) ? booking.items : []),
+    ];
+    const selectedItems = [];
+    const selectedItemsByKey = new Map();
+    items.forEach((item) => {
+      const key = `${String(item.category || "").toLowerCase()}|${String(item.name || "").toLowerCase()}`;
+      const existing = selectedItemsByKey.get(key);
+      if (!existing) {
+        const copy = { ...item };
+        selectedItemsByKey.set(key, copy);
+        selectedItems.push(copy);
+      } else {
+        if (!existing.image && item.image) existing.image = item.image;
+        if (!existing.image_path && item.image_path) existing.image_path = item.image_path;
+      }
+    });
+    const itemForCategory = (category) =>
+      selectedItems.find((item) => String(item.category || "").toLowerCase() === category);
+    const packageItem = itemForCategory("packages");
+    const gownItem = itemForCategory("gowns");
+    const suitItem = itemForCategory("suits");
+    const packageFreebiePhotos = Array.isArray(booking.packageFreebieItems)
+      ? booking.packageFreebieItems
+      : [];
+    const seenPhotos = new Set();
+    const photoMarkup = [];
+    const addPrintPhoto = (name, imagePath) => {
+      const source = bookingImageUrl(imagePath);
+      if (!source) return;
+      const photoKey = `${source}|${name}`;
+      if (seenPhotos.has(photoKey)) return;
+      seenPhotos.add(photoKey);
+      photoMarkup.push(
+        `<figure><img src="${escapeHtml(source)}" alt="${escapeHtml(name)}"><figcaption>${escapeHtml(name)}</figcaption></figure>`,
+      );
+    };
+    addPrintPhoto(
+      booking.package || packageItem?.name || "Wedding package",
+      booking.packageImage || packageItem?.image || packageItem?.image_path,
+    );
+    addPrintPhoto(
+      booking.gown || gownItem?.name || "Wedding gown",
+      gownItem?.image || gownItem?.image_path,
+    );
+    addPrintPhoto(
+      booking.suit || suitItem?.name || "Groom suit",
+      suitItem?.image || suitItem?.image_path,
+    );
+    selectedItems.forEach((item) => {
+      if (["packages", "gowns", "suits"].includes(String(item.category || "").toLowerCase())) return;
+      addPrintPhoto(item.name || "Selected wedding service", item.image || item.image_path);
+    });
+    packageFreebiePhotos.forEach((item) => {
+      addPrintPhoto(item.name || "Package inclusion", item.image || item.image_path);
+    });
+    const photos = photoMarkup.join("");
     const siteName = document.body.dataset.printSiteName || "Wedding Planner";
     const displayedLogo = document.querySelector(".brand-lockup img");
     const siteLogo =
@@ -228,8 +274,7 @@ $(function () {
       dateStyle: "long",
       timeStyle: "short",
     }).format(new Date());
-    popup.document.open();
-    popup.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(siteName)} · Booking ${escapeHtml(booking.code || booking.id)}</title><style>
+    const printDocumentHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(siteName)} · Booking ${escapeHtml(booking.code || booking.id)}</title><style>
       *{box-sizing:border-box}body{font:14px/1.5 "DM Sans",Arial,sans-serif;color:#302828;margin:32px auto;max-width:980px}
       .brand{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid #b78a58}
       .brand img{width:64px;height:64px;object-fit:contain}.brand-name{font:600 23px/1.2 Georgia,serif;color:#583b49}
@@ -239,17 +284,41 @@ $(function () {
       .printed-at{text-align:right;font-size:12px}
       table{border-collapse:collapse;width:100%;margin-top:22px}th,td{border:1px solid #e4d9d5;padding:9px 11px;text-align:left;vertical-align:top}
       th{width:30%;background:#faf4f1;color:#583b49}section{margin-top:24px}figure{display:inline-block;width:180px;margin:8px;vertical-align:top;break-inside:avoid}
-      figure img{width:100%;height:160px;object-fit:contain;border:1px solid #eee3df;border-radius:8px;background:#fff}figcaption{margin-top:6px}
+      figure img{width:100%;height:160px;object-fit:cover;border:1px solid #eee3df;border-radius:8px;background:#fff}figcaption{margin-top:6px}
       footer{margin-top:30px;padding-top:12px;border-top:1px solid #e4d9d5;color:#78686d;font-size:11px}
       @media print{body{margin:12mm auto}.heading{break-inside:avoid}h1{margin-top:0}}
       @media(max-width:600px){body{margin:16px}.heading{display:block}.printed-at{text-align:left;margin-top:8px}}
     </style></head><body><header class="brand">${siteLogo ? `<img src="${escapeHtml(siteLogo)}" alt="${escapeHtml(siteName)} logo">` : ""}<span class="brand-name">${escapeHtml(siteName)}<small>Wedding Planner · Siargao Island</small></span></header>
       <div class="heading"><div><h1>Wedding Booking Details</h1><p>Reservation reference: <strong>${escapeHtml(booking.code || booking.id || "—")}</strong></p></div><p class="printed-at">Printed ${escapeHtml(printedAt)}</p></div>
       <table><tbody>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</tbody></table>
-      ${photos ? `<section><h2>Selected service photos</h2>${photos}</section>` : ""}
+      ${photos ? `<section><h2>Selected service and package inclusion photos</h2>${photos}</section>` : ""}
       <footer>${escapeHtml(siteName)} · Wedding Planner · Siargao Island</footer>
-      <script>window.addEventListener("load",function(){window.print();});<\/script></body></html>`);
-    popup.document.close();
+      </body></html>`;
+    const printFrame = document.createElement("iframe");
+    printFrame.title = "Booking print view";
+    printFrame.setAttribute("aria-hidden", "true");
+    printFrame.tabIndex = -1;
+    printFrame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+    printFrame.addEventListener("load", () => {
+      const printWindow = printFrame.contentWindow;
+      if (!printWindow) {
+        printFrame.remove();
+        window.IslaUI.notice("The booking print view could not be prepared.");
+        return;
+      }
+
+      try {
+        printWindow.addEventListener("afterprint", () => printFrame.remove(), { once: true });
+        printWindow.focus();
+        printWindow.print();
+        window.setTimeout(() => printFrame.remove(), 60000);
+      } catch (error) {
+        printFrame.remove();
+        window.IslaUI.notice(error.message || "The booking print view could not be prepared.");
+      }
+    }, { once: true });
+    document.body.appendChild(printFrame);
+    printFrame.srcdoc = printDocumentHtml;
   }
   let filter = "All";
   let openBookingDetailsId = "";
@@ -386,6 +455,7 @@ $(function () {
       confirmed: allBookings.filter((b) => (b.status || "").toLowerCase() === "confirmed").length,
       pending: allBookings.filter((b) => (b.status || "").toLowerCase() === "pending").length,
       cancelled: allBookings.filter((b) => ["cancelled", "rejected"].includes((b.status || "").toLowerCase())).length,
+      completed: allBookings.filter((b) => (b.status || "").toLowerCase() === "completed").length,
     };
     Object.entries(statusCounts).forEach(([status, count]) => {
       $(`[data-booking-count="${status}"]`).text(count);
@@ -447,16 +517,18 @@ $(function () {
         $(
           '<button class="details-btn" type="button" title="View details" aria-expanded="false"><i class="fa-solid fa-circle-info"></i></button>',
         ).appendTo($actions);
-        $(
-          '<button type="button" class="approve-btn" title="Confirm"><i class="fa-solid fa-check"></i></button>',
-        )
-          .attr("data-id", id)
-          .appendTo($actions);
-        $(
-          '<button type="button" class="cancel-btn" title="Cancel"><i class="fa-solid fa-xmark"></i></button>',
-        )
-          .attr("data-id", id)
-          .appendTo($actions);
+        if (status.toLowerCase() !== "completed") {
+          $(
+            '<button type="button" class="approve-btn" title="Confirm"><i class="fa-solid fa-check"></i></button>',
+          )
+            .attr("data-id", id)
+            .appendTo($actions);
+          $(
+            '<button type="button" class="cancel-btn" title="Cancel"><i class="fa-solid fa-xmark"></i></button>',
+          )
+            .attr("data-id", id)
+            .appendTo($actions);
+        }
         $(
           '<button type="button" class="delete-btn" title="Delete"><i class="fa-solid fa-trash"></i></button>',
         )
@@ -562,7 +634,7 @@ $(function () {
           "Wedding Details": `${b.weddingDate || "—"} | ${b.weddingType || "—"} | ${b.eventTime || "—"} | ${b.guests || "—"} guests`,
           ...(!venueImage && b.venue ? { "Wedding Venue": b.venue } : {}),
           Guests: b.guests,
-          Location: b.location || b.eventLocation,
+          "Preferred Location": b.location || d.weddingDetails?.location || b.eventLocation,
           "Choose Your Wedding Theme": b.weddingTheme || b.theme,
           "Food Packages": withoutPackageFreebies(
             b.foodPackages || b.foodPackage,
@@ -582,7 +654,6 @@ $(function () {
             b.estimatedWeddingInvestment ?? b.total,
           ),
           "Preferred Payment Method": b.paymentMethod || "Not selected",
-          Notes: b.notes,
           "Wedding date": b.weddingDate || b.eventDate,
           Email: b.email || b.userEmail,
           Phone: b.phone,
@@ -776,6 +847,7 @@ $(function () {
         Object.entries(fields).forEach(([label, value]) => {
           if (value !== undefined && value !== "" && value !== null)
             $("<p>")
+              .addClass(label === "Your Love Story" ? "booking-details-love-story" : "")
               .append(
                 $("<strong>").text(label + ": "),
                 document.createTextNode(String(value)),
@@ -921,7 +993,7 @@ $(function () {
         {
           title: "Delete Booking Record?",
           description:
-            "This permanently removes the booking and its linked booking items. Payment history may be affected. Confirm only if this record should be erased.",
+            "This permanently removes the booking and its linked booking items. Bookings with paid, partially paid, or refunded payments, recorded refunds, or pending payment receipts must be cancelled instead.",
           confirmLabel: "Delete Booking",
           word: "DELETE",
         },
@@ -941,10 +1013,13 @@ $(function () {
             body: body.toString(),
           });
           const d = await response.json();
-          if (!d || !d.success)
-            throw new Error(
-              (d && d.message) || "The booking could not be deleted.",
-            );
+          if (!d || !d.success) {
+            const message =
+              d && typeof d.message === "string" && d.message.trim()
+                ? d.message
+                : "The booking could not be deleted.";
+            throw new Error(message);
+          }
           await loadBookings();
         },
       ).catch(() => {});

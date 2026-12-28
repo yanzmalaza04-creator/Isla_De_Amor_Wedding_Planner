@@ -170,6 +170,8 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                     <p class="text-muted">Changes here save to MySQL and appear on the customer website. Use the shortcuts to jump to a section.</p>
                     <nav class="website-content-jump-links" aria-label="Website content sections">
                         <a href="#homepageTextFields">Homepage</a>
+                        <a href="#loginContent">Login pages</a>
+                        <a href="#loaderContent">Loaders</a>
                         <a href="#bookingContent">Booking &amp; services</a>
                         <a href="#landingContent">Landing page</a>
                         <a href="#aboutContent">About</a>
@@ -211,6 +213,56 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                         <div class="col-md-4"><label for="hpStatPackages">Exclusive Packages</label><input id="hpStatPackages" class="form-control" type="number" min="0" max="999999"></div>
                     </div>
                     <hr>
+                    <h4 id="loginContent">Customer &amp; Admin Login Pages</h4>
+                    <p class="text-muted small">Edit the wedding-themed copy shown on the customer and admin sign-in pages. The existing website name and logo remain shared across the site.</p>
+                    <div class="row g-3">
+                        <div class="col-12"><h5 class="mt-2">Customer login</h5></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerEyebrow">Eyebrow</label><input id="hpLoginCustomerEyebrow" class="form-control" maxlength="120" data-homepage-setting="login_customer_eyebrow"></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerTitle">Title (first line)</label><input id="hpLoginCustomerTitle" class="form-control" maxlength="180" data-homepage-setting="login_customer_title"></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerTitleAccent">Title (accent line)</label><input id="hpLoginCustomerTitleAccent" class="form-control" maxlength="180" data-homepage-setting="login_customer_title_accent"></div>
+                        <div class="col-12"><label for="hpLoginCustomerDescription">Description</label><textarea id="hpLoginCustomerDescription" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_customer_description"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerQuote">Quote</label><textarea id="hpLoginCustomerQuote" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_customer_quote"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerLocation">Location</label><input id="hpLoginCustomerLocation" class="form-control" maxlength="180" data-homepage-setting="login_customer_location"></div>
+                        <div class="col-md-6"><label for="hpLoginCustomerFooter">Footer tagline</label><input id="hpLoginCustomerFooter" class="form-control" maxlength="180" data-homepage-setting="login_customer_footer"></div>
+                        <div class="col-12"><h5 class="mt-2">Admin login</h5></div>
+                        <div class="col-md-6"><label for="hpLoginAdminEyebrow">Eyebrow</label><input id="hpLoginAdminEyebrow" class="form-control" maxlength="120" data-homepage-setting="login_admin_eyebrow"></div>
+                        <div class="col-md-6"><label for="hpLoginAdminTitle">Title (first line)</label><input id="hpLoginAdminTitle" class="form-control" maxlength="180" data-homepage-setting="login_admin_title"></div>
+                        <div class="col-md-6"><label for="hpLoginAdminTitleAccent">Title (accent line)</label><input id="hpLoginAdminTitleAccent" class="form-control" maxlength="180" data-homepage-setting="login_admin_title_accent"></div>
+                        <div class="col-12"><label for="hpLoginAdminDescription">Description</label><textarea id="hpLoginAdminDescription" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_admin_description"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginAdminQuote">Quote</label><textarea id="hpLoginAdminQuote" class="form-control" rows="2" maxlength="1000" data-homepage-setting="login_admin_quote"></textarea></div>
+                        <div class="col-md-6"><label for="hpLoginAdminLocation">Location</label><input id="hpLoginAdminLocation" class="form-control" maxlength="180" data-homepage-setting="login_admin_location"></div>
+                    </div>
+                    <hr>
+                    <h4 id="loaderContent">Wedding Loaders</h4>
+                    <p class="text-muted small">Configure the loader shown on the signed-in Home page and the public Index page.</p>
+                    <?php foreach ([
+                        'home' => ['Home page', 'home_loader'],
+                        'index' => ['Public Index page', 'index_loader'],
+                    ] as $loaderPage => [$loaderLabel, $loaderPrefix]): ?>
+                        <div class="border rounded-3 p-3 mb-3">
+                            <h6><?= htmlspecialchars($loaderLabel, ENT_QUOTES, 'UTF-8') ?></h6>
+                            <label class="d-flex align-items-center gap-2" for="hp<?= ucfirst($loaderPage) ?>LoaderEnabled">
+                                <input id="hp<?= ucfirst($loaderPage) ?>LoaderEnabled" type="checkbox" class="form-check-input m-0" data-homepage-setting="<?= $loaderPrefix ?>_enabled" value="1">
+                                Show loader
+                            </label>
+                            <label for="hp<?= ucfirst($loaderPage) ?>LoaderStyle" class="mt-2">Loader design</label>
+                            <select id="hp<?= ucfirst($loaderPage) ?>LoaderStyle" class="form-select" data-homepage-setting="<?= $loaderPrefix ?>_style">
+                                <option value="heart">Heart — romantic heartbeat</option>
+                                <option value="rings">Rings — wedding bands</option>
+                                <option value="petals">Petals — floral bloom</option>
+                                <option value="bouquet">Bouquet — bridal flowers</option>
+                                <option value="diamond">Diamond — engagement sparkle</option>
+                                <option value="champagne">Champagne — wedding toast</option>
+                                <option value="bells">Bells — ceremony bells</option>
+                                <option value="dove">Dove — symbols of love</option>
+                                <option value="cake">Cake — wedding cake</option>
+                                <option value="confetti">Confetti — celebration</option>
+                            </select>
+                            <label for="hp<?= ucfirst($loaderPage) ?>LoaderText" class="mt-2">Message</label>
+                            <input id="hp<?= ucfirst($loaderPage) ?>LoaderText" class="form-control" maxlength="180" data-homepage-setting="<?= $loaderPrefix ?>_text">
+                        </div>
+                    <?php endforeach; ?>
+                    <hr>
                     <h4 id="bookingContent">Booking &amp; Services Section Content</h4>
                     <p class="text-muted small">Edit these headings and descriptions. Changes are saved in MySQL and shown on the customer Services and Book Now pages.</p>
                     <div class="row g-3">
@@ -219,7 +271,34 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                         <div class="col-md-6"><label for="hpFreebiesTitle">Exclusive Wedding Freebies heading</label><input id="hpFreebiesTitle" class="form-control" maxlength="180"></div>
                         <div class="col-md-6"><label for="hpFreebiesDescription">Exclusive Wedding Freebies description</label><textarea id="hpFreebiesDescription" class="form-control" rows="2"></textarea></div>
                         <div class="col-12"><label for="hpFreebiesItems">Exclusive Wedding Freebies items (one per line)</label><textarea id="hpFreebiesItems" class="form-control" rows="4" placeholder="Free Wedding Cake&#10;Bridal Car Service&#10;Floral Entrance Styling"></textarea></div>
-                        <div class="col-12"><h4 id="landingContent" class="mt-2">Landing Page Sections</h4><p class="text-muted small">Edit the inspiration, experience, Isla Experience, and promise sections shown on the public index page.</p></div>
+                        <div class="col-12"><h4 id="landingContent" class="mt-2">Landing Page Sections</h4><p class="text-muted small">Edit the visual sections on the public Index and signed-in Home pages.</p></div>
+                        <div class="col-12">
+                            <h5 class="mt-2">Home &amp; Index Wedding Carousel</h5>
+                            <p class="text-muted small">Choose the carousel layout independently for Home and Index. Each page keeps using its published wedding photos; this setting changes the carousel style only.</p>
+                        </div>
+                        <?php foreach ([
+                            'home' => ['Home page', 'home_carousel_style'],
+                            'index' => ['Public Index page', 'index_carousel_style'],
+                        ] as $carouselPage => [$carouselLabel, $carouselSetting]): ?>
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <h6><?= htmlspecialchars($carouselLabel, ENT_QUOTES, 'UTF-8') ?></h6>
+                                    <label for="hp<?= ucfirst($carouselPage) ?>CarouselStyle">Carousel design</label>
+                                    <select id="hp<?= ucfirst($carouselPage) ?>CarouselStyle" class="form-select" data-homepage-setting="<?= htmlspecialchars($carouselSetting, ENT_QUOTES, 'UTF-8') ?>">
+                                        <option value="orbit">Orbit — circular rotation</option>
+                                        <option value="depth">Depth — 3D featured cards</option>
+                                        <option value="stack">Stack — layered cards</option>
+                                        <option value="slider">Slider — one photo at a time</option>
+                                        <option value="filmstrip">Filmstrip — horizontal preview</option>
+                                        <option value="mosaic">Mosaic — editorial grid</option>
+                                        <option value="ribbon">Ribbon — flowing ribbon</option>
+                                        <option value="coverflow">Coverflow — angled cover cards</option>
+                                        <option value="fade">Fade — cinematic crossfade</option>
+                                        <option value="wheel">Wheel — elegant turning wheel</option>
+                                    </select>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                         <div class="col-md-6"><label for="hpInspirationEyebrow">Inspiration eyebrow</label><input id="hpInspirationEyebrow" class="form-control" maxlength="120"></div>
                         <div class="col-md-6"><label for="hpInspirationTitle">Inspiration title</label><input id="hpInspirationTitle" class="form-control" maxlength="180"></div>
                         <div class="col-md-6"><label for="hpInspirationTitleAccent">Inspiration title accent</label><input id="hpInspirationTitleAccent" class="form-control" maxlength="180"></div>
@@ -227,6 +306,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
                         <div class="col-12"><h5 class="mt-2">Homepage &amp; Hero Images</h5><p class="text-muted small">Choose a PNG, JPG, or WebP image up to 4 MB for each listed section. Uploads use the existing uploads/gallery folder and are saved to MySQL.</p></div>
                         <?php foreach ([
                             'home_hero_image' => 'Home page hero image',
+                            'index_hero_image' => 'Public Index hero image',
                             'services_hero_image' => 'Services page hero image',
                             'contact_hero_image' => 'Contact page hero image',
                             'booking_hero_image' => 'Book Now page hero image',
@@ -432,7 +512,7 @@ $isAdminPage = static fn(string $page): bool => $currentAdminPage === $page;
 
     <script>window.ISLA_HP_CSRF = <?php echo json_encode(admin_csrf_token()); ?>;</script>
     <script src="../js/notifications.js?v=20261210-a11y-stack"></script>
-    <script src="../js/settings.js?v=20261210-shared-delete-confirm"></script>
+    <script src="../js/settings.js?v=20261222-home-loader-admin-save-fix"></script>
 </body>
 
 </html>

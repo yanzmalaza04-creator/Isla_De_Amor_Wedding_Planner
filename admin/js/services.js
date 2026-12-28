@@ -490,10 +490,26 @@
                 $('serviceFeatured').checked = Boolean(service?.featured);
                 $('serviceStatus').value = service?.status ?? 'published';
                 $('serviceAvailable').value = String(service?.is_available ?? 1);
+                $('serviceShowOnIndex').checked = Boolean(service?.show_on_index);
+                $('serviceShowOnHome').checked = Boolean(service?.show_on_home);
                 $('serviceSort').value = service?.sort_order ?? 0;
                 $('serviceImages').value = '';
+                $('fittingSizes').value = Array.isArray(service?.fitting_sizes) ? service.fitting_sizes.join(', ') : '';
+                $('fittingOverlay').value = '';
+                $('fittingOverlayPreview').textContent = service?.fitting_overlay_path
+                    ? 'Current fitting overlay is saved. Choose a new transparent PNG to replace it.'
+                    : 'No fitting overlay uploaded yet.';
+                syncFittingFields();
                 syncImages();
                 $('serviceModal').classList.add('open');
+            }
+
+            function syncFittingFields() {
+                const isFittingCategory = ['gowns', 'suits'].includes($('serviceCategory').value);
+                document.querySelectorAll('.fitting-inventory-field').forEach(field => {
+                    field.hidden = !isFittingCategory;
+                    field.style.display = isFittingCategory ? '' : 'none';
+                });
             }
 
             function syncImages() {
@@ -647,6 +663,8 @@
                 form.set('action', 'save');
                 form.set('csrf_token', csrf);
                 form.set('existing_images', JSON.stringify(retainedImages));
+                form.set('show_on_index', $('serviceShowOnIndex').checked ? '1' : '0');
+                form.set('show_on_home', $('serviceShowOnHome').checked ? '1' : '0');
                 isSaving = true;
                 $('saveBtn').disabled = true;
                 $('saveBtn').textContent = 'Saving...';
@@ -714,6 +732,7 @@
             $('serviceCategory').addEventListener('change', () => {
                 const custom = $('serviceCategory').value === '__custom__';
                 $('customServiceCategory').style.display = custom ? 'block' : 'none';
+                syncFittingFields();
                 if (custom) $('customServiceCategory').focus();
             });
             $('serviceForm').addEventListener('submit', saveService);

@@ -118,8 +118,10 @@ try {
     */
 
     require_once __DIR__ . '/database.php';
+    require_once __DIR__ . '/booking_completion.php';
 
     $pdo = islaDatabase();
+    bookingCompletePastDuePaid($pdo);
 
     /*
     |--------------------------------------------------------------------------

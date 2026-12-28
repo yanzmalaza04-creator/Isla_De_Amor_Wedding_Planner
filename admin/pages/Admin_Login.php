@@ -242,7 +242,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- ADMIN LOGIN CSS -->
-    <link rel="stylesheet" href="../css/admin-login.css?v=20261202-brand-logo-1">
+    <link rel="stylesheet" href="../css/admin-login.css?v=20261215-login-content-settings">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261210-unified-delete-confirm">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261210-shared-confirm-focus-fallback"></script>
@@ -292,15 +292,15 @@ if (empty($_SESSION['admin_login_csrf'])) {
 
                         <span class="eyebrow">
                             <span class="eyebrow-line"></span>
-                            THE ART OF CELEBRATION
+                            <span data-login-content="login_admin_eyebrow">THE ART OF CELEBRATION</span>
                         </span>
 
                         <h1>
-                            Every Love Story
-                            <span>Deserves a Beautiful Beginning.</span>
+                            <span class="login-title-primary" data-login-content="login_admin_title">Every Love Story</span>
+                            <span data-login-content="login_admin_title_accent">Deserves a Beautiful Beginning.</span>
                         </h1>
 
-                        <p>
+                        <p data-login-content="login_admin_description">
                             Manage meaningful moments, create unforgettable
                             celebrations, and bring every dream wedding to life.
                         </p>
@@ -311,7 +311,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
 
                             <i class="fa-solid fa-quote-left"></i>
 
-                            <p>
+                            <p data-login-content="login_admin_quote">
                                 Where timeless elegance meets island romance.
                             </p>
 
@@ -323,7 +323,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
 
                         <span>
                             <i class="fa-solid fa-location-dot"></i>
-                            SIARGAO ISLAND, PHILIPPINES
+                            <span data-login-content="login_admin_location">SIARGAO ISLAND, PHILIPPINES</span>
                         </span>
 
                         <span>
@@ -338,7 +338,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
 
             <!-- RIGHT LOGIN PANEL -->
 
-            <section class="form-panel">
+            <section class="form-panel<?= $error !== '' ? ' has-login-error' : '' ?>">
 
                 <div class="form-panel-top">
 
@@ -577,7 +577,7 @@ if (empty($_SESSION['admin_login_csrf'])) {
     </main>
 
     <!-- ADMIN LOGIN JAVASCRIPT -->
-    <script src="../js/admin-login.js?v=20261210-badge-order"></script>
+    <script src="../js/admin-login.js?v=20261215-login-content-settings"></script>
 </body>
 
 </html>

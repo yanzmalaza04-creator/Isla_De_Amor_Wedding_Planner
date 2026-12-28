@@ -860,6 +860,10 @@ body.admin-page {
   background: #eaf3ec;
   color: #52795b;
 }
+.admin-page-content .status.completed {
+  background: #e7f2ef;
+  color: #47776a;
+}
 .admin-page-content .status.pending,
 .admin-page-content .status.draft {
   background: #fbf1df;
@@ -1028,6 +1032,10 @@ body.admin-page {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.booking-section .booking-details-grid .booking-details-love-story {
+  grid-column: 1 / -1;
+  white-space: pre-wrap;
+}
 .booking-detail-card {
   min-width: 0;
   padding: 12px;
@@ -1074,7 +1082,7 @@ body.admin-page {
   border: 1px solid #f0e6e2;
   border-radius: 6px;
   background: #faf6f3;
-  object-fit: contain;
+  object-fit: cover;
 }
 .booking-detail-card-heading {
   display: flex;
@@ -1101,7 +1109,7 @@ body.admin-page {
   border: 1px solid #f0e6e2;
   border-radius: 8px;
   background: #faf6f3;
-  object-fit: contain;
+  object-fit: cover;
 }
 .booking-section .booking-details-grid .booking-detail-card-extra {
   margin: 9px 0 0;

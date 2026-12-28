@@ -49,6 +49,25 @@
             logoutPage: ISLA_ROOT + "frontend/pages/Logout.php"
         };
 
+        fetch(ISLA_ROOT + "api/homepage_content.php", {
+            credentials: "same-origin",
+            headers: { Accept: "application/json" }
+        })
+            .then((response) => {
+                if (!response.ok) throw new Error("Login page content could not be loaded.");
+                return response.json();
+            })
+            .then((data) => {
+                if (!data.success || !data.settings) {
+                    throw new Error(data.message || "Login page content is unavailable.");
+                }
+                document.querySelectorAll("[data-login-content]").forEach((element) => {
+                    const value = data.settings[element.dataset.loginContent];
+                    if (typeof value === "string") element.textContent = value;
+                });
+            })
+            .catch((error) => console.warn("Could not load editable login page content.", error));
+
         const KEYS = {
             users: "allUsers",
             loggedIn: "isLoggedIn",
@@ -292,6 +311,25 @@
         function notify(message, type) {
             window.IslaUI.notice(message, type);
         }
+
+        function animateLoginError() {
+            const card = document.querySelector(".form-card");
+            if (card) {
+                card.classList.remove("auth-error-shake");
+                void card.offsetWidth;
+                card.classList.add("auth-error-shake");
+            }
+            document
+                .querySelectorAll(".login-container .floating-group")
+                .forEach((group) => group.classList.add("auth-login-invalid"));
+        }
+
+        $("#loginEmail, #loginPassword").on("input", function () {
+            $(this)
+                .closest(".floating-group")
+                .removeClass("auth-login-invalid");
+            $(".form-card").removeClass("auth-error-shake");
+        });
 
 
         /* ====================================================
@@ -567,6 +605,7 @@
                     !isAuthSuccessful(response) ||
                     !response.user
                 ) {
+                    animateLoginError();
                     notify(
                         response && response.message
                             ? response.message
@@ -701,6 +740,7 @@
             })
 
             .fail(function (xhr) {
+                animateLoginError();
                 notify(authError(xhr), "error");
                 $("#loginLoading").removeClass("show");
             })

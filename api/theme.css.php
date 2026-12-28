@@ -349,6 +349,178 @@ body.admin-page .sidebar-menu a[aria-current="page"] .nav-current {
         padding: .4rem;
         overscroll-behavior: contain;
     }
+
+}
+
+/* Wedding loader controls are shared by login, post-login welcome, and landing. */
+#loginLoading[data-loader-enabled="0"],
+#welcomeLoader[data-loader-enabled="0"],
+#pageLoader[data-loader-enabled="0"]{display:none!important}
+body.dark-mode #welcomeLoader{
+    background:radial-gradient(circle at 50% 35%,rgba(101,184,203,.2),transparent 48%),var(--theme-background,#071c2b)!important;
+    color:var(--theme-text,#d0e0e8)!important;
+}
+body.dark-mode #welcomeLoader h2{color:var(--theme-heading,#f2e9d8)!important;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+body.dark-mode #loginLoading{
+    background:radial-gradient(circle at center,rgba(16,45,64,.96),rgba(4,21,33,.99))!important;
+    color:#f2e9d8!important;
+}
+body.dark-mode #loginLoading .loading-content h3{color:#f2e9d8!important}
+body.dark-mode #loginLoading .loading-content p{color:#d0e0e8!important;opacity:1}
+body.dark-mode #pageLoader{background:var(--theme-background,#071c2b)!important}
+body.dark-mode #pageLoader .loader-brand{color:var(--theme-heading,#f2e9d8)!important}
+body.dark-mode #pageLoader .loader-content p{color:var(--theme-text,#d0e0e8)!important;opacity:1}
+.wedding-loader-art{
+    position:relative;
+    display:block;
+    width:42px;
+    height:42px;
+    margin:0 auto 16px;
+    background:var(--theme-primary,#b85c78);
+    transform:rotate(-45deg);
+    animation:ida-loader-heartbeat 1s ease-in-out infinite;
+}
+.wedding-loader-art::before,.wedding-loader-art::after{
+    position:absolute;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:inherit;
+    content:"";
+}
+.wedding-loader-art::before{top:-21px;left:0}
+.wedding-loader-art::after{top:0;left:21px}
+@keyframes ida-loader-heartbeat{0%,100%{transform:rotate(-45deg) scale(.85)}50%{transform:rotate(-45deg) scale(1.08)}}
+@keyframes ida-loader-spin{to{transform:rotate(360deg)}}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="rings"] .heart-loader,
+#pageLoader[data-loader-style="rings"] .wedding-loader-art{
+    border:4px solid var(--theme-accent,#c5a46d);
+    border-left-color:transparent;
+    border-radius:50%;
+    background:transparent;
+    box-shadow:none;
+    transform:none;
+    animation:ida-loader-spin 1.15s linear infinite;
+}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="rings"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="rings"] .heart-loader::after,
+#pageLoader[data-loader-style="rings"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="rings"] .wedding-loader-art::after{
+    top:5px;
+    left:5px;
+    width:20px;
+    height:20px;
+    border:3px dashed var(--theme-primary,#b85c78);
+    border-radius:50%;
+    background:transparent;
+}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="rings"] .heart-loader::after,
+#pageLoader[data-loader-style="rings"] .wedding-loader-art::after{display:none}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="petals"] .heart-loader,
+#pageLoader[data-loader-style="petals"] .wedding-loader-art{
+    border-radius:50%;
+    background:
+        radial-gradient(ellipse at 50% 10%,var(--theme-primary,#b85c78) 0 17%,transparent 19%),
+        radial-gradient(ellipse at 90% 40%,var(--theme-accent,#c5a46d) 0 17%,transparent 19%),
+        radial-gradient(ellipse at 75% 88%,var(--theme-primary,#b85c78) 0 17%,transparent 19%),
+        radial-gradient(ellipse at 25% 88%,var(--theme-accent,#c5a46d) 0 17%,transparent 19%),
+        radial-gradient(ellipse at 10% 40%,var(--theme-primary,#b85c78) 0 17%,transparent 19%),
+        radial-gradient(circle at 50% 50%,var(--theme-accent,#c5a46d) 0 14%,transparent 16%);
+    box-shadow:none;
+    transform:none;
+    animation:ida-loader-spin 3s linear infinite;
+}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="petals"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="petals"] .heart-loader::after,
+#pageLoader[data-loader-style="petals"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="petals"] .wedding-loader-art::after{display:none}
+@media(prefers-reduced-motion:reduce){
+    .wedding-loader-art,:is(#loginLoading,#welcomeLoader)[data-loader-style] .heart-loader{animation:none!important}
+}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bouquet"] .heart-loader,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="diamond"] .heart-loader,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="champagne"] .heart-loader,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bells"] .heart-loader,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="dove"] .heart-loader,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="cake"] .heart-loader,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="confetti"] .heart-loader,
+#pageLoader[data-loader-style="bouquet"] .wedding-loader-art,
+#pageLoader[data-loader-style="diamond"] .wedding-loader-art,
+#pageLoader[data-loader-style="champagne"] .wedding-loader-art,
+#pageLoader[data-loader-style="bells"] .wedding-loader-art,
+#pageLoader[data-loader-style="dove"] .wedding-loader-art,
+#pageLoader[data-loader-style="cake"] .wedding-loader-art,
+#pageLoader[data-loader-style="confetti"] .wedding-loader-art{
+    display:grid;
+    width:56px;
+    height:56px;
+    place-items:center;
+    border:0;
+    border-radius:0;
+    background:none;
+    box-shadow:none;
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    font-size:46px;
+    line-height:1;
+    transform:none;
+    animation:ida-loader-celebrate 1.8s ease-in-out infinite;
+}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bouquet"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="diamond"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="champagne"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bells"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="dove"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="cake"] .heart-loader::before,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="confetti"] .heart-loader::before,
+#pageLoader[data-loader-style="bouquet"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="diamond"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="champagne"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="bells"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="dove"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="cake"] .wedding-loader-art::before,
+#pageLoader[data-loader-style="confetti"] .wedding-loader-art::before{
+    position:static;
+    width:auto;
+    height:auto;
+    border:0;
+    border-radius:0;
+    background:none;
+}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bouquet"] .heart-loader::before,
+#pageLoader[data-loader-style="bouquet"] .wedding-loader-art::before{content:"💐"}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="diamond"] .heart-loader::before,
+#pageLoader[data-loader-style="diamond"] .wedding-loader-art::before{content:"💎"}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="champagne"] .heart-loader::before,
+#pageLoader[data-loader-style="champagne"] .wedding-loader-art::before{content:"🥂"}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bells"] .heart-loader::before,
+#pageLoader[data-loader-style="bells"] .wedding-loader-art::before{content:"🔔"}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="dove"] .heart-loader::before,
+#pageLoader[data-loader-style="dove"] .wedding-loader-art::before{content:"🕊️"}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="cake"] .heart-loader::before,
+#pageLoader[data-loader-style="cake"] .wedding-loader-art::before{content:"🎂"}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="confetti"] .heart-loader::before,
+#pageLoader[data-loader-style="confetti"] .wedding-loader-art::before{content:"🎊"}
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bouquet"] .heart-loader::after,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="diamond"] .heart-loader::after,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="champagne"] .heart-loader::after,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="bells"] .heart-loader::after,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="dove"] .heart-loader::after,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="cake"] .heart-loader::after,
+:is(#loginLoading,#welcomeLoader)[data-loader-style="confetti"] .heart-loader::after,
+#pageLoader[data-loader-style="bouquet"] .wedding-loader-art::after,
+#pageLoader[data-loader-style="diamond"] .wedding-loader-art::after,
+#pageLoader[data-loader-style="champagne"] .wedding-loader-art::after,
+#pageLoader[data-loader-style="bells"] .wedding-loader-art::after,
+#pageLoader[data-loader-style="dove"] .wedding-loader-art::after,
+#pageLoader[data-loader-style="cake"] .wedding-loader-art::after,
+#pageLoader[data-loader-style="confetti"] .wedding-loader-art::after{display:none}
+@keyframes ida-loader-celebrate{0%,100%{transform:translateY(0) scale(.96)}50%{transform:translateY(-5px) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){
+    :is(#loginLoading,#welcomeLoader)[data-loader-style] .heart-loader,
+    #pageLoader[data-loader-style] .wedding-loader-art{animation:none!important}
+}
+
+@media (max-width: 600px) {
     body:not(.admin-page) .heart-menu-dropdown#menuDropdown a {
         min-height: 36px;
         padding: .35rem .5rem;
@@ -503,4 +675,152 @@ body.admin-page .sidebar-menu a[aria-current="page"] .nav-current {
         line-height: 1.2;
         white-space: normal;
     }
+}
+
+dialog.ida-photo-preview-dialog {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    width: min(94vw, 1100px);
+    max-width: 94vw;
+    max-height: 94vh;
+    max-height: 94dvh;
+    margin: 0;
+    padding: 48px 16px 14px;
+    overflow: auto;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(225, 189, 121, .55);
+    border-radius: 16px;
+    background: #10151b;
+    color: #fff;
+    box-shadow: 0 24px 90px rgba(0, 0, 0, .6);
+}
+dialog.ida-photo-preview-dialog::backdrop { background: rgba(5, 9, 14, .82); }
+dialog.ida-photo-preview-dialog img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(94vh - 86px);
+    max-height: calc(94dvh - 86px);
+    margin: 0 auto;
+    object-fit: contain;
+}
+dialog.ida-photo-preview-dialog p { margin: 10px 0 0; color: #f3eadc; text-align: center; }
+dialog.ida-photo-preview-dialog .ida-photo-preview-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 50%;
+    background: rgba(255,255,255,.1);
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.catalog-preview-head-services { margin-top: 28px; }
+.catalog-preview-row { --bs-gutter-y: 1.25rem; }
+.catalog-preview-card {
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--theme-border, #eadeda);
+    border-radius: 18px;
+    background: var(--theme-surface, #fff);
+    box-shadow: 0 12px 32px rgba(52,31,42,.10);
+}
+.catalog-preview-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f4eee9;
+}
+.catalog-preview-media img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+.catalog-preview-badge {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.94);
+    color: #8d5a61;
+    font-size: 10px;
+    font-weight: 700;
+}
+.catalog-preview-body {
+    display: flex;
+    min-height: 220px;
+    flex-direction: column;
+    gap: 9px;
+    padding: 18px;
+}
+.catalog-preview-body h4 { margin: 0; font-size: 20px; }
+.catalog-preview-body p { margin: 0; color: var(--theme-muted, #7d6d6a); font-size: 13px; }
+.catalog-preview-meta { margin-top: auto; }
+.catalog-preview-price { color: #b86f78; font-size: 18px; font-weight: 700; }
+.catalog-preview-actions { display: flex; gap: 8px; }
+.catalog-preview-btn {
+    min-height: 42px;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+.catalog-preview-btn.primary { background: #963f4b; color: #fff; }
+.catalog-preview-btn.ghost { border: 1px solid var(--theme-border, #eadeda); color: #963f4b; }
+.catalog-preview-note { color: #9a8581; font-size: 11px; }
+
+body.dark-mode:not(.admin-page) .ida-ui-notice,
+body.admin-page.dark-mode .ida-ui-notice {
+    border-color: #4b8197 !important;
+    background: #153446 !important;
+    color: #e6f2f7 !important;
+}
+body.dark-mode:not(.admin-page) .ida-ui-notice[data-type="success"],
+body.admin-page.dark-mode .ida-ui-notice[data-type="success"] {
+    border-color: #4a9b78 !important;
+    background: #19392e !important;
+    color: #c8eadb !important;
+}
+body.dark-mode:not(.admin-page) .ida-ui-notice[data-type="error"],
+body.admin-page.dark-mode .ida-ui-notice[data-type="error"] {
+    border-color: #c85c70 !important;
+    background: #43232c !important;
+    color: #f3c6d0 !important;
+}
+body.dark-mode:not(.admin-page) .ida-ui-notice[data-type="warning"],
+body.admin-page.dark-mode .ida-ui-notice[data-type="warning"] {
+    border-color: #c8952f !important;
+    background: #46371d !important;
+    color: #ffe0a3 !important;
+}
+body.dark-mode:not(.admin-page) .ida-ui-notice[data-type="info"],
+body.admin-page.dark-mode .ida-ui-notice[data-type="info"] {
+    border-color: #4d86a8 !important;
+    background: #193647 !important;
+    color: #cfe8f5 !important;
+}
+body.dark-mode:not(.admin-page) .ida-ui-notice[data-type] :is(strong, span, p, button, i, svg),
+body.admin-page.dark-mode .ida-ui-notice[data-type] :is(strong, span, p, button, i, svg) {
+    color: inherit !important;
+}
+body.dark-mode:not(.admin-page) .ida-ui-notice[data-type] svg,
+body.admin-page.dark-mode .ida-ui-notice[data-type] svg {
+    fill: currentColor !important;
+    stroke: currentColor !important;
+}
+body.dark-mode:not(.admin-page) .ida-ui-notice-close:focus-visible,
+body.admin-page.dark-mode .ida-ui-notice-close:focus-visible {
+    outline: 3px solid #f3c6d0 !important;
+    outline-offset: 3px;
 }

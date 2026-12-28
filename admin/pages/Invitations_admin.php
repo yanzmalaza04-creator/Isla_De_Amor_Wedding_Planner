@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/admin.php';
 $admin = admin_require_login();
+header('Location: Home_admin.php', true, 303);
+exit;
+
 require_once dirname(__DIR__, 2) . '/api/database.php';
 try {
   $pdo = islaDatabase();

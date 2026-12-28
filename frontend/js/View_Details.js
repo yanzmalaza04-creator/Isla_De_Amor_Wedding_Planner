@@ -341,6 +341,33 @@ const serviceData = {
 let currentImgIndex = 0;
 let photoList = [];
 
+window.showViewDetailsPhoto = function showViewDetailsPhoto(src, alt, title) {
+    const dialog = document.getElementById('viewDetailsPhotoModal');
+    const image = document.getElementById('viewDetailsPhotoPreview');
+    const heading = document.getElementById('viewDetailsPhotoTitle');
+    if (!dialog || !image) return;
+    image.src = src || '../../images/hero/placeholder.svg';
+    image.alt = alt || 'Wedding photo preview';
+    if (heading) heading.textContent = title || 'Wedding photo preview';
+    if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+    } else {
+        dialog.setAttribute('open', '');
+        dialog.style.display = 'block';
+    }
+    document.getElementById('viewDetailsPhotoClose')?.focus();
+};
+
+window.closeViewDetailsPhoto = function closeViewDetailsPhoto() {
+    const dialog = document.getElementById('viewDetailsPhotoModal');
+    if (!dialog) return;
+    if (typeof dialog.close === 'function') dialog.close();
+    else {
+        dialog.removeAttribute('open');
+        dialog.style.display = 'none';
+    }
+};
+
 function normalizeAdminService(service) {
     const images = Array.isArray(service.images) && service.images.length
         ? service.images
@@ -481,6 +508,28 @@ if (data) {
     const indicatorsRoot = document.getElementById('morphIndicators');
     const counterElement = document.getElementById('galleryCounter');
     const captionElement = document.getElementById('galleryCaption');
+    const photoDialogClose = document.getElementById('viewDetailsPhotoClose');
+    const photoDialog = document.getElementById('viewDetailsPhotoModal');
+
+    if (photoDialogClose) {
+        photoDialogClose.onclick = window.closeViewDetailsPhoto;
+    }
+    if (photoDialog) {
+        photoDialog.onclick = function (event) {
+            if (event.target === photoDialog) window.closeViewDetailsPhoto();
+        };
+    }
+    if (imgElement) {
+        imgElement.ondblclick = function () {
+            window.showViewDetailsPhoto(
+                imgElement.currentSrc || imgElement.src,
+                imgElement.alt,
+                data.title || 'Wedding photo preview'
+            );
+        };
+        imgElement.title = 'Double-click to view full photo';
+        imgElement.style.cursor = 'zoom-in';
+    }
 
     function renderGallery() {
         if (!imgElement) return;
@@ -510,6 +559,15 @@ if (data) {
                 image.alt = '';
                 image.loading = 'lazy';
                 image.onerror = function () { this.style.visibility = 'hidden'; };
+                image.title = 'Double-click to view full photo';
+                image.style.cursor = 'zoom-in';
+                thumb.addEventListener('dblclick', function () {
+                    window.showViewDetailsPhoto(
+                        image.currentSrc || image.src,
+                        `${data.title || 'Wedding service'} thumbnail`,
+                        data.title || 'Wedding photo preview'
+                    );
+                });
                 thumb.appendChild(image);
                 thumb.addEventListener('click', () => goToGalleryImage(index));
                 thumbnailsRoot.appendChild(thumb);

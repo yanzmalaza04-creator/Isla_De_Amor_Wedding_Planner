@@ -475,6 +475,29 @@ body.dark-mode .aero-shard {
         visibility 0.55s ease;
 }
 
+#welcomeLoader[data-loader-enabled="1"] {
+    display: flex !important;
+    visibility: visible;
+    opacity: 1;
+}
+
+#welcomeLoader[data-loader-enabled="1"]:not(.loader-hidden) {
+    animation: welcome-loader-max-duration 3.2s linear forwards;
+}
+
+@keyframes welcome-loader-max-duration {
+    0%, 84% {
+        visibility: visible;
+        opacity: 1;
+    }
+    100% {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        display: none;
+    }
+}
+
 #welcomeLoader h2 {
     margin: 0;
     color: var(--primary);
@@ -486,6 +509,7 @@ body.dark-mode .aero-shard {
 #welcomeLoader.hidden,
 #welcomeLoader.fade-out,
 #welcomeLoader.loader-hidden {
+    display: none !important;
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
@@ -2743,6 +2767,14 @@ select:focus-visible {
     transition: color .25s ease, background .25s ease, border-color .25s ease, transform .25s ease;
     cursor: pointer;
 }
+#customerGallery .ida-carousel-arrow span {
+    display: block;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+    transform: translateY(-2px);
+}
 #customerGallery .ida-carousel-arrow:hover {
     transform: translateY(-2px);
     border-color: var(--rose);
@@ -2805,31 +2837,31 @@ body.dark-mode #customerGallery .ida-carousel-arrow:hover {
 
 
 /* Depth-carousel refinement: cards recede behind the featured image. */
-#customerGallery .ida-depth-carousel .ida-carousel-stage {
+#customerGallery .ida-carousel-style-depth .ida-carousel-stage {
     perspective: 1550px;
     perspective-origin: 50% 43%;
     overflow: hidden;
     min-height: 430px;
 }
-#customerGallery .ida-depth-carousel .ida-carousel-track {
+#customerGallery .ida-carousel-style-depth .ida-carousel-track {
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
 }
-#customerGallery .ida-depth-carousel .ida-carousel-card {
+#customerGallery .ida-carousel-style-depth .ida-carousel-card {
     transform-origin: 50% 50%;
     will-change: transform, opacity;
 }
-#customerGallery .ida-depth-carousel .ida-carousel-card:not(.ida-card-active) {
+#customerGallery .ida-carousel-style-depth .ida-carousel-card:not(.ida-card-active) {
     cursor: pointer;
 }
-.ida-depth-carousel .ida-card-active {
+#customerGallery .ida-carousel-style-depth .ida-card-active {
     box-shadow: 0 32px 85px rgba(34, 22, 31, .30), 0 0 0 1px rgba(199,166,106,.65);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ida-depth-carousel .ida-carousel-card,
-#customerGallery .ida-depth-carousel .ida-carousel-card img { transition-duration: .01ms !important; }
+    .ida-carousel-style-depth .ida-carousel-card,
+#customerGallery .ida-carousel-style-depth .ida-carousel-card img { transition-duration: .01ms !important; }
 }
 
 /* ============================================================
@@ -2922,8 +2954,10 @@ body.dark-mode #customerGallery .ida-carousel-arrow:hover {
     right: 0;
     bottom: 0;
     left: 0;
-    padding: 32px 12px 12px;
-    background: linear-gradient(transparent, rgba(17,15,20,.78));
+    z-index: 4;
+    min-height: 58px;
+    padding: 24px 12px 12px;
+    background: linear-gradient(180deg, rgba(17,15,20,0), rgba(17,15,20,.94));
     color: #fff;
     pointer-events: none;
 }
@@ -2931,9 +2965,9 @@ body.dark-mode #customerGallery .ida-carousel-arrow:hover {
 #customerGallery .ida-orbit-caption span {
     display: block;
     color: #fff;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.45;
-    text-shadow: 0 1px 5px rgba(0,0,0,.5);
+    text-shadow: 0 2px 6px rgba(0,0,0,.95);
 }
 #customerGallery .ida-orbit-caption span { color: #f1d9aa; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
 #customerGallery .ida-orbit-note {
@@ -2952,6 +2986,42 @@ body.dark-mode #customerGallery .ida-orbit-card {
     border-color: #e1bd79;
     box-shadow: 0 18px 42px rgba(0,0,0,.48), 0 0 0 4px rgba(225,189,121,.08);
 }
+body.dark-mode #customerGallery .ida-orbit-caption strong,
+body.dark-mode #customerGallery .ida-orbit-caption span {
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,.95);
+}
+
+#customerGallery .ida-carousel-style-depth .ida-orbit-stage,
+#customerGallery .ida-carousel-style-stack .ida-orbit-stage,
+#customerGallery .ida-carousel-style-slider .ida-orbit-stage,
+#customerGallery .ida-carousel-style-filmstrip .ida-orbit-stage {
+    overflow: hidden;
+    perspective: 1300px;
+}
+#customerGallery .ida-carousel-style-depth .ida-orbit-stage::before,
+#customerGallery .ida-carousel-style-stack .ida-orbit-stage::before,
+#customerGallery .ida-carousel-style-slider .ida-orbit-stage::before,
+#customerGallery .ida-carousel-style-filmstrip .ida-orbit-stage::before,
+#customerGallery .ida-carousel-style-depth .ida-orbit-center,
+#customerGallery .ida-carousel-style-stack .ida-orbit-center,
+#customerGallery .ida-carousel-style-slider .ida-orbit-center,
+#customerGallery .ida-carousel-style-filmstrip .ida-orbit-center { display: none; }
+#customerGallery .ida-home-carousel-active { box-shadow: 0 24px 54px rgba(40,25,32,.32), 0 0 0 3px rgba(199,166,106,.48); }
+#customerGallery .ida-carousel-style-slider .ida-orbit-card { border-radius: 20px; }
+#customerGallery .ida-carousel-style-filmstrip .ida-orbit-card { border-radius: 12px; }
+#customerGallery .ida-carousel-style-filmstrip .ida-orbit-stage { height: clamp(330px, 40vw, 430px); }
+#customerGallery .ida-orbit-gallery .ida-carousel-controls { margin-top: 8px; }
+#customerGallery .ida-carousel-style-mosaic .ida-orbit-stage,
+#customerGallery .ida-carousel-style-ribbon .ida-orbit-stage,
+#customerGallery .ida-carousel-style-coverflow .ida-orbit-stage,
+#customerGallery .ida-carousel-style-fade .ida-orbit-stage,
+#customerGallery .ida-carousel-style-wheel .ida-orbit-stage { overflow: hidden; perspective: 1300px; }
+#customerGallery .ida-carousel-style-mosaic .ida-orbit-card,
+#customerGallery .ida-carousel-style-ribbon .ida-orbit-card,
+#customerGallery .ida-carousel-style-coverflow .ida-orbit-card,
+#customerGallery .ida-carousel-style-wheel .ida-orbit-card { border-radius: 16px; }
+#customerGallery .ida-carousel-style-fade .ida-orbit-card { transition: transform .55s ease, opacity .55s ease; }
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -3962,8 +4032,8 @@ body :is(img, video, picture) { filter: none !important; }
 }
 
 @media (max-width: 767px) {
-    .ida-depth-carousel { --ida-card-width: min(68vw, 260px); --ida-card-height: min(88vw, 340px); }
-#customerGallery .ida-depth-carousel .ida-carousel-stage { min-height: 390px; perspective: 1050px; }
+    .ida-carousel-style-depth { --ida-card-width: min(68vw, 260px); --ida-card-height: min(88vw, 340px); }
+#customerGallery .ida-carousel-style-depth .ida-carousel-stage { min-height: 390px; perspective: 1050px; }
 }
 
 @media (max-width: 900px) {
@@ -4032,8 +4102,8 @@ body :is(img, video, picture) { filter: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ida-depth-carousel .ida-carousel-card,
-#customerGallery .ida-depth-carousel .ida-carousel-card img { transition-duration: .01ms !important; }
+    .ida-carousel-style-depth .ida-carousel-card,
+#customerGallery .ida-carousel-style-depth .ida-carousel-card img { transition-duration: .01ms !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4671,5 +4741,71 @@ body.dark-mode .nav-icon-btn:hover {
 
     .pillars-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    #wedding-services .catalog-preview-row > [class*="col-"] {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    #wedding-services .catalog-preview-card {
+        overflow-wrap: anywhere;
+    }
+
+    #wedding-services .catalog-preview-body {
+        padding: 14px 10px;
+    }
+
+    #wedding-services .catalog-preview-body h4 {
+        font-size: 17px;
+    }
+
+    #wedding-services .catalog-preview-btn {
+        padding-inline: 8px;
+        font-size: 11px;
+    }
+}
+
+body:not(.dark-mode) #wedding-services .catalog-preview-badge {
+    background: rgba(255, 255, 255, .97);
+    color: #713c46 !important;
+}
+
+body:not(.dark-mode) #wedding-services .catalog-preview-body h4 {
+    color: #382631 !important;
+}
+
+body:not(.dark-mode) #wedding-services .catalog-preview-body p {
+    color: #57464b !important;
+}
+
+#customerGallery .ida-orbit-caption {
+    background: linear-gradient(180deg, rgba(17, 15, 20, 0) 0%, rgba(17, 15, 20, .76) 42%, rgba(17, 15, 20, .98) 100%);
+}
+
+#customerGallery .ida-orbit-caption strong {
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
+}
+
+#customerGallery .ida-orbit-caption span {
+    color: #fff1c9 !important;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 1);
+}
+
+@media (max-width: 600px) {
+    #customerGallery .ida-orbit-caption strong {
+        font-size: 11px;
+    }
+
+    #customerGallery .ida-orbit-caption span {
+        font-size: 9px;
     }
 }

@@ -607,123 +607,6 @@ body.dark-mode .loader-content p {
     }
 }
 
-/* 08. AURORA EFFECT */
-.aurora-layer {
-    position: absolute;
-    z-index: 2;
-    inset: -20%;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.aurora-orb {
-    position: absolute;
-    width: 450px;
-    height: 450px;
-    border-radius: 50%;
-    filter: blur(85px);
-    opacity: .24;
-    animation: auroraFloat 16s ease-in-out infinite alternate;
-}
-
-.aurora-orb.o1 {
-    top: 0;
-    left: -10%;
-    background: #e99ab7;
-}
-
-.aurora-orb.o2 {
-    top: 20%;
-    right: -10%;
-    background: #d7b77e;
-    animation-delay: -5s;
-}
-
-.aurora-orb.o3 {
-    bottom: -10%;
-    left: 40%;
-    background: #a8c9c3;
-    animation-delay: -9s;
-}
-
-@keyframes auroraFloat {
-    from {
-        transform: translate(0,0) scale(1);
-    }
-
-    to {
-        transform: translate(50px,-45px) scale(1.2);
-    }
-}
-
-/* 09. FLOATING FLOWERS */
-.petal-field {
-    position: absolute;
-    z-index: 3;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.petal {
-    position: absolute;
-    bottom: -40px;
-    color: var(--gold-light);
-    font-size: 20px;
-    opacity: 0;
-    animation: petalFloat 14s linear infinite;
-}
-
-.petal:nth-child(1) {
-    left: 8%;
-    animation-delay: 0s;
-}
-
-.petal:nth-child(2) {
-    left: 23%;
-    animation-delay: 3s;
-}
-
-.petal:nth-child(3) {
-    left: 42%;
-    animation-delay: 6s;
-}
-
-.petal:nth-child(4) {
-    left: 66%;
-    animation-delay: 2s;
-}
-
-.petal:nth-child(5) {
-    left: 80%;
-    animation-delay: 5s;
-}
-
-.petal:nth-child(6) {
-    left: 94%;
-    animation-delay: 8s;
-}
-
-@keyframes petalFloat {
-    0% {
-        opacity: 0;
-        transform: translateY(0) rotate(0);
-    }
-
-    15% {
-        opacity: .7;
-    }
-
-    80% {
-        opacity: .5;
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(-100vh) translateX(45px) rotate(300deg);
-    }
-}
-
 /* 10. HERO ENTRANCE ANIMATION */
 .land-anim {
     opacity: 0;
@@ -1289,9 +1172,7 @@ body.dark-mode .landing-cta-section {
 @media print {
     .site-header,
     .back-to-top,
-    .page-loader,
-    .petal-field,
-    .aurora-layer {
+    .page-loader {
         display: none !important;
     }
 
@@ -1536,32 +1417,61 @@ body.dark-mode .ida-carousel-arrow:hover {
 
 
 /* Depth-carousel refinement: cards recede behind the featured image. */
-.ida-depth-carousel .ida-carousel-stage {
+.ida-carousel-style-depth .ida-carousel-stage {
     perspective: 1550px;
     perspective-origin: 50% 43%;
     overflow: hidden;
     min-height: 430px;
 }
-.ida-depth-carousel .ida-carousel-track {
+.ida-carousel-style-depth .ida-carousel-track {
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
 }
-.ida-depth-carousel .ida-carousel-card {
+.ida-carousel-style-depth .ida-carousel-card {
     transform-origin: 50% 50%;
     will-change: transform, opacity;
 }
-.ida-depth-carousel .ida-carousel-card:not(.ida-card-active) {
+.ida-carousel-style-depth .ida-carousel-card:not(.ida-card-active) {
     cursor: pointer;
 }
-.ida-depth-carousel .ida-card-active {
+.ida-carousel-style-depth .ida-card-active {
     box-shadow: 0 32px 85px rgba(34, 22, 31, .30), 0 0 0 1px rgba(199,166,106,.65);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ida-depth-carousel .ida-carousel-card,
-    .ida-depth-carousel .ida-carousel-card img { transition-duration: .01ms !important; }
+    .ida-carousel-style-depth .ida-carousel-card,
+    .ida-carousel-style-depth .ida-carousel-card img { transition-duration: .01ms !important; }
 }
+
+.ida-carousel-style-orbit .ida-carousel-stage,
+.ida-carousel-style-stack .ida-carousel-stage,
+.ida-carousel-style-slider .ida-carousel-stage,
+.ida-carousel-style-filmstrip .ida-carousel-stage { overflow: hidden; }
+.ida-carousel-style-orbit .ida-carousel-track,
+.ida-carousel-style-stack .ida-carousel-track,
+.ida-carousel-style-slider .ida-carousel-track,
+.ida-carousel-style-filmstrip .ida-carousel-track { width: 100%; height: 100%; }
+.ida-carousel-style-orbit .ida-carousel-card { width: clamp(150px, 20vw, 250px); height: clamp(210px, 29vw, 340px); }
+.ida-carousel-style-stack .ida-carousel-card { width: clamp(185px, 24vw, 290px); height: clamp(250px, 33vw, 370px); }
+.ida-carousel-style-slider .ida-carousel-card { width: min(78%, 650px); height: min(40vw, 390px); }
+.ida-carousel-style-filmstrip .ida-carousel-card { width: clamp(250px, 44vw, 480px); height: clamp(220px, 31vw, 350px); }
+.ida-carousel-style-slider .ida-carousel-card:not(.ida-card-active) { pointer-events: none; }
+.ida-carousel-style-mosaic .ida-carousel-stage,
+.ida-carousel-style-ribbon .ida-carousel-stage,
+.ida-carousel-style-coverflow .ida-carousel-stage,
+.ida-carousel-style-fade .ida-carousel-stage,
+.ida-carousel-style-wheel .ida-carousel-stage { overflow: hidden; perspective: 1400px; }
+.ida-carousel-style-mosaic .ida-carousel-track,
+.ida-carousel-style-ribbon .ida-carousel-track,
+.ida-carousel-style-coverflow .ida-carousel-track,
+.ida-carousel-style-fade .ida-carousel-track,
+.ida-carousel-style-wheel .ida-carousel-track { width: 100%; height: 100%; transform-style: preserve-3d; }
+.ida-carousel-style-fade .ida-carousel-card { transition: transform .55s ease, opacity .55s ease; }
+.ida-carousel-style-mosaic .ida-carousel-card,
+.ida-carousel-style-ribbon .ida-carousel-card,
+.ida-carousel-style-coverflow .ida-carousel-card,
+.ida-carousel-style-wheel .ida-carousel-card { border-radius: 16px; }
 
 /* Migrated from Isla_Motion.css: root index.php motion styles */
 /* Isla De Amor — cinematic UI motion system */
@@ -1848,7 +1758,7 @@ body.dark-mode::after {
 }
 /* Suppress legacy decorative background animations without touching UI animation. */
 .floating-particles, .scanner-particles, .scanner-background, .aurora-background,
-.aurora-layer, .topography-background, .light-pillar-background, .ocean-background,
+.topography-background, .light-pillar-background, .ocean-background,
 .grid-scan-background, .animated-background,
 body > .particles, body > .particle-container, body > .background-animation {
   display: none !important; animation: none !important;
@@ -1927,12 +1837,34 @@ body :is(img, video, picture) { filter: none !important; }
         width: 44px;
         height: 44px;
         padding: 0;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        background: var(--surface, #fffaf7);
+        color: var(--rose, #b85c78);
     }
 
     .site-header .navbar-toggler-icon {
         width: 20px;
         height: 20px;
-        background-size: contain;
+        background-image: none !important;
+        position: relative;
+        border-top: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        color: inherit;
+    }
+    .site-header .navbar-toggler-icon::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 8px;
+        border-top: 2px solid currentColor;
+    }
+
+    body.dark-mode .site-header .navbar-toggler {
+        border-color: #e1bd79;
+        background: #102d40;
+        color: #f2e9d8;
     }
 
     .site-header .navbar-collapse {
@@ -2228,12 +2160,14 @@ body :is(img, video, picture) { filter: none !important; }
         --ida-card-width: clamp(140px, 56vw, 235px);
         --ida-card-height: clamp(185px, 72vw, 305px);
     }
-    .ida-depth-carousel .ida-carousel-stage {
+    .ida-carousel-style-depth .ida-carousel-stage {
         height: calc(var(--ida-card-height) + 40px);
         min-height: 0;
         perspective: 1050px;
         perspective-origin: 50% 45%;
     }
+    .ida-carousel-style-slider .ida-carousel-card { height: min(72vw, 320px); }
+    .ida-carousel-style-filmstrip .ida-carousel-card { width: 72vw; height: min(78vw, 300px); }
     .ida-carousel-card { border-radius: 14px; }
     .ida-carousel-caption { right: 14px; bottom: 15px; left: 14px; }
     .ida-carousel-caption span { font-size: 8px; letter-spacing: 1.5px; }
@@ -2278,8 +2212,8 @@ body :is(img, video, picture) { filter: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ida-depth-carousel .ida-carousel-card,
-    .ida-depth-carousel .ida-carousel-card img { transition-duration: .01ms !important; }
+    .ida-carousel-style-depth .ida-carousel-card,
+    .ida-carousel-style-depth .ida-carousel-card img { transition-duration: .01ms !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2589,3 +2523,69 @@ body.dark-mode .catalog-preview-empty {
   background: #102d40; border-color: rgba(101,184,203,.24); color: #a0bac8;
 }
 body.dark-mode .catalog-preview-empty i { color: #77c6d4; }
+
+@media (max-width: 575.98px) {
+  #catalog-preview .catalog-preview-row > [class*="col-"] {
+    flex: 0 0 50%;
+    width: 50%;
+    max-width: 50%;
+  }
+
+  #catalog-preview .catalog-preview-body {
+    min-height: 0;
+    gap: 8px;
+    padding: 14px 10px;
+  }
+
+  #catalog-preview .catalog-preview-body h4 {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+
+  #catalog-preview .catalog-preview-actions {
+    flex-direction: column;
+  }
+}
+
+body:not(.dark-mode) #catalog-preview .catalog-preview-badge {
+  background: rgba(255, 255, 255, .97);
+  color: #713c46 !important;
+}
+
+body:not(.dark-mode) #catalog-preview .catalog-preview-body h4 {
+  color: #382631 !important;
+}
+
+body:not(.dark-mode) #catalog-preview .catalog-preview-body p {
+  color: #57464b !important;
+}
+
+#wedding-inspiration .ida-carousel-card::after {
+  inset: 30% 0 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 12, 16, .48) 45%, rgba(12, 12, 16, .96) 100%);
+}
+
+#wedding-inspiration .ida-carousel-caption span {
+  color: #fff1c9 !important;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 1);
+}
+
+#wedding-inspiration .ida-carousel-caption h3 {
+  color: #fff !important;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 1);
+}
+
+@media (max-width: 575px) {
+  #wedding-inspiration .ida-carousel-caption span {
+    font-size: 9px;
+  }
+
+  #wedding-inspiration .ida-carousel-caption h3 {
+    font-size: 18px;
+  }
+}

@@ -7,12 +7,14 @@ Web application para sa wedding planning business na may public customer site, c
 ## Mga feature
 
 - Public website para sa homepage, services, packages, gallery, at contact page.
-- Customer registration, login, profile, settings, favorites, booking, at booking history.
-- Admin dashboard para sa bookings, customers, services, payments, messages, gallery, website content, notifications, at invitations.
-- Wedding invitation editor na nagsa-save sa database. Sariling invitation ang nakatali sa bawat customer account; hindi dapat makita o ma-edit ng ibang customer ang invitation nila.
+- Customer registration, login, profile, settings, favorites, booking, at booking history na may branded print view para sa booking details.
+- Admin dashboard para sa bookings, customers, services, payments, messages, gallery, website content, at notifications. Hindi ipinapakita ang customer wedding invitations o RSVP details sa admin panel.
+- Awtomatikong minamarkahang `Completed` sa database ang pending o confirmed wedding booking kapag lumipas na ang wedding date at fully verified na ang kabuuang bayad. Nawawala ang Confirm/Cancel actions sa completed booking records.
+- Customer wedding invitation editor na nagsa-save sa database. Sariling invitation ang nakatali sa bawat customer account; puwedeng pumili ang couple ng 10 luxury wedding cover-card designs at isa sa limang inside-invitation designs bago i-share ang public RSVP link. Makikita ng guests ang napiling cover at uploaded photos; puwede nilang i-tap ang photos para palakihin. Hindi dapat makita o ma-edit ng ibang customer ang invitation nila.
 - Account-specific na light/dark theme sa customer pages; hiwalay ang theme ng bisita sa public invitation link.
 - Wedding invitation background music upload (MP3, OGG, M4A, AAC, WAV; hanggang 5 MB) at banayad na notification chime pagkatapos payagan ng browser ang audio.
 - Public invitation link at RSVP responses na nakatali sa invitation token.
+- Virtual fitting room para makita ang published gowns at suits mula sa Services; locally processed ang camera/photo preview, at may size recommendation kapag available ang body measurements.
 - Backup at recovery tools sa admin workspace, pati CLI backup script para sa server na may PHP CLI at `ZipArchive`.
 - Theme at responsive frontend components.
 
@@ -41,13 +43,13 @@ Sinuri ang PHP syntax sa XAMPP PHP 8.2.12 sa kasalukuyang audit. Hindi nito pina
 | Path | Gamit |
 |---|---|
 | `index.php` | Public site entry point |
-| `frontend/pages/` | Customer/public pages, kasama ang booking, profile, settings, at invitation editor |
+| `frontend/pages/` | Customer/public pages, kasama ang booking, profile, settings, invitation editor, RSVP, at virtual fitting room |
 | `frontend/js/` | Frontend interactions at API clients |
 | `admin/pages/` | Admin login, dashboard, at management pages |
 | `admin/js/` | Admin workspace interactions |
 | `api/` | PHP JSON endpoints para sa auth, bookings, invitations, gallery, notifications, content, at iba pa |
 | `config/` | App, session, database, admin, at production configuration |
-| `database/isla_de_amor.sql` | Local/fresh-install SQL master file; may demo seed data |
+| `database/isla_de_amor.sql` | Local/fresh-install SQL master file; demo catalog/customer data, no admin account |
 | `database/isla_de_amor_infinityfree_import.sql` | Import file para sa bagong InfinityFree database; walang demo customer/admin accounts |
 | `database/migrations/` | Reference/migration SQL para sa ilang existing installations |
 | `images/` | Static images, icons, at media |
@@ -61,7 +63,7 @@ Sinuri ang PHP syntax sa XAMPP PHP 8.2.12 sa kasalukuyang audit. Hindi nito pina
 1. I-install at buksan ang XAMPP. I-start ang **Apache** at **MySQL**.
 2. Ilagay ang project folder sa `C:\xampp\htdocs\Isla_De_Amor_Wedding_Planner`.
 3. Buksan ang `http://localhost/phpmyadmin`.
-4. Para sa bagong local database, piliin ang **Import** at i-import ang `database/isla_de_amor.sql`. Gumagawa/gumagamit ito ng `isla_de_amor` at may demo seed data. Huwag gamitin ang demo seed account setup sa totoong public deployment.
+4. Para sa bagong local database, piliin ang **Import** at i-import ang `database/isla_de_amor.sql`. Gumagawa/gumagamit ito ng `isla_de_amor` at may demo catalog/customer data, pero walang seeded admin account.
 5. Tingnan ang `config/database.php`. Ang default local settings ay:
 
    ```text
@@ -74,8 +76,9 @@ Sinuri ang PHP syntax sa XAMPP PHP 8.2.12 sa kasalukuyang audit. Hindi nito pina
 
    Puwede ring gumamit ng environment variables na `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, at `DB_PASS`.
 
-6. Buksan ang `http://localhost/Isla_De_Amor_Wedding_Planner/`.
-7. Buksan ang `http://localhost/Isla_De_Amor_Wedding_Planner/api/health.php` para makita kung nakaka-connect ang PHP sa database. Nagbabalik ito ng health details kaya huwag itong ituring na public monitoring endpoint nang walang review.
+6. Gumawa ng unang admin sa `http://localhost/Isla_De_Amor_Wedding_Planner/admin/pages/create_admin.php`. Gumagawa lang ang setup page ng account kapag wala pang admin; pagkatapos, mag-login sa admin login page.
+7. Buksan ang `http://localhost/Isla_De_Amor_Wedding_Planner/`.
+8. Buksan ang `http://localhost/Isla_De_Amor_Wedding_Planner/api/health.php` para makita kung nakaka-connect ang PHP sa database. Nagbabalik ito ng health details kaya huwag itong ituring na public monitoring endpoint nang walang review.
 
 Para sa existing database na may customer o booking data, mag-export muna ng backup sa phpMyAdmin. Huwag mag-import ng schema o migration sa production nang hindi muna sinusubukan sa kopya ng database.
 
@@ -175,7 +178,7 @@ Ang `config/production.php.example` ay template lamang at walang valid credentia
 
 ## Database files
 
-- `database/isla_de_amor.sql` — master/fresh local install file. May demo data, at maaaring may demo admin/customer records. Huwag gamitin ang demo credentials sa Internet.
+- `database/isla_de_amor.sql` — master/fresh local install file. May demo catalog/customer data, pero walang seeded admin account. Gumawa ng unang admin sa `admin/pages/create_admin.php`.
 - `database/isla_de_amor_infinityfree_import.sql` — sanitized import para sa bagong database sa InfinityFree, walang demo admin/customer accounts.
 - `database/migrations/` — migration/reference files para sa partikular na existing installations. Hindi lahat ng file ay dapat i-run sa bawat setup; sundin ang katugmang README at gumawa muna ng backup.
 

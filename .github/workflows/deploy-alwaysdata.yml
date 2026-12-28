@@ -1,0 +1,93 @@
+name: Deploy to Alwaysdata
+
+on:
+  push:
+    branches:
+      - release/alwaysdata
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-alwaysdata-isladeamor-www
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy website
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_USER: isladeamor
+      DEPLOY_HOST: ssh-isladeamor.alwaysdata.net
+      DEPLOY_PATH: /home/isladeamor/www/
+    steps:
+      - name: Check out the deployment branch
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.ALWAYSDATA_SSH_PASSPHRASE }}
+          EXPECTED_HOST_FINGERPRINT: ${{ secrets.ALWAYSDATA_HOST_FINGERPRINT }}
+        run: |
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$EXPECTED_HOST_FINGERPRINT"
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          if [ -n "$SSH_PASSPHRASE" ]; then
+            ssh-keygen -p \
+              -P "$SSH_PASSPHRASE" \
+              -N "" \
+              -f "$HOME/.ssh/id_ed25519" > /dev/null
+          fi
+          ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null
+          scanned_hosts="$RUNNER_TEMP/alwaysdata-host-keys"
+          ssh-keyscan -H -T 10 "$DEPLOY_HOST" > "$scanned_hosts"
+          : > "$HOME/.ssh/known_hosts"
+          matched_fingerprint=false
+          while read -r scanned_host scanned_key_type scanned_public_key _; do
+            case "$scanned_host" in
+              ""|\#*) continue ;;
+            esac
+            fingerprint="$(printf '%s %s\n' "$scanned_key_type" "$scanned_public_key" |
+              ssh-keygen -lf - -E sha256 |
+              awk '{print $2}')"
+            if [ "$fingerprint" = "$EXPECTED_HOST_FINGERPRINT" ]; then
+              printf '%s %s %s\n' "$scanned_host" "$scanned_key_type" "$scanned_public_key" \
+                >> "$HOME/.ssh/known_hosts"
+              matched_fingerprint=true
+            fi
+          done < "$scanned_hosts"
+          rm -f "$scanned_hosts"
+          if [ "$matched_fingerprint" != true ]; then
+            echo "::error::No scanned Alwaysdata host key matched EXPECTED_HOST_FINGERPRINT."
+            exit 1
+          fi
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Verify the Alwaysdata destination
+        run: |
+          ssh -i "$HOME/.ssh/id_ed25519" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "test -d '$DEPLOY_PATH' && command -v rsync >/dev/null"
+
+      - name: Sync application files
+        run: |
+          rsync -az --delete-delay --itemize-changes \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/database/***' \
+            --include='/uploads/' \
+            --include='/uploads/packages/' \
+            --include='/uploads/packages/packages-e1a754e6ded4c9e4.png' \
+            --exclude='/uploads/***' \
+            --exclude='/storage/***' \
+            --exclude='/config/production.php' \
+            --exclude='/config/mail.php' \
+            --exclude='/.env' \
+            --exclude='/.env.*' \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"

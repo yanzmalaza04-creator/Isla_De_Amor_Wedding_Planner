@@ -4,6 +4,7 @@ require_once dirname(__DIR__) . '/config/admin.php';
 require_once dirname(__DIR__) . '/config/database.php';
 require_once __DIR__ . '/payment_accounting.php';
 require_once __DIR__ . '/booking_email.php';
+require_once __DIR__ . '/booking_completion.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 function pay_out(int $code, array $data): never { http_response_code($code); echo json_encode($data); exit; }
@@ -11,6 +12,7 @@ $admin = admin_current_user();
 if (!$admin || !admin_is_authorized()) pay_out(401, ['success' => false, 'message' => 'Administrator access required.']);
 try {
 $pdo = app_db();
+bookingCompletePastDuePaid($pdo);
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method === 'GET') {
     $refundsAvailable = paymentRefundsAvailable($pdo);
@@ -122,6 +124,7 @@ if ($action === 'status') {
         }
     }
     paymentChangeStatus($pdo, $id, $status, $body['received_amount'] ?? null);
+    bookingCompletePastDuePaid($pdo);
     $emailStatus = null;
     if (in_array($status, ['paid', 'partially_paid'], true)) {
         try {

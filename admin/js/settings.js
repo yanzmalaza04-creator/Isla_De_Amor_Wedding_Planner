@@ -56,8 +56,8 @@ $(function () {
     $theme = $("#themePreference");
 
   function preview() {
-    const name = $name.val().trim() || "Administrator",
-      email = $email.val().trim() || "admin@isla-de-amor.com",
+    const name = String($name.length ? $name.val() || "" : "").trim() || "Administrator",
+      email = String($email.length ? $email.val() || "" : "").trim() || "admin@isla-de-amor.com",
       initial = (name.match(/[A-Za-z0-9]/) || ["A"])[0].toUpperCase();
     $("#profilePreviewName").text(name);
     $("#profilePreviewEmail").text(email);
@@ -455,7 +455,9 @@ $(function () {
         let v = d.settings?.[k] || "";
         if (k === "expo_date" && v && !v.includes("T"))
           v = v.replace(" ", "T").slice(0, 16);
-        $(sel).val(v);
+        const $field = $(sel);
+        if ($field.is(":checkbox")) $field.prop("checked", v === "1");
+        else $field.val(v);
       });
       Object.entries(d.image_urls || {}).forEach(([key, imageUrl]) =>
         $(`[data-homepage-image-preview="${key}"]`)
@@ -601,7 +603,12 @@ $(function () {
   $("#hpSaveContent").on("click", async function () {
     const settings = {};
     Object.entries(fields).forEach(
-      ([k, sel]) => (settings[k] = $(sel).val().trim()),
+      ([k, sel]) => {
+        const $field = $(sel);
+        settings[k] = $field.is(":checkbox")
+          ? ($field.is(":checked") ? "1" : "0")
+          : $field.val().trim();
+      },
     );
     const testimonials = [];
     $list.find(".hp-testimonial-row").each(function () {
@@ -637,6 +644,11 @@ $(function () {
       });
       document.title = `${document.title.split(" | ")[0]} | ${settings.site_name} Admin`;
       refreshThemeStylesheet();
+      try {
+        localStorage.setItem("islaThemeSettingsUpdated", String(Date.now()));
+      } catch (storageError) {
+        console.warn("Could not notify other tabs that site theme settings changed.", storageError);
+      }
       $status
         .text(
           "Saved to MySQL. New colors and fonts are active across the website.",

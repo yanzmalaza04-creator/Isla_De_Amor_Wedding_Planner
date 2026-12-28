@@ -815,6 +815,13 @@ img {
     animation-delay: 0.3s;
 }
 
+.hero-copy h1 span.login-title-primary {
+    margin-top: 0;
+    color: inherit;
+    font: inherit;
+    animation: none;
+}
+
 .hero-description {
     max-width: 430px;
 
@@ -1009,6 +1016,21 @@ img {
 
     position: relative;
     z-index: 2;
+}
+
+@keyframes authLoginErrorShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+.form-card.auth-error-shake {
+    animation: authLoginErrorShake 0.42s ease-in-out;
+}
+
+.login-container .floating-group.auth-login-invalid input {
+    border-color: var(--rose-dark);
+    box-shadow: 0 0 0 3px rgba(200, 77, 114, 0.14);
 }
 
 .form-card-top {
@@ -2029,6 +2051,12 @@ button:focus:not(:focus-visible) {
         transition-duration: 0.01ms !important;
     }
 
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-card.auth-error-shake {
+        animation: none;
+    }
 }
 
 /* ============================================================

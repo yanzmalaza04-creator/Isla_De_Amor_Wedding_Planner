@@ -152,6 +152,15 @@ $(function () {
         .toggleClass("is-published", item.isPublished)
         .text(item.isPublished ? "Published" : "Archived")
         .appendTo($topline);
+      const pagePlacements = [
+        item.showIndex ? "Index" : "",
+        item.showHome ? "Home" : "",
+      ].filter(Boolean);
+      if (pagePlacements.length) {
+        $("<span class='gallery-page-status'>")
+          .text(pagePlacements.join(" + "))
+          .appendTo($topline);
+      }
       $("<h2 class='gallery-card-title'>")
         .text(item.name || "Wedding highlight")
         .appendTo($body);
@@ -165,6 +174,10 @@ $(function () {
         .attr("data-gallery-status", item.isPublished ? "unpublish" : "publish")
         .attr("data-id", item.id)
         .text(item.isPublished ? "Archive" : "Restore")
+        .appendTo($actions);
+      $("<button type='button' class='gallery-delete-button'>")
+        .attr("data-gallery-delete", item.id)
+        .text("Delete")
         .appendTo($actions);
 
       $body.append($topline, $actions);
@@ -221,11 +234,16 @@ $(function () {
       item.category || "Wedding";
     document.getElementById("galleryPreviewStatus").textContent =
       item.isPublished
-        ? "Published on the customer site"
+        ? `Published${item.showIndex || item.showHome ? ` · ${[
+            item.showIndex ? "Index" : "",
+            item.showHome ? "Home" : "",
+          ].filter(Boolean).join(" + ")}` : " · Not placed on Index or Home"}`
         : "Archived and hidden from the customer site";
     document.getElementById("galleryEditTitle").value = item.name || "";
     document.getElementById("galleryEditCategory").value = item.category || "Wedding";
     document.getElementById("galleryEditAlt").value = item.alt || "";
+    document.getElementById("galleryShowIndex").checked = item.showIndex === true || item.showIndex === 1;
+    document.getElementById("galleryShowHome").checked = item.showHome === true || item.showHome === 1;
     window.clearTimeout(previewCloseTimer);
     window.cancelAnimationFrame(previewOpenFrame);
     previewModal.hidden = false;
@@ -264,6 +282,8 @@ $(function () {
       title: document.getElementById("galleryEditTitle").value.trim(),
       category: document.getElementById("galleryEditCategory").value.trim(),
       alt: document.getElementById("galleryEditAlt").value.trim(),
+      show_index: document.getElementById("galleryShowIndex").checked ? 1 : 0,
+      show_home: document.getElementById("galleryShowHome").checked ? 1 : 0,
     };
     if (!payload.title || !payload.category) {
       window.IslaDeleteConfirm.error("Photo title and category are required.");
@@ -474,6 +494,44 @@ $(function () {
     } catch (error) {
       button.disabled = false;
       window.IslaDeleteConfirm.error(error.message || "Could not update the photo.");
+    }
+  });
+
+  $grid.on("click", "[data-gallery-delete]", async function () {
+    const button = this;
+    const id = Number($(button).attr("data-gallery-delete"));
+    if (!id) return;
+    const confirmed = await window.IslaDeleteConfirm.confirm({
+      title: "Permanently delete this photo?",
+      description:
+        "This removes the photo from the gallery database and, when locally managed, deletes its uploaded file. This cannot be undone.",
+      confirmLabel: "Delete Photo",
+      requireWord: "DELETE",
+    });
+    if (!confirmed) return;
+
+    button.disabled = true;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        credentials: "same-origin",
+        body: JSON.stringify({ action: "delete", id }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Could not delete the photo.");
+      }
+      if (!(await loadGallery())) {
+        window.IslaDeleteConfirm.error(
+          "The photo was deleted, but the gallery could not refresh. Reload the page.",
+        );
+        return;
+      }
+      window.IslaDeleteConfirm.success(data.message || "Gallery photo deleted.");
+    } catch (error) {
+      button.disabled = false;
+      window.IslaDeleteConfirm.error(error.message || "Could not delete the photo.");
     }
   });
 

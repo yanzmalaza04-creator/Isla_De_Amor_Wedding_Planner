@@ -263,19 +263,10 @@ if ($action === 'rsvp') {
                 'user_id' => (int)$invitationRow['user_id'],
                 'title' => 'New wedding RSVP',
                 'body' => $name . ' ' . $attendance . ' your wedding invitation.',
-                'link' => 'Wedding_Invitation.php',
+                'link' => 'Wedding_Invitation_RSVP.php?manage=1',
             ]);
         }
 
-        $adminNotify = $pdo->prepare(
-            "INSERT INTO admin_notifications (title, body, type, link)
-             VALUES (:title, :body, 'invitation', :link)"
-        );
-        $adminNotify->execute([
-            'title' => 'Wedding Invitation RSVP',
-            'body' => $name . ' ' . $attendance . ' a wedding invitation.',
-            'link' => '../pages/Invitations_admin.php',
-        ]);
         $pdo->commit();
 
         ivJson(200, [
@@ -325,18 +316,22 @@ if ($action === 'music_upload') {
     }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file((string)$file['tmp_name']);
     $extensions = [
-        'audio/mpeg' => 'mp3', 'audio/ogg' => 'ogg', 'application/ogg' => 'ogg',
-        'audio/mp4' => 'm4a', 'audio/aac' => 'aac', 'audio/wav' => 'wav',
-        'audio/x-wav' => 'wav', 'audio/vnd.wave' => 'wav',
+        'audio/mpeg' => ['mp3'],
+        'audio/ogg' => ['ogg'], 'application/ogg' => ['ogg'],
+        'audio/mp4' => ['m4a'], 'audio/x-m4a' => ['m4a'], 'video/mp4' => ['m4a'],
+        'audio/aac' => ['aac'], 'audio/aacp' => ['aac'], 'audio/x-aac' => ['aac'],
+        'audio/vnd.dlna.adts' => ['aac'],
+        'audio/wav' => ['wav'], 'audio/x-wav' => ['wav'], 'audio/vnd.wave' => ['wav'],
     ];
-    if (!isset($extensions[$mime])) {
+    $fileExtension = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    if (!isset($extensions[$mime]) || !in_array($fileExtension, $extensions[$mime], true)) {
         ivJson(422, ['success' => false, 'message' => 'Use an MP3, OGG, M4A, AAC, or WAV audio file.']);
     }
     $uploadsDir = dirname(__DIR__) . '/uploads';
     if (!is_dir($uploadsDir) || !is_writable($uploadsDir)) {
         ivJson(503, ['success' => false, 'message' => 'The uploads directory is not writable on this server.']);
     }
-    $filename = 'invitation-music-u' . (int)$user['id'] . '-' . bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+    $filename = 'invitation-music-u' . (int)$user['id'] . '-' . bin2hex(random_bytes(16)) . '.' . $fileExtension;
     $destination = $uploadsDir . '/' . $filename;
     if (!move_uploaded_file((string)$file['tmp_name'], $destination)) {
         ivJson(500, ['success' => false, 'message' => 'The audio file could not be stored.']);
@@ -374,17 +369,67 @@ try {
         $payload = $_POST['payload'] ?? '';
         $decoded = [];
         if (!is_string($payload) || $payload === '') {
-            $payload = json_encode([
+            $decoded = [
                 'brideName'   => $bride,
                 'groomName'   => $groom,
                 'weddingDate' => $date,
                 'venue'       => $venue,
-            ], JSON_UNESCAPED_UNICODE);
+            ];
         } else {
             $decoded = json_decode($payload, true);
             if (!is_array($decoded)) {
                 ivJson(422, ['success' => false, 'message' => 'The invitation data was not valid.']);
             }
+        }
+
+        $partyFields = [
+            'brideParents', 'groomParents', 'principalSponsors', 'secondarySponsors',
+            'maidOfHonor', 'bestMan', 'bridesmaids', 'groomsmen', 'flowerGirls',
+            'ringBearer', 'coinBearer', 'bibleBearer', 'candleSponsors',
+            'veilSponsors', 'cordSponsors',
+        ];
+        foreach ($partyFields as $field) {
+            $namesText = $decoded[$field] ?? '';
+            if (!is_string($namesText)
+                || (function_exists('mb_strlen') ? mb_strlen($namesText, 'UTF-8') : strlen($namesText)) > 2400) {
+                ivJson(422, ['success' => false, 'message' => 'Check the wedding party names. Each role can contain up to 20 names.']);
+            }
+            $names = [];
+            foreach (preg_split('/\r\n|\r|\n/', $namesText) ?: [] as $name) {
+                $name = ivText($name, 100);
+                if ($name !== '') {
+                    $names[] = $name;
+                }
+            }
+            if (count($names) > 20) {
+                ivJson(422, ['success' => false, 'message' => 'Each wedding party role can contain up to 20 names.']);
+            }
+            $decoded[$field] = implode("\n", $names);
+        }
+        $allowedDressCodeColors = [
+            'blush', 'rose', 'burgundy', 'champagne', 'terracotta',
+            'sage', 'emerald', 'dusty-blue', 'lavender', 'navy',
+        ];
+        $dressCodeColors = $decoded['dressCodeColors'] ?? [];
+        if (!is_array($dressCodeColors) || count($dressCodeColors) > count($allowedDressCodeColors)) {
+            ivJson(422, ['success' => false, 'message' => 'Choose up to 10 valid dress code colors.']);
+        }
+        $normalizedDressCodeColors = [];
+        foreach ($dressCodeColors as $color) {
+            if (!is_string($color) || !in_array($color, $allowedDressCodeColors, true)) {
+                ivJson(422, ['success' => false, 'message' => 'A selected dress code color is not valid.']);
+            }
+            if (!in_array($color, $normalizedDressCodeColors, true)) {
+                $normalizedDressCodeColors[] = $color;
+            }
+        }
+        $decoded['dressCodeColors'] = $normalizedDressCodeColors;
+        $payload = json_encode(
+            $decoded,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
+        );
+        if (!is_string($payload)) {
+            ivJson(422, ['success' => false, 'message' => 'The invitation data could not be saved.']);
         }
 
         $musicUrl = trim((string)($decoded['musicUrl'] ?? ''));

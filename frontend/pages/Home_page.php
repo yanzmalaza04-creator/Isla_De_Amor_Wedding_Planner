@@ -42,6 +42,12 @@ if (!$userId || !is_numeric($userId)) {
     header('Location: Login.php');
     exit;
 }
+$loaderSettings = app_loader_settings();
+$welcomeLoaderText = str_replace(
+    '{site_name}',
+    app_site_name(),
+    $loaderSettings['home_loader_text']
+);
 
 /* ---------- FETCH CUSTOMER FROM DATABASE ---------- */
 
@@ -90,12 +96,35 @@ $homeContent = [];
 $homePackages = [];
 $homeServices = [];
 $homeTestimonials = [];
+$homeServiceGroups = [];
 try {
     foreach ($pdo->query('SELECT content_key, content_value FROM homepage_content')->fetchAll() as $row) {
         $homeContent[$row['content_key']] = (string)($row['content_value'] ?? '');
     }
     $homePackages = $pdo->query("SELECT id, name, description, price, image_path, is_featured FROM packages WHERE is_active = 1 ORDER BY is_featured DESC, sort_order ASC, id ASC LIMIT 3")->fetchAll();
-    $homeServices = $pdo->query("SELECT id, name, category, description, price, image_path, is_available FROM services WHERE status = 'published' ORDER BY sort_order ASC, id ASC LIMIT 8")->fetchAll();
+    if (array_key_exists('home_featured_services', $homeContent)) {
+        $selectedHomeServiceIds = array_values(array_unique(array_filter(
+            array_map('intval', explode(',', $homeContent['home_featured_services'])),
+            static fn(int $id): bool => $id > 0
+        )));
+        if ($selectedHomeServiceIds) {
+            $placeholders = implode(',', array_fill(0, count($selectedHomeServiceIds), '?'));
+            $serviceQuery = $pdo->prepare("SELECT id, name, category, description, price, image_path, is_available FROM services WHERE status = 'published' AND id IN ({$placeholders}) ORDER BY sort_order ASC, id ASC");
+            $serviceQuery->execute($selectedHomeServiceIds);
+            $homeServices = $serviceQuery->fetchAll();
+        }
+    } else {
+        $homeServices = $pdo->query("SELECT id, name, category, description, price, image_path, is_available FROM services WHERE status = 'published' ORDER BY sort_order ASC, id ASC")->fetchAll();
+    }
+    $homeServices = array_values(array_filter(
+        $homeServices,
+        static fn(array $service): bool => ($service['category'] ?? 'service') !== 'packages'
+    ));
+    $homeServiceGroups = [];
+    foreach ($homeServices as $service) {
+        $category = (string)($service['category'] ?? 'service');
+        $homeServiceGroups[$category][] = $service;
+    }
     $homeTestimonials = $pdo->query("SELECT couple_names, quote_text FROM testimonials WHERE is_published = 1 ORDER BY sort_order ASC, id ASC")->fetchAll();
 } catch (Throwable $e) {
     error_log('Homepage content load: ' . $e->getMessage());
@@ -115,6 +144,10 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
     }
     return preg_match('#\A(?:https?://|/)#i', $fallback) ? $fallback : url($fallback);
 };
+$carouselStyles = ['orbit', 'depth', 'stack', 'slider', 'filmstrip', 'mosaic', 'ribbon', 'coverflow', 'fade', 'wheel'];
+$homeCarouselStyle = in_array($homeContent['home_carousel_style'] ?? '', $carouselStyles, true)
+    ? $homeContent['home_carousel_style']
+    : 'orbit';
 
 ?>
 
@@ -139,7 +172,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- MAIN CSS (custom design overrides Bootstrap where needed) -->
-    <link rel="stylesheet" href="../css/Home_page.css?v=20261208-compact-mobile">
+    <link rel="stylesheet" href="../css/Home_page.css?v=20261222-home-mobile-cards-gallery-text">
 
     <!-- GOOGLE FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
@@ -194,10 +227,54 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
         WELCOME LOADER
     ====================================================== -->
 
-    <div id="welcomeLoader">
+    <div id="welcomeLoader"
+        data-loader-enabled="<?= htmlspecialchars($loaderSettings['home_loader_enabled'], ENT_QUOTES, 'UTF-8') ?>"
+        data-loader-style="<?= htmlspecialchars($loaderSettings['home_loader_style'], ENT_QUOTES, 'UTF-8') ?>"
+        style="<?= $loaderSettings['home_loader_enabled'] === '1' ? 'display:flex' : 'display:none' ?>"
+        aria-hidden="<?= $loaderSettings['home_loader_enabled'] === '1' ? 'false' : 'true' ?>">
         <div class="heart-loader"></div>
-        <h2>Welcome to <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?></h2>
+        <h2><?= htmlspecialchars($welcomeLoaderText, ENT_QUOTES, 'UTF-8') ?></h2>
     </div>
+    <script>
+        (function () {
+            var loader = document.getElementById("welcomeLoader");
+            if (!loader) return;
+            if (loader.dataset.loaderEnabled !== "1") {
+                loader.style.display = "none";
+                loader.setAttribute("aria-hidden", "true");
+                return;
+            }
+            loader.style.display = "flex";
+            loader.style.visibility = "visible";
+            loader.style.opacity = "1";
+            loader.setAttribute("aria-hidden", "false");
+            var hideTimer = window.setTimeout(function () {
+                loader.classList.add("loader-hidden");
+                loader.style.display = "none";
+                loader.style.visibility = "hidden";
+                loader.style.opacity = "0";
+                loader.style.pointerEvents = "none";
+                loader.setAttribute("aria-hidden", "true");
+            }, 3000);
+            window.addEventListener("pageshow", function () {
+                if (loader.dataset.loaderEnabled !== "1") return;
+                window.clearTimeout(hideTimer);
+                loader.style.display = "flex";
+                loader.style.visibility = "visible";
+                loader.style.opacity = "1";
+                loader.classList.remove("loader-hidden");
+                loader.setAttribute("aria-hidden", "false");
+                hideTimer = window.setTimeout(function () {
+                    loader.classList.add("loader-hidden");
+                    loader.style.display = "none";
+                    loader.style.visibility = "hidden";
+                    loader.style.opacity = "0";
+                    loader.style.pointerEvents = "none";
+                    loader.setAttribute("aria-hidden", "true");
+                }, 3000);
+            }, { once: true });
+        })();
+    </script>
 
     <!-- =====================================================
         NAVIGATION
@@ -576,18 +653,38 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
                 <p class="eyebrow"><?= htmlspecialchars($homeValue('services_eyebrow', 'Curated Packages'), ENT_QUOTES, 'UTF-8') ?></p>
                 <h2><?= htmlspecialchars($homeValue('services_title', 'Our Wedding Services'), ENT_QUOTES, 'UTF-8') ?></h2>
             </div>
-            <div class="services-grid">
-                <?php if ($homeServices): foreach ($homeServices as $service): ?>
-                        <article class="service-card venue-card" id="service-<?= (int)$service['id'] ?>">
-                            <img src="<?= htmlspecialchars($homeImage($service['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                            <h3><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p><?= htmlspecialchars((string)($service['description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p>
-                            <?php if (!(int)$service['is_available']): ?><span class="service-availability-badge">Not available</span><?php endif; ?>
-                            <a href="Services.php" class="service-btn">View Details</a>
-                        </article>
-                    <?php endforeach;
-                else: ?><p>Our wedding services will be announced soon.</p><?php endif; ?>
-            </div>
+            <?php if ($homeServiceGroups): ?>
+                <?php foreach ($homeServiceGroups as $category => $categoryServices): ?>
+                    <div class="catalog-preview-head rb-reveal catalog-preview-head-services">
+                        <div>
+                            <p class="catalog-preview-kicker">WEDDING SERVICES</p>
+                            <h3><?= htmlspecialchars(ucwords(str_replace('_', ' ', $category)), ENT_QUOTES, 'UTF-8') ?></h3>
+                        </div>
+                    </div>
+                    <div class="row g-4 catalog-preview-row">
+                        <?php foreach ($categoryServices as $service): ?>
+                            <div class="col-12 col-sm-6 col-lg-4">
+                                <article class="catalog-preview-card rb-reveal" id="service-<?= (int)$service['id'] ?>">
+                                    <div class="catalog-preview-media">
+                                        <img src="<?= htmlspecialchars($homeImage($service['image_path'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                                        <span class="catalog-preview-badge"><?= htmlspecialchars(ucwords(str_replace('_', ' ', $category)), ENT_QUOTES, 'UTF-8') ?></span>
+                                    </div>
+                                    <div class="catalog-preview-body">
+                                        <h4><?= htmlspecialchars($service['name'], ENT_QUOTES, 'UTF-8') ?></h4>
+                                        <p><?= htmlspecialchars(mb_strimwidth(trim((string)($service['description'] ?? 'A premium wedding service for your special day.')), 0, 90, '...'), ENT_QUOTES, 'UTF-8') ?></p>
+                                        <div class="catalog-preview-meta"><span class="catalog-preview-price">₱<?= number_format((float)$service['price'], 0) ?></span></div>
+                                        <?php if (!(int)$service['is_available']): ?><p class="catalog-preview-note">Currently unavailable</p><?php endif; ?>
+                                        <div class="catalog-preview-actions">
+                                            <a class="catalog-preview-btn primary" href="Book_Now.php"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book Now</a>
+                                            <a class="catalog-preview-btn ghost" href="View_Details.php?id=<?= (int)$service['id'] ?>">View Details</a>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endforeach; ?>
+            <?php else: ?><p>Our wedding services will be announced soon.</p><?php endif; ?>
         </section>
 
         <section class="customer-gallery-feed section-padding" id="customerGallery">
@@ -597,7 +694,7 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
                     <h2 class="section-title">Real Wedding <span>Moments</span></h2>
                     <p>Highlights selected by the <?= htmlspecialchars(app_site_name(), ENT_QUOTES, 'UTF-8') ?> team.</p>
                 </div>
-                <div class="admin-gallery-feed" aria-live="polite"></div>
+                <div class="admin-gallery-feed" aria-live="polite" data-carousel-style="<?= htmlspecialchars($homeCarouselStyle, ENT_QUOTES, 'UTF-8') ?>"></div>
             </div>
         </section>
 
@@ -841,7 +938,8 @@ $homeContentImage = static function (string $key, string $fallback) use ($homeVa
 
     <!-- Homepage interactions (keeps the existing IDs and storage keys) -->
     <script src="../js/catalog-search.js?v=20261202-live-categories" defer></script>
-    <script src="../js/Home_page.js?v=20261210-gallery-db-sync" defer></script>
+    <script src="../js/Home_page.js?v=20261222-home-loader-hard-3s-theme-toggle" defer></script>
+    <script src="../js/Favorites.js?v=20261223-dark-fav-backtop-red-badge-contrast" defer></script>
 <?php app_analytics_controls('homepage_visit'); ?>
 </body>
 
