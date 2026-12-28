@@ -1,6 +1,10 @@
 ﻿
 /storage/private_backups/
 
+/uploads/invitation-music-*
+/uploads/payments/*
+!/uploads/payments/.htaccess
+
 /config/mail.php
 
 /config/production.php

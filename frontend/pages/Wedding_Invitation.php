@@ -23,7 +23,7 @@ if (empty($_SESSION['csrf_token'])) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/Wedding_Invitation.css?v=20261223-mobile-invitation-layout">
+    <link rel="stylesheet" href="../css/Wedding_Invitation.css?v=20261228-gallery-frames">
     <link rel="stylesheet" href="../css/delete-confirm.css?v=20261205-site-dialogs">
     <link id="islaThemeStylesheet" rel="stylesheet" href="../../api/theme.css.php">
     <script src="../js/delete-confirm.js?v=20261205-site-dialogs"></script>
@@ -242,14 +242,29 @@ if (empty($_SESSION['csrf_token'])) {
                                 <option value="design-modern">Modern Minimalist</option>
                                 <option value="design-rose">Rose Romance</option>
                                 <option value="design-ocean">Ocean Romance</option>
-                                <option value="design-botanical">Botanical Garden</option>
-                                <option value="design-champagne">Champagne Gold</option>
-                                <option value="design-rustic">Rustic Woodland</option>
-                                <option value="design-celestial">Celestial Night</option>
+                                <option value="design-gold">Golden Luxe</option>
+                                <option value="design-garden">Garden Botanical</option>
                                 <option value="design-vintage">Vintage Lace</option>
+                                <option value="design-royal">Royal Navy &amp; Gold</option>
+                                <option value="design-sunset">Tropical Sunset</option>
                             </select>
                             <small id="designStyleHelp" class="d-block text-muted mt-2">Choose a wedding design to update the invitation card and photo frames. Your text and colors stay editable.</small>
                             <div id="designStyleChoices" class="design-style-gallery" role="group" aria-label="Choose from ten wedding card designs"></div>
+
+                            <label class="form-label mt-3" for="photoFrame">Photo frame</label>
+                            <select class="form-select" id="photoFrame">
+                                <option value="">Default (rounded)</option>
+                                <option value="frame-circle">Circle</option>
+                                <option value="frame-oval">Oval</option>
+                                <option value="frame-arch">Arch</option>
+                                <option value="frame-heart">Heart</option>
+                                <option value="frame-hexagon">Hexagon</option>
+                                <option value="frame-diamond">Diamond</option>
+                                <option value="frame-squircle">Squircle</option>
+                                <option value="frame-polaroid">Polaroid</option>
+                                <option value="frame-ring">Ring</option>
+                                <option value="frame-leaf">Leaf</option>
+                            </select>
 
                             <label class="form-label mt-3" for="coverDesign">Choose your wedding cover card</label>
                             <select class="form-select" id="coverDesign" aria-describedby="coverDesignHelp">
@@ -301,6 +316,12 @@ if (empty($_SESSION['csrf_token'])) {
                             <img id="storyPhotoThumb" class="upload-thumb mb-2 invitation-image-view-trigger" alt="Love story photo preview; click to view full-size" tabindex="0" role="button" title="Click to view full-size" hidden>
                             <button type="button" class="btn btn-sm btn-outline-custom" id="removeStoryPhoto">Remove Story Photo</button>
                             <small class="d-block text-muted mt-2">These photos appear on your shared invitation. Click or tap a photo to view it full-size. Use compressed photos under 1 MB for better saving and sharing.</small>
+
+                            <label class="form-label mt-3" for="galleryFiles">Extra gallery photos (up to 6)</label>
+                            <input type="file" class="form-control mb-2" id="galleryFiles" accept="image/jpeg,image/png,image/webp" multiple>
+                            <div id="galleryThumbs" class="invitation-gallery-thumbs" aria-label="Selected gallery photos"></div>
+                            <small id="galleryCount" class="d-block text-muted" aria-live="polite">0/6 photos</small>
+                            <small class="d-block text-muted mt-1">Photos are resized to 1000px and saved with your invitation.</small>
                         </div>
 
                         <div class="editor-section">
@@ -425,7 +446,7 @@ if (empty($_SESSION['csrf_token'])) {
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/Wedding_Invitation.js?v=20261223-music-preview" defer></script>
+    <script src="../js/Wedding_Invitation.js?v=20261228-gallery-frames" defer></script>
 </body>
 
 </html>

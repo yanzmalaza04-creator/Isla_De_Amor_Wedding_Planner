@@ -357,9 +357,12 @@ $(function () {
 
     let couplePhoto = "";
     let storyPhoto = "";
+    let galleryPhotos = [];
     let isSharedInvitation = false;
     let activeInvitationId = "";
     let previewMotionTimer = 0;
+    const MAX_INVITATION_GALLERY_PHOTOS = 6;
+    const INVITATION_PHOTO_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     // Background database refreshes must never replace text the organizer is editing.
     let invitationEditorDirty = false;
     let invitationEditorRevision = 0;
@@ -371,7 +374,6 @@ $(function () {
        immediately, but the database remains the source of truth.
     ===================================================== */
 
-    const INVITATION_API = "../../api/invitations.php";
     let invitationCsrfToken = "";
     // Set only from the authenticated PHP session response. Browser storage is
     // not an authority for deciding which account owns an invitation cache.
@@ -424,8 +426,11 @@ $(function () {
         if (form) form.reset();
         couplePhoto = "";
         storyPhoto = "";
+        galleryPhotos = [];
+        $id("galleryFiles").val("");
         setImage("couplePhotoThumb", "");
         setImage("storyPhotoThumb", "");
+        renderGalleryThumbs();
         syncInvitationMusicPreviewButton();
         document.dispatchEvent(new Event("isla:invitation-music-changed"));
         activeInvitationId = generateInvitationId();
@@ -489,6 +494,8 @@ $(function () {
                     [...invitationEditorFields, "dressCodeColors", "couplePhoto", "storyPhoto"].forEach(field => {
                         if (field === "dressCodeColors" && Array.isArray(storedDraft?.[field])) {
                             recovered[field] = normalizeDressCodeColors(storedDraft[field]).map(color => color.value);
+                        } else if (field === "galleryPhotos" && Array.isArray(storedDraft?.[field])) {
+                            recovered[field] = safeGalleryPhotos(storedDraft[field]);
                         } else if (typeof storedDraft?.[field] === "string") {
                             recovered[field] = storedDraft[field];
                         }
@@ -1013,17 +1020,33 @@ if (invitationId) {
         { value: "design-modern", label: "Modern Minimalist" },
         { value: "design-rose", label: "Rose Romance" },
         { value: "design-ocean", label: "Ocean Romance" },
-        { value: "design-botanical", label: "Botanical Garden" },
-        { value: "design-champagne", label: "Champagne Gold" },
-        { value: "design-rustic", label: "Rustic Woodland" },
-        { value: "design-celestial", label: "Celestial Night" },
-        { value: "design-vintage", label: "Vintage Lace" }
+        { value: "design-gold", label: "Golden Luxe" },
+        { value: "design-garden", label: "Garden Botanical" },
+        { value: "design-vintage", label: "Vintage Lace" },
+        { value: "design-royal", label: "Royal Navy & Gold" },
+        { value: "design-sunset", label: "Tropical Sunset" }
     ];
 
     function safeDesign(value) {
         return INVITATION_DESIGN_OPTIONS.some(option => option.value === value)
             ? value
             : "design-floral";
+    }
+
+    function safeFrame(value) {
+        const allowed = [
+            "frame-circle", "frame-oval", "frame-arch", "frame-heart",
+            "frame-hexagon", "frame-diamond", "frame-squircle",
+            "frame-polaroid", "frame-ring", "frame-leaf"
+        ];
+        return allowed.includes(value) ? value : "";
+    }
+
+    function safeGalleryPhotos(value) {
+        if (!Array.isArray(value)) return [];
+        return value
+            .filter(photo => typeof photo === "string" && INVITATION_PHOTO_DATA_URL.test(photo))
+            .slice(0, MAX_INVITATION_GALLERY_PHOTOS);
     }
 
     function updateDesignStyleChoices(selectedStyle) {
@@ -1088,7 +1111,9 @@ if (invitationId) {
             '"Playfair Display", serif',
             '"Poppins", sans-serif',
             '"Great Vibes", cursive',
-            "Georgia, serif"
+            "Georgia, serif",
+            "Arial, sans-serif",
+            '"Times New Roman", serif'
         ];
 
         return allowed.includes(value)
@@ -1175,9 +1200,11 @@ if (invitationId) {
             ),
             fontStyle: safeFont($id("fontStyle").val()),
             designStyle: safeDesign($id("designStyle").val()),
+            photoFrame: safeFrame($id("photoFrame").val()),
             coverDesign: safeCoverDesign($id("coverDesign").val()),
             couplePhoto: couplePhoto,
             storyPhoto: storyPhoto,
+            galleryPhotos: safeGalleryPhotos(galleryPhotos),
             musicUrl: String($id("musicUrl").val() || "").trim()
         };
     }
@@ -1207,6 +1234,52 @@ if (invitationId) {
         } else {
             $image.removeAttr("src").prop("hidden", true);
         }
+    }
+
+    function renderGalleryThumbs() {
+        const thumbs = document.getElementById("galleryThumbs");
+        const count = document.getElementById("galleryCount");
+        if (!thumbs || !count) return;
+
+        galleryPhotos = safeGalleryPhotos(galleryPhotos);
+        const fragment = document.createDocumentFragment();
+        galleryPhotos.forEach((photo, index) => {
+            const item = document.createElement("div");
+            item.className = "invitation-gallery-thumb";
+            const image = document.createElement("img");
+            image.src = photo;
+            image.alt = `Gallery photo ${index + 1} preview`;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn btn-sm btn-outline-danger";
+            remove.dataset.galleryIndex = String(index);
+            remove.setAttribute("aria-label", `Remove gallery photo ${index + 1}`);
+            remove.textContent = "Remove";
+            item.append(image, remove);
+            fragment.appendChild(item);
+        });
+        thumbs.replaceChildren(fragment);
+        count.textContent = `${galleryPhotos.length}/${MAX_INVITATION_GALLERY_PHOTOS} photos`;
+    }
+
+    function renderInvitationGalleryPhotos(photos) {
+        const gallery = document.getElementById("invitationGallery");
+        const grid = gallery?.querySelector(".invitation-gallery-grid");
+        if (!gallery || !grid) return;
+
+        grid.querySelectorAll(".gallery-extra").forEach(image => image.remove());
+        const safePhotos = safeGalleryPhotos(photos);
+        safePhotos.forEach((photo, index) => {
+            const image = document.createElement("img");
+            image.className = "gallery-extra invitation-image-view-trigger";
+            image.src = photo;
+            image.alt = `Wedding gallery photo ${index + 1}`;
+            image.tabIndex = 0;
+            image.setAttribute("role", "button");
+            image.title = "Click to view full-size";
+            grid.appendChild(image);
+        });
+        gallery.hidden = !(couplePhoto || storyPhoto || safePhotos.length);
     }
 
     function renderInvitationParty(data) {
@@ -1347,6 +1420,7 @@ if (invitationId) {
         const groom = data.groomName || "Groom's Name";
         const designStyle = safeDesign(data.designStyle);
         updateDesignStyleChoices(designStyle);
+        const photoFrame = safeFrame(data.photoFrame);
 
         const coverPreview = document.getElementById("coverDesignPreview");
         if (coverPreview) {
@@ -1439,7 +1513,7 @@ if (invitationId) {
             );
 
             card.style.fontFamily = safeFont(data.fontStyle);
-            card.className = "invitation-card " + designStyle;
+            card.className = "invitation-card " + designStyle + (photoFrame ? " " + photoFrame : "");
             updateInvitationReadableColors(card);
         }
 
@@ -1447,8 +1521,7 @@ if (invitationId) {
         setImage("previewStoryPhoto", data.storyPhoto);
         setImage("galleryCouplePhoto", data.couplePhoto);
         setImage("galleryStoryPhoto", data.storyPhoto);
-        const gallery = document.getElementById("invitationGallery");
-        if (gallery) gallery.hidden = !(data.couplePhoto || data.storyPhoto);
+        renderInvitationGalleryPhotos(data.galleryPhotos);
 
         updateCountdown(data);
     }
@@ -1488,6 +1561,7 @@ if (invitationId) {
             "paperColor",
             "fontStyle",
             "designStyle",
+            "photoFrame",
             "coverDesign"
         ];
 
@@ -1501,6 +1575,8 @@ if (invitationId) {
                         ? safeCoverDesign(data[field])
                         : field === "designStyle"
                             ? safeDesign(data[field])
+                            : field === "photoFrame"
+                                ? safeFrame(data[field])
                             : data[field]
                 );
             }
@@ -1523,9 +1599,11 @@ if (invitationId) {
         storyPhoto = typeof data.storyPhoto === "string"
             ? data.storyPhoto
             : "";
+        galleryPhotos = safeGalleryPhotos(data.galleryPhotos);
 
         setImage("couplePhotoThumb", couplePhoto);
         setImage("storyPhotoThumb", storyPhoto);
+        renderGalleryThumbs();
 
         updatePreview(getInvitation());
     }
@@ -1657,6 +1735,80 @@ if (invitationId) {
         reader.readAsDataURL(file);
     }
 
+    function resizeGalleryPhoto(file) {
+        return new Promise((resolve, reject) => {
+            const objectUrl = URL.createObjectURL(file);
+            const image = new Image();
+            image.onload = function () {
+                try {
+                    const scale = Math.min(1, 1000 / Math.max(image.naturalWidth, image.naturalHeight));
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                    const context = canvas.getContext("2d");
+                    if (!context) throw new Error("This browser cannot process the selected photo.");
+                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL("image/jpeg", 0.8));
+                } catch (error) {
+                    reject(error);
+                } finally {
+                    URL.revokeObjectURL(objectUrl);
+                }
+            };
+            image.onerror = function () {
+                URL.revokeObjectURL(objectUrl);
+                reject(new Error("Could not read one of the selected photos."));
+            };
+            image.src = objectUrl;
+        });
+    }
+
+    async function addGalleryPhotos(files) {
+        if (isGuestInvitationLink()) return;
+        const input = document.getElementById("galleryFiles");
+        const selectedFiles = Array.from(files || []);
+        if (input) input.value = "";
+        const available = MAX_INVITATION_GALLERY_PHOTOS - galleryPhotos.length;
+        if (available <= 0) {
+            showStatus("editorStatus", "The gallery already has the maximum of 6 photos. Remove one before adding another.", true);
+            return;
+        }
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        const filesToProcess = selectedFiles.slice(0, available);
+        let skipped = selectedFiles.length - filesToProcess.length;
+        const added = [];
+        for (const file of filesToProcess) {
+            if (!allowedTypes.includes(file.type)) {
+                skipped++;
+                continue;
+            }
+            try {
+                const dataUrl = await resizeGalleryPhoto(file);
+                if (!INVITATION_PHOTO_DATA_URL.test(dataUrl)) {
+                    throw new Error("The selected photo could not be converted to a supported image.");
+                }
+                added.push(dataUrl);
+            } catch (error) {
+                skipped++;
+            }
+        }
+
+        if (added.length) {
+            galleryPhotos = safeGalleryPhotos([...galleryPhotos, ...added]);
+            renderGalleryThumbs();
+            markInvitationEdited("galleryPhotos", galleryPhotos.slice());
+            updatePreview();
+        }
+        if (skipped) {
+            showStatus("editorStatus", `Added ${added.length} photo(s); ${skipped} could not be added. The gallery limit is 6 photos.`, true);
+        } else if (added.length) {
+            showStatus("editorStatus", `${added.length} gallery photo(s) added. Save Invitation to keep them.`, false);
+        } else {
+            showStatus("editorStatus", "Choose JPG, PNG, or WebP photos to add to the gallery.", true);
+        }
+    }
+
     function removePhoto(type) {
         if (isGuestInvitationLink()) return;
 
@@ -1739,22 +1891,8 @@ if (invitationId) {
     }
 
     /* =====================================================
-       11. ENCODE / DECODE SHARED INVITATION
+       11. DECODE LEGACY SHARED INVITATION
     ===================================================== */
-
-    function encodeInvitation(data) {
-        const bytes = new TextEncoder().encode(JSON.stringify(data));
-        let binary = "";
-
-        bytes.forEach(function (byte) {
-            binary += String.fromCharCode(byte);
-        });
-
-        return btoa(binary)
-            .replace(/\+/g, "-")
-            .replace(/\//g, "_")
-            .replace(/=+$/g, "");
-    }
 
     function decodeInvitation(encoded) {
         try {
@@ -1807,6 +1945,8 @@ if (invitationId) {
 
             data.fontStyle = safeFont(data.fontStyle);
             data.designStyle = safeDesign(data.designStyle);
+            data.photoFrame = safeFrame(data.photoFrame);
+            data.galleryPhotos = safeGalleryPhotos(data.galleryPhotos);
             data.coverDesign = safeCoverDesign(data.coverDesign);
 
             return data;
@@ -1904,6 +2044,21 @@ if (invitationId) {
 
     $id("storyPhoto").on("change", function () {
         handlePhoto("storyPhoto", "story");
+    });
+
+    $id("galleryFiles").on("change", function () {
+        addGalleryPhotos(this.files);
+    });
+
+    document.getElementById("galleryThumbs")?.addEventListener("click", event => {
+        const button = event.target.closest("[data-gallery-index]");
+        if (!button) return;
+        const index = Number(button.dataset.galleryIndex);
+        if (!Number.isInteger(index) || index < 0 || index >= galleryPhotos.length) return;
+        galleryPhotos.splice(index, 1);
+        renderGalleryThumbs();
+        markInvitationEdited("galleryPhotos", galleryPhotos.slice());
+        updatePreview();
     });
 
     $id("uploadInvitationMusic").on("click", async function () {
@@ -2138,7 +2293,7 @@ if (invitationId) {
         "venueAddress", "receptionVenue", "receptionAddress",
         "mapUrl", "invitationMessage", "loveStory", "closingText", "musicUrl",
         "primaryColor", "accentColor", "paperColor", "fontStyle", "designStyle",
-        "coverDesign"
+        "photoFrame", "galleryPhotos", "coverDesign"
     ];
     invitationEditorFields.forEach(function (id) {
         $id(id).on("input change", function () {
